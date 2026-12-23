@@ -6,7 +6,7 @@
 
 | ID | Задача | Зависимости | Приоритет | Статус |
 |---|---|---|---|---|
-| ST-01 | Каркас проекта и CI | — | P0 | REVIEW |
+| ST-01 | Каркас проекта и CI | — | P0 | DONE |
 | ST-02 | Аккаунты, настройки и базовый интерфейс | ST-01 | P0 | TODO |
 | ST-03 | Модели подписок и справочники | ST-02 | P0 | TODO |
 | ST-04 | CRUD и жизненный цикл | ST-03 | P0 | TODO |
@@ -79,7 +79,7 @@ Prod Docker image, reverse proxy, env examples, migrations release command, stat
 
 ## Отчёт ST-01
 
-Локальная реализация готова. Python 3.14.11, uv 0.14.0, Django 5.2.20, PostgreSQL 17.12 и psycopg 3.3.11 проверены. Ожидается smoke чистой копии репозитория.
+23.12.2026 — ST-01 DONE. Python 3.14.11, uv 0.14.0, Django 5.2.20, PostgreSQL 17.12 и psycopg 3.3.11 проверены. Локальная ветка feature/ST-01; код проверен на коммитах 0a5ae95 и dac744b, включая чистый локальный clone с отдельным томом БД.
 
 | Проверка | Результат |
 |---|---|
@@ -95,6 +95,10 @@ Prod Docker image, reverse proxy, env examples, migrations release command, stat
 | `docker compose exec -T worker python manage.py run_jobs` | 0, проверка БД |
 | HTTP /, /health/live, /health/ready, Mailpit | 200 на каждый запрос |
 | Docker web UID | 999 (не root) |
+| Чистый локальный clone → новый .env → docker compose up --build --wait | 0, чистая PostgreSQL и все миграции |
+| Linux-контейнер чистой копии: uv sync --locked, Ruff check/format, mypy, Django check, makemigrations --check --dry-run, migrate --check | Все 0 |
+| Linux-контейнер: pytest --cov --cov-report=term-missing | 0, 13 тестов, 78%, test settings и PostgreSQL |
+| Остановка/восстановление тестовой БД | 0, readiness 503 при остановке, liveness 200; readiness 200 после запуска |
 | GitHub Actions | PENDING, workflow создан, удалённый запуск ожидает публикации |
 
-Миграция: `apps/accounts/migrations/0001_initial.py` (кастомный User с UUID и регистронезависимой уникальностью email). Все последующие задачи TODO. Следующая по зависимостям ST-02.
+Миграция: `apps/accounts/migrations/0001_initial.py` (кастомный User с UUID и регистронезависимой уникальностью email). Worker выполняет проверку БД в no-op режиме; реализация задач и outbox относится к ST-09. Настройки production требуют отдельного окружения, deployment — ST-15. Удалённый CI и фактическая защита main ожидают публикации владельцем. Все последующие задачи TODO. Следующая по зависимостям ST-02, только по отдельному поручению.
