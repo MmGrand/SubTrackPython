@@ -8,9 +8,42 @@
     <title>{% block title %}SubTrack{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
 </head>
-<body>
-    <header class="site-header"><a href="{% url 'home' %}">SubTrack</a></header>
+<body class="{% if user.is_authenticated %}signed-in{% endif %}">
+    <a class="skip-link" href="#main-content">{% trans "Skip to content" %}</a>
+    <header class="site-header">
+        <a class="brand" href="{% url 'home' %}">SubTrack</a>
+        <nav aria-label="{% trans 'Main navigation' %}">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard' %}">{% trans "Dashboard" %}</a>
+                <a href="{% url 'settings' %}">{% trans "Settings" %}</a>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button class="text-button" type="submit">{% trans "Sign out" %}</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">{% trans "Sign in" %}</a>
+                <a href="{% url 'accounts:signup' %}">{% trans "Create account" %}</a>
+            {% endif %}
+        </nav>
+        {% if not user.is_authenticated and request %}
+            <form class="language-form" method="post" action="{% url 'set_language' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.path }}">
+                <label for="language">{% trans "Language" %}</label>
+                <select id="language" name="language">
+                    <option value="ru" {% if LANGUAGE_CODE == 'ru' %}selected{% endif %}>Русский</option>
+                    <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
+                </select>
+                <button type="submit" class="text-button">{% trans "Apply" %}</button>
+            </form>
+        {% endif %}
+    </header>
     <main id="main-content" class="container">
+        {% if messages %}
+            <ul class="messages" aria-live="polite">
+                {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+            </ul>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 </body>

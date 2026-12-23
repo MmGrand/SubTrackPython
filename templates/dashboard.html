@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Dashboard" %} · SubTrack{% endblock %}
+{% block content %}
+<section class="intro">
+    <h1>{% trans "Dashboard" %}</h1>
+    <p>{% trans "Welcome to SubTrack. Your account is ready." %}</p>
+    <div class="empty-state">
+        <h2>{% trans "No subscriptions yet" %}</h2>
+        <p>{% trans "Choose your language, time zone and base currency to get started." %}</p>
+        <a class="button" href="{% url 'settings' %}">{% trans "Open settings" %}</a>
+    </div>
+</section>
+{% endblock %}

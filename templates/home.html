@@ -4,5 +4,9 @@
 <section class="intro">
     <h1>{% trans "Track recurring payments" %}</h1>
     <p>{% trans "SubTrack helps you keep track of subscriptions and recurring expenses." %}</p>
+    <div class="actions">
+        <a class="button" href="{% url 'accounts:signup' %}">{% trans "Create account" %}</a>
+        <a class="secondary-button" href="{% url 'accounts:login' %}">{% trans "Sign in" %}</a>
+    </div>
 </section>
 {% endblock %}

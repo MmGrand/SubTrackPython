@@ -1,9 +1,11 @@
 import uuid
 from typing import Any, ClassVar
+from zoneinfo import available_timezones
 
 from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.contrib.auth.models import PermissionsMixin
-from django.db import models
+from django.core.exceptions import ValidationError
+from django.db import models, transaction
 from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -19,7 +21,7 @@ class UserManager(BaseUserManager["User"]):
     def get_by_natural_key(self, username: str | None) -> User:
         return self.get(email__iexact=self.normalize_email(username))
 
-    def create_user(self, email: str, password: str | None = None, **extra_fields: Any) -> User:
+    def _new_user(self, email: str, password: str | None, **extra_fields: Any) -> User:
         email = self.normalize_email(email)
         if not email:
             raise ValueError("An email address is required")
@@ -27,7 +29,24 @@ class UserManager(BaseUserManager["User"]):
         extra_fields.setdefault("is_superuser", False)
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
-        user.save(using=self._db)
+        return user
+
+    def create_user(self, email: str, password: str | None = None, **extra_fields: Any) -> User:
+        user = self._new_user(email, password, **extra_fields)
+        with transaction.atomic(using=self._db):
+            user.save(using=self._db)
+            Profile.objects.using(self._db).create(user=user)
+        return user
+
+    def register_user(self, email: str, password: str, locale: str) -> User | None:
+        user = self._new_user(email, password)
+        with transaction.atomic(using=self._db):
+            # Duplicate addresses are expected during signup. Avoid a database error
+            # that could put conflicting account data in PostgreSQL's error log.
+            self.bulk_create([user], ignore_conflicts=True)
+            if not self.filter(pk=user.pk, email=user.email).exists():
+                return None
+            Profile.objects.using(self._db).create(user=user, locale=locale)
         return user
 
     def create_superuser(
@@ -39,6 +58,7 @@ class UserManager(BaseUserManager["User"]):
             raise ValueError("Superuser must have is_staff=True and is_superuser=True")
         if not password:
             raise ValueError("A superuser password is required")
+        extra_fields.setdefault("email_verified_at", timezone.now())
         return self.create_user(email, password, **extra_fields)
 
 
@@ -61,3 +81,65 @@ class User(AbstractBaseUser, PermissionsMixin):
 
     def __str__(self) -> str:
         return self.email
+
+
+class Locale(models.TextChoices):
+    RUSSIAN = "ru", _("Russian")
+    ENGLISH = "en", _("English")
+
+
+class Currency(models.TextChoices):
+    RUB = "RUB", "RUB"
+    USD = "USD", "USD"
+    EUR = "EUR", "EUR"
+    GBP = "GBP", "GBP"
+    SEK = "SEK", "SEK"
+    BYN = "BYN", "BYN"
+    KZT = "KZT", "KZT"
+    UAH = "UAH", "UAH"
+    PLN = "PLN", "PLN"
+    JPY = "JPY", "JPY"
+
+
+TIMEZONES = sorted(available_timezones())
+
+
+def validate_timezone(value: str) -> None:
+    if value not in TIMEZONES:
+        raise ValidationError(_("Select a valid time zone."))
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, primary_key=True)
+    locale = models.CharField(
+        _("Language"), max_length=2, choices=Locale.choices, default=Locale.RUSSIAN
+    )
+    timezone = models.CharField(
+        _("Time zone"), max_length=64, default="UTC", validators=[validate_timezone]
+    )
+    base_currency = models.CharField(
+        _("Base currency"), max_length=3, choices=Currency.choices, default=Currency.RUB
+    )
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(locale__in=Locale.values), name="accounts_profile_locale_valid"
+            ),
+            models.CheckConstraint(
+                condition=models.Q(base_currency__in=Currency.values),
+                name="accounts_profile_currency_valid",
+            ),
+        ]
+
+    def __str__(self) -> str:
+        return str(self.pk)
+
+
+class RateLimitBucket(models.Model):
+    key = models.CharField(max_length=64, primary_key=True)
+    expires_at = models.DateTimeField(db_index=True)
+    count = models.PositiveIntegerField(default=0)
+
+    def __str__(self) -> str:
+        return self.key

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Confirm email" %} · SubTrack{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h1>{% trans "Confirm email" %}</h1>
+    <p>{% trans "Enter the password you chose for your account to confirm your email." %}</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button" type="submit">{% trans "Confirm email" %}</button>
+    </form>
+    <p><a href="{% url 'accounts:resend' %}">{% trans "Request another confirmation link" %}</a></p>
+    <p><a href="{% url 'accounts:password_reset' %}">{% trans "Forgot your password?" %}</a></p>
+</section>
+{% endblock %}

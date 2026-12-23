@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Settings" %} · SubTrack{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h1>{% trans "Settings" %}</h1>
+    <p class="muted">{{ user.email }}</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="button" type="submit">{% trans "Save settings" %}</button>
+    </form>
+</section>
+{% endblock %}

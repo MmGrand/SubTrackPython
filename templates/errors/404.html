@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<section class="form-card">
+    <h1>404 · {% trans "Page not found" %}</h1>
+    <a href="{% url 'home' %}">{% trans "Return home" %}</a>
+</section>
+{% endblock %}

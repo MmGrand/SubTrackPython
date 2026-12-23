@@ -1,6 +1,6 @@
 # SubTrack
 
-SubTrack — веб-приложение для персонального учёта регулярных платежей. ST-01 завершён, фундамент MVP готов. Локальные проверки пройдены на Windows и в Linux-контейнере, GitHub Actions прошёл в [PR №1](https://github.com/MmGrand/SubTrackPython/pull/1).
+SubTrack — веб-приложение для персонального учёта регулярных платежей. Реализованы каркас проекта (ST-01) и аккаунты с персональными настройками (ST-02). Результаты проверок и статус задач приведены в [backlog](docs/backlog.md).
 
 Требования: [ТЗ](docs/spec.md), [backlog](docs/backlog.md), [ADR](docs/adr.md).
 
@@ -43,6 +43,18 @@ docker compose up --build --wait
 - Mailpit — http://localhost:8025/
 
 Web применяет миграции при старте. Worker вызывает `run_jobs` каждые 60 секунд и на этапе ST-01 проверяет доступность БД. SMTP направлен в Mailpit. Порты опубликованы только на loopback.
+
+## Аккаунты и настройки (ST-02)
+
+1. Откройте приложение, выберите язык и зарегистрируйтесь с тестовым email.
+2. Откройте письмо в Mailpit на http://localhost:8025/ и перейдите по ссылке подтверждения. Введите пароль, выбранный при регистрации.
+3. Войдите в личный кабинет. В настройках можно выбрать RU/EN, часовой пояс IANA и одну из десяти валют. По умолчанию используются выбранный при регистрации язык, UTC и RUB.
+4. Для восстановления пароля на странице входа запросите ссылку, откройте письмо в Mailpit и установите новый пароль. Если почта ещё не подтверждена, запросите новую ссылку подтверждения и завершите активацию.
+5. Проверьте выход и переход к странице входа при попытке открыть `/dashboard/` или `/settings/` без сессии.
+
+Ссылки подтверждения и сброса пароля действуют один час. Успешное подтверждение и изменение пароля делают использованную ссылку недействительной. Приложение ограничивает POST-запросы регистрации, входа, повторной отправки и подтверждения ссылок, восстановления пароля в PostgreSQL. Лимиты на каждое действие составляют 30 попыток с одного IP и пять для комбинации IP с адресом аккаунта или идентификатором пользователя за фиксированное окно 15 минут. При превышении возвращается HTTP 429 с `Retry-After`. В развёртывании за reverse proxy настройка определения адреса клиента относится к ST-15.
+
+Основные формы работают без JavaScript. Для ручной проверки адаптивности в Chrome или Edge используйте режим эмуляции 360 × 800 и 1440 × 900, выполните регистрацию, подтверждение, вход, смену настроек, выход и восстановление пароля с Mailpit. Проверьте, что форма полностью помещается по ширине и поля доступны с клавиатуры.
 
 Проверка из PowerShell:
 
@@ -94,7 +106,7 @@ uv run --locked --env-file .env pytest --cov --cov-report=term-missing
 
 При изменении переводов обновите `.po` и скомпилируйте каталоги через `uv run --locked --env-file .env python manage.py compilemessages` (нужен GNU gettext). Скомпилированные `.mo` входят в репозиторий.
 
-Миграции приложения accounts создают кастомного пользователя до первой миграции остальных моделей. Регистрация, подтверждение email, профиль и пользовательская навигация запланированы в ST-02. Production-настройки требуют отдельного окружения с секретами; production-развёртывание относится к ST-15.
+Миграции приложения accounts создают кастомного пользователя до первой миграции остальных моделей. Миграция `0002_ratelimitbucket_profile` добавляет профиль, в том числе для уже существующих пользователей, и счётчики ограничения запросов. PostgreSQL-тесты автоматически создают отдельную чистую БД. Production-настройки требуют отдельного окружения с секретами. Production-развёртывание относится к ST-15.
 
 ## CI
 
@@ -102,9 +114,11 @@ Workflow `.github/workflows/ci.yml` запускает проверки и Compo
 
 ## English
 
-SubTrack is a personal recurring-payment tracker under development. ST-01 provides the Django foundation, PostgreSQL, a development Compose stack with Mailpit, a database-checking worker and CI.
+SubTrack is a personal recurring-payment tracker under development. ST-01 provides the Django foundation, PostgreSQL, a development Compose stack with Mailpit, a database-checking worker and CI. ST-02 adds email signup and verification, sign-in/sign-out, password recovery, a dashboard empty state and RU/EN profile settings with an IANA time zone and base currency.
 
 Create a local `.env` with unique generated values as shown above, then run `docker compose up --build --wait`. Open http://localhost:8000/ and http://localhost:8000/health/ready. Use `make checks` or the explicit uv commands above. Python 3.14.11 and dependencies are locked. Current scope and verification status are recorded in [the backlog](docs/backlog.md).
+
+Create an account using a synthetic email, open the verification message in Mailpit at http://localhost:8025/, and confirm with your chosen password. Sign in, update your settings, sign out, and use the password recovery form to request a reset email. Both links expire after one hour. All account forms work with JavaScript disabled.
 
 ## Лицензия
 

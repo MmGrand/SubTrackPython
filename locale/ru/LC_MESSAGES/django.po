@@ -1,11 +1,288 @@
 msgid ""
 msgstr ""
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-23 17:53+0300\n"
 "Language: ru\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+#: .\apps\accounts\forms.py:21
+msgid "Email address"
+msgstr "Адрес электронной почты"
+
+#: .\apps\accounts\forms.py:29 .\apps\accounts\forms.py:56
+msgid "Password"
+msgstr "Пароль"
+
+#: .\apps\accounts\forms.py:35
+msgid "Password confirmation"
+msgstr "Подтверждение пароля"
+
+#: .\apps\accounts\forms.py:50
+msgid "The passwords do not match."
+msgstr "Пароли не совпадают."
+
+#: .\apps\accounts\forms.py:69 .\apps\accounts\models.py:118
+msgid "Time zone"
+msgstr "Часовой пояс"
+
+#: .\apps\accounts\models.py:67
+msgid "email address"
+msgstr "адрес электронной почты"
+
+#: .\apps\accounts\models.py:87
+msgid "Russian"
+msgstr "Русский"
+
+#: .\apps\accounts\models.py:88
+msgid "English"
+msgstr "Английский"
+
+#: .\apps\accounts\models.py:109
+msgid "Select a valid time zone."
+msgstr "Выберите допустимый часовой пояс."
+
+#: .\apps\accounts\models.py:115 .\templates\base.html:32
+msgid "Language"
+msgstr "Язык"
+
+#: .\apps\accounts\models.py:121
+msgid "Base currency"
+msgstr "Базовая валюта"
+
+#: .\apps\accounts\views.py:55
+msgid "Email confirmed. You can now sign in."
+msgstr "Почта подтверждена. Теперь вы можете войти."
+
+#: .\apps\accounts\views.py:60
+msgid ""
+"This link or password is invalid, or the link has expired. Request a new "
+"link if needed."
+msgstr ""
+"Ссылка или пароль недействительны либо срок действия ссылки истёк. При "
+"необходимости запросите новую ссылку."
+
+#: .\apps\accounts\views.py:77
+msgid "Settings saved."
+msgstr "Настройки сохранены."
+
+#: .\templates\accounts\profile.html:3 .\templates\accounts\profile.html:6
+#: .\templates\base.html:18
+msgid "Settings"
+msgstr "Настройки"
+
+#: .\templates\accounts\profile.html:11
+msgid "Save settings"
+msgstr "Сохранить настройки"
+
+#: .\templates\accounts\resend.html:3 .\templates\accounts\resend.html:6
+#: .\templates\accounts\verification_sent.html:8
+#: .\templates\accounts\verify.html:13 .\templates\registration\login.html:14
+msgid "Request another confirmation link"
+msgstr "Запросить новую ссылку подтверждения"
+
+#: .\templates\accounts\resend.html:10
+#: .\templates\registration\password_reset_form.html:10
+msgid "Send link"
+msgstr "Отправить ссылку"
+
+#: .\templates\accounts\signup.html:3 .\templates\accounts\signup.html:6
+#: .\templates\accounts\signup.html:11 .\templates\base.html:25
+#: .\templates\home.html:8 .\templates\registration\login.html:15
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+#: .\templates\accounts\signup.html:7
+msgid "Confirm your email to activate your account."
+msgstr "Подтвердите электронную почту, чтобы активировать аккаунт."
+
+#: .\templates\accounts\signup.html:13
+msgid "Already have an account? Sign in"
+msgstr "Уже есть аккаунт? Войти"
+
+#: .\templates\accounts\verification_sent.html:3
+#: .\templates\accounts\verification_sent.html:6
+#: .\templates\registration\password_reset_done.html:3
+#: .\templates\registration\password_reset_done.html:6
+msgid "Check your email"
+msgstr "Проверьте почту"
+
+#: .\templates\accounts\verification_sent.html:7
+msgid ""
+"If your account needs confirmation, you will receive a link. The link is "
+"valid for one hour."
+msgstr ""
+"Если ваш аккаунт требует подтверждения, вы получите ссылку. Она "
+"действительна в течение часа."
+
+#: .\templates\accounts\verification_sent.html:9 .\templates\base.html:24
+#: .\templates\home.html:9 .\templates\registration\login.html:3
+#: .\templates\registration\login.html:6
+#: .\templates\registration\login.html:11
+#: .\templates\registration\password_reset_complete.html:8
+#: .\templates\registration\password_reset_done.html:8
+msgid "Sign in"
+msgstr "Войти"
+
+#: .\templates\accounts\verify.html:3 .\templates\accounts\verify.html:6
+#: .\templates\accounts\verify.html:11
+msgid "Confirm email"
+msgstr "Подтвердить почту"
+
+#: .\templates\accounts\verify.html:7
+msgid "Enter the password you chose for your account to confirm your email."
+msgstr "Введите пароль своего аккаунта, чтобы подтвердить электронную почту."
+
+#: .\templates\accounts\verify.html:14 .\templates\registration\login.html:13
+msgid "Forgot your password?"
+msgstr "Забыли пароль?"
+
+#: .\templates\accounts\verify_email.txt:1
+msgid "Confirm your SubTrack email using this link. It is valid for one hour."
+msgstr ""
+"Подтвердите электронную почту в SubTrack по этой ссылке. Она действительна в "
+"течение часа."
+
+#: .\templates\accounts\verify_email.txt:5
+#: .\templates\registration\password_reset_email.html:5
+msgid "If you did not request this, you can ignore this message."
+msgstr "Если вы не отправляли этот запрос, просто проигнорируйте письмо."
+
+#: .\templates\accounts\verify_subject.txt:1
+msgid "Confirm your SubTrack email"
+msgstr "Подтвердите электронную почту в SubTrack"
+
+#: .\templates\base.html:12
+msgid "Skip to content"
+msgstr "Перейти к содержимому"
+
+#: .\templates\base.html:15
+msgid "Main navigation"
+msgstr "Основная навигация"
+
+#: .\templates\base.html:17 .\templates\dashboard.html:3
+#: .\templates\dashboard.html:6
+msgid "Dashboard"
+msgstr "Личный кабинет"
+
+#: .\templates\base.html:21
+msgid "Sign out"
+msgstr "Выйти"
+
+#: .\templates\base.html:37
+msgid "Apply"
+msgstr "Применить"
+
+#: .\templates\dashboard.html:7
+msgid "Welcome to SubTrack. Your account is ready."
+msgstr "Добро пожаловать в SubTrack! Ваш аккаунт готов."
+
+#: .\templates\dashboard.html:9
+msgid "No subscriptions yet"
+msgstr "Подписок пока нет"
+
+#: .\templates\dashboard.html:10
+msgid "Choose your language, time zone and base currency to get started."
+msgstr "Для начала выберите язык, часовой пояс и базовую валюту."
+
+#: .\templates\dashboard.html:11
+msgid "Open settings"
+msgstr "Открыть настройки"
+
+#: .\templates\errors\400.html:5
+msgid "Invalid request"
+msgstr "Некорректный запрос"
+
+#: .\templates\errors\400.html:6
+msgid "Check your input and try again."
+msgstr "Проверьте введённые данные и попробуйте снова."
+
+#: .\templates\errors\400.html:7 .\templates\errors\403.html:7
+#: .\templates\errors\404.html:6 .\templates\errors\429.html:7
+#: .\templates\errors\500.html:7
+msgid "Return home"
+msgstr "На главную"
+
+#: .\templates\errors\403.html:5
+msgid "Access denied"
+msgstr "Доступ запрещён"
+
+#: .\templates\errors\403.html:6
+msgid "You cannot perform this action. Reload the page and try again."
+msgstr "Действие недоступно. Обновите страницу и попробуйте снова."
+
+#: .\templates\errors\404.html:5
+msgid "Page not found"
+msgstr "Страница не найдена"
+
+#: .\templates\errors\429.html:5
+msgid "Too many requests"
+msgstr "Слишком много запросов"
+
+#: .\templates\errors\429.html:6
+msgid "Please wait a few minutes before trying again."
+msgstr "Подождите несколько минут и попробуйте снова."
+
+#: .\templates\errors\500.html:5
+msgid "Something went wrong"
+msgstr "Что-то пошло не так"
+
+#: .\templates\errors\500.html:6
+msgid "Please try again later."
+msgstr "Попробуйте позже."
+
+#: .\templates\home.html:5
 msgid "Track recurring payments"
 msgstr "Учёт регулярных платежей"
 
+#: .\templates\home.html:6
 msgid "SubTrack helps you keep track of subscriptions and recurring expenses."
 msgstr "SubTrack помогает следить за подписками и регулярными расходами."
+
+#: .\templates\registration\password_reset_complete.html:3
+#: .\templates\registration\password_reset_complete.html:6
+msgid "Password changed"
+msgstr "Пароль изменён"
+
+#: .\templates\registration\password_reset_complete.html:7
+msgid "You can sign in using your new password after confirming your email."
+msgstr "После подтверждения почты вы можете войти с новым паролем."
+
+#: .\templates\registration\password_reset_confirm.html:3
+#: .\templates\registration\password_reset_confirm.html:6
+#: .\templates\registration\password_reset_form.html:3
+#: .\templates\registration\password_reset_form.html:6
+msgid "Reset password"
+msgstr "Восстановить пароль"
+
+#: .\templates\registration\password_reset_confirm.html:11
+msgid "Save new password"
+msgstr "Сохранить новый пароль"
+
+#: .\templates\registration\password_reset_confirm.html:14
+msgid "This link is invalid, expired or has already been used."
+msgstr "Ссылка недействительна, просрочена или уже использована."
+
+#: .\templates\registration\password_reset_confirm.html:15
+msgid "Request a new link"
+msgstr "Запросить новую ссылку"
+
+#: .\templates\registration\password_reset_done.html:7
+msgid ""
+"If an account exists for this address, you will receive a password reset "
+"link. It is valid for one hour."
+msgstr ""
+"Если аккаунт с таким адресом существует, вы получите ссылку для "
+"восстановления пароля. Она действительна в течение часа."
+
+#: .\templates\registration\password_reset_email.html:1
+msgid ""
+"Use this link to reset your SubTrack password. It is valid for one hour."
+msgstr ""
+"Восстановите пароль SubTrack по этой ссылке. Она действительна в течение "
+"часа."
+
+#: .\templates\registration\password_reset_subject.txt:1
+msgid "Reset your SubTrack password"
+msgstr "Восстановление пароля SubTrack"

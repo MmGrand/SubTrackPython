@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Check your email" %} · SubTrack{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h1>{% trans "Check your email" %}</h1>
+    <p>{% trans "If your account needs confirmation, you will receive a link. The link is valid for one hour." %}</p>
+    <a class="button" href="{% url 'accounts:resend' %}">{% trans "Request another confirmation link" %}</a>
+    <p><a href="{% url 'accounts:login' %}">{% trans "Sign in" %}</a></p>
+</section>
+{% endblock %}
