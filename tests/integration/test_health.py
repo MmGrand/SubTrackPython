@@ -1,7 +1,8 @@
 from unittest.mock import patch
 
 import pytest
-from django.db import OperationalError
+from django.conf import settings
+from django.db import OperationalError, connection
 from django.test import Client
 
 
@@ -14,6 +15,8 @@ def test_liveness_without_database(client: Client) -> None:
 
 @pytest.mark.django_db
 def test_readiness_with_postgresql(client: Client) -> None:
+    assert connection.vendor == "postgresql"
+    assert settings.EMAIL_BACKEND == "django.core.mail.backends.locmem.EmailBackend"
     response = client.get("/health/ready")
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
