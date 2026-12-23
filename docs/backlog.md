@@ -99,6 +99,6 @@ Prod Docker image, reverse proxy, env examples, migrations release command, stat
 | Linux-контейнер чистой копии: uv sync --locked, Ruff check/format, mypy, Django check, makemigrations --check --dry-run, migrate --check | Все 0 |
 | Linux-контейнер: pytest --cov --cov-report=term-missing | 0, 13 тестов, 78%, test settings и PostgreSQL |
 | Остановка/восстановление тестовой БД | 0, readiness 503 при остановке, liveness 200; readiness 200 после запуска |
-| GitHub Actions | PENDING, workflow создан, удалённый запуск ожидает публикации |
+| GitHub Actions | PASS, checks 38 с, compose-smoke 55 с; [запуск PR №1](https://github.com/MmGrand/SubTrackPython/actions/runs/51355518332), коммит a9e894d |
 
-Миграция: `apps/accounts/migrations/0001_initial.py` (кастомный User с UUID и регистронезависимой уникальностью email). Worker выполняет проверку БД в no-op режиме; реализация задач и outbox относится к ST-09. Настройки production требуют отдельного окружения, deployment — ST-15. Удалённый CI и фактическая защита main ожидают публикации владельцем. Все последующие задачи TODO. Следующая по зависимостям ST-02, только по отдельному поручению.
+Миграция: `apps/accounts/migrations/0001_initial.py` (кастомный User с UUID и регистронезависимой уникальностью email). Worker выполняет проверку БД в no-op режиме; реализация задач и outbox относится к ST-09. Настройки production требуют отдельного окружения, deployment — ST-15. Инструкция по защите main приведена в README. Все последующие задачи TODO. Следующая по зависимостям ST-02, только по отдельному поручению.

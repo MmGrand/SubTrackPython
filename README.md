@@ -1,6 +1,6 @@
 # SubTrack
 
-SubTrack — веб-приложение для персонального учёта регулярных платежей. ST-01 завершён, фундамент MVP готов. Локальные проверки пройдены на Windows и в Linux-контейнере, удалённый CI ожидает публикации.
+SubTrack — веб-приложение для персонального учёта регулярных платежей. ST-01 завершён, фундамент MVP готов. Локальные проверки пройдены на Windows и в Linux-контейнере, GitHub Actions прошёл в [PR №1](https://github.com/MmGrand/SubTrackPython/pull/1).
 
 Требования: [ТЗ](docs/spec.md), [backlog](docs/backlog.md), [ADR](docs/adr.md).
 
