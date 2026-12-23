@@ -1,0 +1,100 @@
+# Backlog SubTrack v1.0
+
+Источник требований: [spec.md](spec.md), разделы 9–12.
+
+Статусы: TODO → IN_PROGRESS → REVIEW → DONE. BLOCKED — проверка или зависимость заблокирована, PILOT_PENDING — ожидается пилот ST-16.
+
+| ID | Задача | Зависимости | Приоритет | Статус |
+|---|---|---|---|---|
+| ST-01 | Каркас проекта и CI | — | P0 | REVIEW |
+| ST-02 | Аккаунты, настройки и базовый интерфейс | ST-01 | P0 | TODO |
+| ST-03 | Модели подписок и справочники | ST-02 | P0 | TODO |
+| ST-04 | CRUD и жизненный цикл | ST-03 | P0 | TODO |
+| ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | TODO |
+| ST-06 | Календарь и платежный интерфейс | ST-05 | P0 | TODO |
+| ST-07 | Мультивалютность | ST-05 | P0 | TODO |
+| ST-08 | Dashboard, аналитика и прогноз | ST-05, ST-06, ST-07 | P0 | TODO |
+| ST-09 | Уведомления/worker | ST-05, ST-02 | P0 | TODO |
+| ST-10 | CSV preview/import | ST-02, ST-03 | P0 | TODO |
+| ST-11 | Выявление регулярности | ST-10, ST-04, ST-05 | P0 | TODO |
+| ST-12 | Экспорт, приватность и управление данными | ST-07, ST-09, ST-10, ST-11 | P0 | TODO |
+| ST-13 | UI polish и локализация | ST-02–ST-12 | P1 | TODO |
+| ST-14 | Security, тесты и устойчивость | ST-01–ST-13 | P1 | TODO |
+| ST-15 | Production deployment и release v1.0 | ST-14 | P1 | TODO |
+| ST-16 | Пользовательская приёмка и пилот | ST-15 | P1 | TODO |
+
+## Объём задач и критерии приёмки
+
+### ST-01 — Каркас проекта и CI (P0; зависит: нет)
+Сгенерировать репо, структуру Django, custom User до первой миграции, settings, uv.lock, Docker dev (web/db/worker/mailpit; worker пока health/no-op явно), .env.example, Makefile, README, AGENTS.md, ADR, lint/types/test pipeline, health endpoints, минимальный layout. Никаких реальных секретов. Проверки: свежий clone -> env -> docker compose up --build -> migrations -> /health/ready 200; uv sync --locked; smoke pytest; CI run. Артефакты: локальный запуск, команда тестов, main protected workflow instructions.
+
+### ST-02 — Аккаунты, настройки и базовый интерфейс (P0; ST-01)
+Signup/email verification/login/logout/reset, Profile RU/EN/TZ/currency, rate limits, навигация и страницы ошибок, first-run/empty state. Mailpit; test-only email backend. Проверки: незавершённое подтверждение не даёт доступа к кабинету; link expiry/reuse, password reset, session isolation, CSRF, logout, mobile.
+
+### ST-03 — Модели подписок и справочники (P0; ST-02)
+Models Category/CatalogService/Subscription/ScheduleRevision/Occurrence, constraints, fixtures с 10 нейтральными сервисами (не цены), migrations, selectors, Django admin только staff. Доменные enum, Decimal validators. Проверки: недопустимые циклы/суммы, уникальность, cross-owner, миграции чистой DB и повторный seed.
+
+### ST-04 — CRUD и жизненный цикл (P0; ST-03)
+Создать/редактировать собственную подписку в личном кабинете, поиск/фильтры/пагинация, категории, pause/resume/cancel/archive; ревизии для изменений и история цен; integration tests HTTP/permissions. Проверки: create->edit->pause->resume->cancel->archive; старые ревизии сохранены, чужие UUID отклоняются, invalid form не меняет БД. До ST-05 кнопки связанных платежей не показывать.
+
+### ST-05 — Расписание и учёт платежей (P0; ST-03,04)
+Чистые функции календарной арифметики, materialize idempotent (worker + при изменении), paid/skip/correct/overdue/void, ручной прошлый факт, history. Блокировки, уникальность. Проверки: даты/Leap/DST/месяц 31-го/год/неделя; будущий тариф, пауза, отмена, оплаченный не перезаписывается; повтор и параллельный run, пропуск запуска, сумма Decimal. Два пользователя в timezone UTC+/-; неизменяемые факты.
+
+### ST-06 — Календарь и платежный интерфейс (P0; ST-05)
+Календарь месяца и список, смена месяцев, фильтры, read-only данные, подтверждения оплаты/пропуска, history и empty/error. Проверки E2E: подписка с 31 января -> февраль -> март, paid -> история, mobile/desktop, неполные данные не ломают страницу.
+
+### ST-07 — Мультивалютность (P0; ST-05)
+FXRate model/form, Decimal conversion service, редактируемый rate + дата, валидные currencies, отображение оригинала и known/unknown group; смена base. Проверки: JPY precision, отсутствующий курс, отрицательный курс, same currency=1, base change, rounding; aggregates round after sum. Не добавлять API FX до v1.0.
+
+### ST-08 — Dashboard, аналитика и прогноз (P0; ST-05,06,07)
+Implement агрегаты, графики и доступные таблицы, upcoming/trial/overdue, факт/план/модель, нормализованная стоимость, фильтр периода/категории. Проверки на fixture 2 подписки 10 USD ежемесячно и 120 USD ежегодно, точный прогноз по датам, отмена, paid не дублирует план, FX missing label, performance select_related. Нет неподтверждённых экономий.
+
+### ST-09 — Уведомления/worker (P0; ST-05,02)
+Notification/preferences/outbox, DB lock, scheduler, job run heartbeat, in-app + SMTP, Mailpit, TTL cleanup hook, retry/lease. Проверки: local 09:00, offsets, trial vs payment, disabled, due already paid, repeated run no duplicate in-app, SMTP fail/retry, crash recovery, concurrency, restart/catch-up. Документировать at-least-once email.
+
+### ST-10 — CSV preview/import (P0; ST-02,03)
+Importer, mapping/wizard, robust format/limits, valid/invalid preview, explicit partial confirmation, batch fingerprint and dedup, idempotency, privacy TTL + delete, synthetic fixtures. Проверки: UTF8/BOM/CP1251, delimiters, ambiguous date/decimal/direction, 20k + oversized, invalid rows, repeated and overlapping imports, same row duplicates, two owner isolation, no raw file persistence.
+
+### ST-11 — Выявление регулярности (P0; ST-10,04,05)
+Pure Python algorithm as §5; score/evidence, candidates view, manual edit/accept/reject/link, detection explainability, conflict/dedup/transaction. Проверки: fixture weekly/monthly/annual/false positives/variable/credit/currency; ambiguous merchant not auto merged; duplicate accept, rejection with no new evidence; no fact created. Demo workflow import -> candidate -> subscription -> calendar.
+
+### ST-12 — Экспорт, приватность и управление данными (P0; ST-07,09,10,11)
+JSON versioned schema (metadata + all user-owned entities, no password hashes/session tokens); CSV subscriptions/payments UTF-8 BOM; formula injection protection; settings export/delete with reauth via password + clear irreversible warning; delete imported data separately; cascade, invalidate sessions; privacy data map, retention/backup instructions, operator fields placeholders must be filled before public launch. Тест: export only own data, CSV malicious prefix safe, account delete data/sessions/outbox, batch delete leaves subscription.
+
+### ST-13 — UI polish и локализация (P1; ST-02–12)
+Проверка всех экранов, responsive 360/768/1440, RU/EN перевод всех видимых строк, accessibility keyboard/labels/focus/loading/empty/errors, контраст, no dead buttons, design tokens, local assets, screenshot docs. Проверки: ручной сценарий с выключенным JS для основных форм, Playwright mobile/desktop, axe basic checks, visual checklist. Не менять доменные расчёты ради дизайна.
+
+### ST-14 — Security, тесты и устойчивость (P1; ST-01–13)
+Тестовая матрица §10; permission audit всех endpoints, CSRF, throttling, upload/export cases, DB migration checks, race conditions, audit deps/secret scan, lint/type fixes, query/latency/large import measurements; зафиксировать результаты. Gate: no known critical/high security findings; не снижать проверки для зелёного CI, не выключать HTTPS/CSRF. Unit coverage >=85% для доменных календарных, денежных и detection модулей; общий coverage >=75% (измерить; исключать только явно объяснённые generated/static). E2E обязательны независимо от покрытия.
+
+### ST-15 — Production deployment и release v1.0 (P1; ST-14)
+Prod Docker image, reverse proxy, env examples, migrations release command, static files, private DB, SMTP setup, backup/restore scripts with safe defaults, runbook, release checklist, README с архитектурой, скриншотами, demo anonymized seed, walkthrough, test commands, limitations; changelog, tag v1.0.0 only after gates. Тест локального production-like compose и fresh DB; smoke (TLS staging если доступно; локально проверка settings, не имитировать публичный TLS). Restore backup to isolated DB and verify counts/readability; CI green; no TODO for required scope. Если нет VPS/domain/SMTP credentials, пометить PUBLIC_DEPLOY_BLOCKED и передать команду/шаги владельцу, не утверждать что приложение доступно в интернете.
+
+### ST-16 — Пользовательская приёмка и пилот (P1; ST-15)
+Владелец проходит сценарий: зарегистрироваться -> 3 подписки в 2 валютах -> курс -> календарь -> факт -> уведомление -> CSV -> кандидаты -> экспорт/удаление тестового аккаунта. 3–5 добровольных пользователей на staging (без реальных выписок на публичном демо), по возможности проверить возврат через 7 дней. Исправить блокирующие баги; не требовать реальных пользователей для технической готовности code release, но явно отметить PILOT_PENDING, если недоступны. Критерии: нет блокирующих проблем, ошибки понятны, основной сценарий <5 минут (измерить вручную), список известных ограничений. Реальный релиз требует production readiness + согласование владельца.
+
+## Definition of Done
+
+Код и документация согласованы, миграции воспроизводимы, новые тесты покрывают happy/negative/edge, локальные проверки выполнены и результаты зафиксированы, CI пройден или честно указан PENDING. При блокере статус BLOCKED с конкретной причиной. Release gates и T01–T15 закреплены в разделе 10 ТЗ.
+
+## Отчёт ST-01
+
+Локальная реализация готова. Python 3.14.11, uv 0.14.0, Django 5.2.20, PostgreSQL 17.12 и psycopg 3.3.11 проверены. Ожидается smoke чистой копии репозитория.
+
+| Проверка | Результат |
+|---|---|
+| `uv sync --locked` | 0, lockfile воспроизводим |
+| `uv run --locked ruff check .` | 0 |
+| `uv run --locked ruff format --check .` | 0 |
+| `uv run --locked mypy` | 0, 24 файла |
+| `uv run --locked --env-file .env python manage.py check` | 0 |
+| `uv run --locked --env-file .env python manage.py makemigrations --check --dry-run` | 0, изменений нет |
+| `uv run --locked --env-file .env pytest --cov --cov-report=term-missing` | 0, 13 тестов, 78% покрытия |
+| `docker compose up --build --wait` | 0, 4 сервиса, миграции применены на чистой БД |
+| `docker compose exec -T web python manage.py migrate --check` | 0 |
+| `docker compose exec -T worker python manage.py run_jobs` | 0, проверка БД |
+| HTTP /, /health/live, /health/ready, Mailpit | 200 на каждый запрос |
+| Docker web UID | 999 (не root) |
+| GitHub Actions | PENDING, workflow создан, удалённый запуск ожидает публикации |
+
+Миграция: `apps/accounts/migrations/0001_initial.py` (кастомный User с UUID и регистронезависимой уникальностью email). Все последующие задачи TODO. Следующая по зависимостям ST-02.
