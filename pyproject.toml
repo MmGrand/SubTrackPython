@@ -1,0 +1,59 @@
+[project]
+name = "subtrack"
+version = "0.1.0"
+description = "Personal recurring payment tracker"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "django==5.2.20",
+    "psycopg[binary]>=3.3,<4",
+    "tzdata>=2026.1",
+]
+
+[dependency-groups]
+dev = [
+    "ruff",
+    "mypy",
+    "django-stubs[compatible-mypy]>=5.2,<5.3",
+    "pytest",
+    "pytest-django",
+    "pytest-cov",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/migrations/*.py" = ["E501"]
+"config/settings/local.py" = ["F403", "F405"]
+"config/settings/test.py" = ["F403", "F405"]
+"config/settings/production.py" = ["F403", "F405"]
+
+[tool.mypy]
+python_version = "3.14"
+plugins = ["mypy_django_plugin.main"]
+strict = true
+files = ["apps", "config", "tests", "manage.py"]
+exclude = ["(^|/)migrations/"]
+
+[tool.django-stubs]
+django_settings_module = "config.settings.test"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config --ds=config.settings.test"
+
+[tool.coverage.run]
+source = ["apps", "config"]
+omit = ["*/migrations/*"]
+
+[tool.coverage.report]
+show_missing = true
