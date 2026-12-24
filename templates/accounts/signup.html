@@ -5,9 +5,9 @@
 <section class="form-card">
     <h1>{% trans "Create account" %}</h1>
     <p>{% trans "Confirm your email to activate your account." %}</p>
-    <form method="post">
+    <form method="post" novalidate>
         {% csrf_token %}
-        {{ form.as_p }}
+        {{ form.as_div }}
         <button class="button" type="submit">{% trans "Create account" %}</button>
     </form>
     <p><a href="{% url 'accounts:login' %}">{% trans "Already have an account? Sign in" %}</a></p>

@@ -5,9 +5,9 @@
 <section class="form-card">
     <h1>{% trans "Confirm email" %}</h1>
     <p>{% trans "Enter the password you chose for your account to confirm your email." %}</p>
-    <form method="post">
+    <form method="post" novalidate>
         {% csrf_token %}
-        {{ form.as_p }}
+        {{ form.as_div }}
         <button class="button" type="submit">{% trans "Confirm email" %}</button>
     </form>
     <p><a href="{% url 'accounts:resend' %}">{% trans "Request another confirmation link" %}</a></p>

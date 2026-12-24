@@ -1,14 +1,41 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% block title %}{% trans "Dashboard" %} · SubTrack{% endblock %}
+{% block layout %}overview{% endblock %}
 {% block content %}
-<section class="intro">
-    <h1>{% trans "Dashboard" %}</h1>
-    <p>{% trans "Welcome to SubTrack. Your account is ready." %}</p>
-    <div class="empty-state">
-        <h2>{% trans "No subscriptions yet" %}</h2>
-        <p>{% trans "Choose your language, time zone and base currency to get started." %}</p>
-        <a class="button" href="{% url 'settings' %}">{% trans "Open settings" %}</a>
+<header class="page-heading">
+    <div>
+        <h1>{% trans "Overview" %}</h1>
+        <p>{% trans "Welcome to SubTrack. Your account is ready." %}</p>
     </div>
+    <a class="button" href="{% url 'settings' %}">{% include "ui/icon.html" with name="settings" %}{% trans "Open settings" %}</a>
+</header>
+<section class="metrics" aria-label="{% trans 'Settings' %}">
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="money" %}{% trans "Base currency" %}</h2>
+        <strong class="metric-value">{{ user.profile.base_currency }}</strong>
+    </article>
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="language" %}{% trans "Language" %}</h2>
+        <strong class="metric-value">{{ user.profile.get_locale_display }}</strong>
+    </article>
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="clock" %}{% trans "Time zone" %}</h2>
+        <strong class="metric-value zone-name">{{ user.profile.timezone }}</strong>
+    </article>
+    <aside class="promo">
+        <div class="mini-brand">{% include "ui/icon.html" with name="spark" %}SubTrack</div>
+        <h2>{% trans "My profile" %}</h2>
+        <span>{{ user.email }}</span>
+    </aside>
+</section>
+<section class="card empty-state">
+    <div class="empty-art" aria-hidden="true">
+        <span>{% include "ui/icon.html" with name="calendar" %}</span>
+        <span>{% include "ui/icon.html" with name="card" %}</span>
+    </div>
+    <h2>{% trans "No subscriptions yet" %}</h2>
+    <p>{% trans "Choose your language, time zone and base currency to get started." %}</p>
+    <a class="secondary-button" href="{% url 'settings' %}">{% trans "Settings" %}{% include "ui/icon.html" with name="arrow" %}</a>
 </section>
 {% endblock %}

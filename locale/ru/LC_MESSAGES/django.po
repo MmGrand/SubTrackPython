@@ -1,11 +1,10 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:53+0300\n"
+"POT-Creation-Date: 2026-12-24 14:49+0300\n"
 "Language: ru\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
-"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: .\apps\accounts\forms.py:21
 msgid "Email address"
@@ -24,6 +23,7 @@ msgid "The passwords do not match."
 msgstr "Пароли не совпадают."
 
 #: .\apps\accounts\forms.py:69 .\apps\accounts\models.py:118
+#: .\templates\dashboard.html:23
 msgid "Time zone"
 msgstr "Часовой пояс"
 
@@ -43,11 +43,12 @@ msgstr "Английский"
 msgid "Select a valid time zone."
 msgstr "Выберите допустимый часовой пояс."
 
-#: .\apps\accounts\models.py:115 .\templates\base.html:32
+#: .\apps\accounts\models.py:115 .\templates\base.html:64
+#: .\templates\base.html:65 .\templates\dashboard.html:19
 msgid "Language"
 msgstr "Язык"
 
-#: .\apps\accounts\models.py:121
+#: .\apps\accounts\models.py:121 .\templates\dashboard.html:15
 msgid "Base currency"
 msgstr "Базовая валюта"
 
@@ -56,25 +57,87 @@ msgid "Email confirmed. You can now sign in."
 msgstr "Почта подтверждена. Теперь вы можете войти."
 
 #: .\apps\accounts\views.py:60
-msgid ""
-"This link or password is invalid, or the link has expired. Request a new "
-"link if needed."
-msgstr ""
-"Ссылка или пароль недействительны либо срок действия ссылки истёк. При "
-"необходимости запросите новую ссылку."
+msgid "This link or password is invalid, or the link has expired. Request a new link if needed."
+msgstr "Ссылка или пароль недействительны либо срок действия ссылки истёк. При необходимости запросите новую ссылку."
 
 #: .\apps\accounts\views.py:77
 msgid "Settings saved."
 msgstr "Настройки сохранены."
 
-#: .\templates\accounts\profile.html:3 .\templates\accounts\profile.html:6
-#: .\templates\base.html:18
+#: .\apps\core\views.py:17
+msgid "Health"
+msgstr "Здоровье"
+
+#: .\apps\core\views.py:18
+msgid "Entertainment"
+msgstr "Развлечения"
+
+#: .\apps\core\views.py:19
+msgid "Work"
+msgstr "Работа"
+
+#: .\apps\core\views.py:20
+msgid "Education"
+msgstr "Образование"
+
+#: .\apps\core\views.py:23 .\templates\home.html:48
+msgid "Cinema"
+msgstr "Кинотеатр"
+
+#: .\apps\core\views.py:24
+msgid "Music"
+msgstr "Музыка"
+
+#: .\apps\core\views.py:25
+msgid "Cloud storage"
+msgstr "Облачное хранилище"
+
+#: .\apps\core\views.py:26
+msgid "Fitness"
+msgstr "Фитнес"
+
+#: .\apps\core\views.py:27
+msgid "Design studio"
+msgstr "Студия дизайна"
+
+#: .\apps\core\views.py:28
+msgid "Library"
+msgstr "Библиотека"
+
+#: .\templates\accounts\profile.html:3 .\templates\accounts\profile.html:8
+#: .\templates\base.html:34 .\templates\dashboard.html:13
+#: .\templates\dashboard.html:39
 msgid "Settings"
 msgstr "Настройки"
 
-#: .\templates\accounts\profile.html:11
+#: .\templates\accounts\profile.html:9 .\templates\dashboard.html:38
+msgid "Choose your language, time zone and base currency to get started."
+msgstr "Для начала выберите язык, часовой пояс и базовую валюту."
+
+#: .\templates\accounts\profile.html:14
+msgid "Preferences"
+msgstr "Параметры"
+
+#: .\templates\accounts\profile.html:18
 msgid "Save settings"
 msgstr "Сохранить настройки"
+
+#: .\templates\accounts\profile.html:22 .\templates\base.html:57
+#: .\templates\dashboard.html:28
+msgid "My profile"
+msgstr "Мой профиль"
+
+#: .\templates\accounts\profile.html:23
+msgid "Email verified"
+msgstr "Почта подтверждена"
+
+#: .\templates\accounts\profile.html:24 .\templates\base.html:50
+#: .\templates\registration\password_reset_confirm.html:3
+#: .\templates\registration\password_reset_confirm.html:6
+#: .\templates\registration\password_reset_form.html:3
+#: .\templates\registration\password_reset_form.html:6
+msgid "Reset password"
+msgstr "Восстановить пароль"
 
 #: .\templates\accounts\resend.html:3 .\templates\accounts\resend.html:6
 #: .\templates\accounts\verification_sent.html:8
@@ -88,8 +151,9 @@ msgid "Send link"
 msgstr "Отправить ссылку"
 
 #: .\templates\accounts\signup.html:3 .\templates\accounts\signup.html:6
-#: .\templates\accounts\signup.html:11 .\templates\base.html:25
-#: .\templates\home.html:8 .\templates\registration\login.html:15
+#: .\templates\accounts\signup.html:11 .\templates\base.html:47
+#: .\templates\home.html:16 .\templates\home.html:122
+#: .\templates\registration\login.html:15
 msgid "Create account"
 msgstr "Создать аккаунт"
 
@@ -109,15 +173,11 @@ msgid "Check your email"
 msgstr "Проверьте почту"
 
 #: .\templates\accounts\verification_sent.html:7
-msgid ""
-"If your account needs confirmation, you will receive a link. The link is "
-"valid for one hour."
-msgstr ""
-"Если ваш аккаунт требует подтверждения, вы получите ссылку. Она "
-"действительна в течение часа."
+msgid "If your account needs confirmation, you will receive a link. The link is valid for one hour."
+msgstr "Если ваш аккаунт требует подтверждения, вы получите ссылку. Она действительна в течение часа."
 
-#: .\templates\accounts\verification_sent.html:9 .\templates\base.html:24
-#: .\templates\home.html:9 .\templates\registration\login.html:3
+#: .\templates\accounts\verification_sent.html:9 .\templates\base.html:46
+#: .\templates\home.html:15 .\templates\registration\login.html:3
 #: .\templates\registration\login.html:6
 #: .\templates\registration\login.html:11
 #: .\templates\registration\password_reset_complete.html:8
@@ -126,7 +186,7 @@ msgid "Sign in"
 msgstr "Войти"
 
 #: .\templates\accounts\verify.html:3 .\templates\accounts\verify.html:6
-#: .\templates\accounts\verify.html:11
+#: .\templates\accounts\verify.html:11 .\templates\base.html:51
 msgid "Confirm email"
 msgstr "Подтвердить почту"
 
@@ -140,9 +200,7 @@ msgstr "Забыли пароль?"
 
 #: .\templates\accounts\verify_email.txt:1
 msgid "Confirm your SubTrack email using this link. It is valid for one hour."
-msgstr ""
-"Подтвердите электронную почту в SubTrack по этой ссылке. Она действительна в "
-"течение часа."
+msgstr "Подтвердите электронную почту в SubTrack по этой ссылке. Она действительна в течение часа."
 
 #: .\templates\accounts\verify_email.txt:5
 #: .\templates\registration\password_reset_email.html:5
@@ -153,42 +211,66 @@ msgstr "Если вы не отправляли этот запрос, прос�
 msgid "Confirm your SubTrack email"
 msgstr "Подтвердите электронную почту в SubTrack"
 
-#: .\templates\base.html:12
+#: .\templates\base.html:15
 msgid "Skip to content"
 msgstr "Перейти к содержимому"
 
-#: .\templates\base.html:15
+#: .\templates\base.html:25
+msgid "Search example subscriptions"
+msgstr "Поиск по подпискам в примере"
+
+#: .\templates\base.html:26
+msgid "Search"
+msgstr "Поиск"
+
+#: .\templates\base.html:30
 msgid "Main navigation"
 msgstr "Основная навигация"
 
-#: .\templates\base.html:17 .\templates\dashboard.html:3
-#: .\templates\dashboard.html:6
-msgid "Dashboard"
-msgstr "Личный кабинет"
+#: .\templates\base.html:32
+msgid "Workspace"
+msgstr "Рабочее пространство"
 
-#: .\templates\base.html:21
+#: .\templates\base.html:33 .\templates\base.html:41
+#: .\templates\dashboard.html:8 .\templates\home.html:9
+msgid "Overview"
+msgstr "Обзор"
+
+#: .\templates\base.html:37
 msgid "Sign out"
 msgstr "Выйти"
 
-#: .\templates\base.html:37
-msgid "Apply"
-msgstr "Применить"
+#: .\templates\base.html:40
+msgid "Menu"
+msgstr "Меню"
 
-#: .\templates\dashboard.html:7
-msgid "Welcome to SubTrack. Your account is ready."
-msgstr "Добро пожаловать в SubTrack! Ваш аккаунт готов."
+#: .\templates\base.html:43
+msgid "Subscriptions"
+msgstr "Подписки"
+
+#: .\templates\base.html:44
+msgid "Categories"
+msgstr "Категории"
+
+#: .\templates\base.html:49
+msgid "Help"
+msgstr "Помощь"
+
+#: .\templates\dashboard.html:3
+msgid "Dashboard"
+msgstr "Личный кабинет"
 
 #: .\templates\dashboard.html:9
-msgid "No subscriptions yet"
-msgstr "Подписок пока нет"
-
-#: .\templates\dashboard.html:10
-msgid "Choose your language, time zone and base currency to get started."
-msgstr "Для начала выберите язык, часовой пояс и базовую валюту."
+msgid "Welcome to SubTrack. Your account is ready."
+msgstr "Добро пожаловать в SubTrack! Ваш аккаунт готов."
 
 #: .\templates\dashboard.html:11
 msgid "Open settings"
 msgstr "Открыть настройки"
+
+#: .\templates\dashboard.html:37
+msgid "No subscriptions yet"
+msgstr "Подписок пока нет"
 
 #: .\templates\errors\400.html:5
 msgid "Invalid request"
@@ -232,13 +314,139 @@ msgstr "Что-то пошло не так"
 msgid "Please try again later."
 msgstr "Попробуйте позже."
 
-#: .\templates\home.html:5
+#: .\templates\home.html:3 .\templates\home.html:12
 msgid "Track recurring payments"
 msgstr "Учёт регулярных платежей"
 
-#: .\templates\home.html:6
-msgid "SubTrack helps you keep track of subscriptions and recurring expenses."
-msgstr "SubTrack помогает следить за подписками и регулярными расходами."
+#: .\templates\home.html:10
+msgid "Example"
+msgstr "Пример"
+
+#: .\templates\home.html:19
+msgid "Example for May"
+msgstr "Пример за май"
+
+#: .\templates\home.html:21
+msgid "Monthly spending"
+msgstr "Расходы за месяц"
+
+#: .\templates\home.html:23
+msgid "May"
+msgstr "Май"
+
+#: .\templates\home.html:38
+msgid "Active subscriptions"
+msgstr "Активные подписки"
+
+#: .\templates\home.html:40
+msgid "Across four categories"
+msgstr "В четырёх категориях"
+
+#: .\templates\home.html:46
+msgid "Next payment"
+msgstr "Ближайший платёж"
+
+#: .\templates\home.html:48
+msgid "May 12"
+msgstr "12 мая"
+
+#: .\templates\home.html:55
+msgid "Your payment tracker"
+msgstr "Все платежи под рукой"
+
+#: .\templates\home.html:56
+msgid "Learn more"
+msgstr "Подробнее"
+
+#: .\templates\home.html:63
+msgid "Upcoming payments"
+msgstr "Предстоящие платежи"
+
+#: .\templates\home.html:64
+msgid "Monthly subscriptions in May"
+msgstr "Ежемесячные подписки в мае"
+
+#: .\templates\home.html:67
+msgid "Filter by category"
+msgstr "Фильтр по категории"
+
+#: .\templates\home.html:69
+msgid "All categories"
+msgstr "Все категории"
+
+#: .\templates\home.html:80
+#, python-format
+msgid "May %(day)s"
+msgstr "%(day)s мая"
+
+#: .\templates\home.html:81
+msgid "Monthly"
+msgstr "Ежемесячно"
+
+#: .\templates\home.html:85
+msgid "Category"
+msgstr "Категория"
+
+#: .\templates\home.html:86
+msgid "Payment day"
+msgstr "Дата списания"
+
+#: .\templates\home.html:86
+#, python-format
+msgid "Day %(day)s of each month"
+msgstr "%(day)s-го числа каждого месяца"
+
+#: .\templates\home.html:92
+msgid "No matching subscriptions. Try a different name or category."
+msgstr "Подписки не найдены. Проверьте название или выберите другую категорию."
+
+#: .\templates\home.html:94
+msgid "All subscriptions"
+msgstr "Все подписки"
+
+#: .\templates\home.html:95
+msgid "Show fewer"
+msgstr "Свернуть"
+
+#: .\templates\home.html:101
+msgid "Spending by category"
+msgstr "Расходы по категориям"
+
+#: .\templates\home.html:101
+msgid "Share of monthly spending"
+msgstr "Доля расходов за месяц"
+
+#: .\templates\home.html:105
+msgid "per month"
+msgstr "в месяц"
+
+#: .\templates\home.html:115
+msgid "How it works"
+msgstr "Как это работает"
+
+#: .\templates\home.html:117
+msgid "Whose payments are shown here?"
+msgstr "Чьи платежи показаны на этой странице?"
+
+#: .\templates\home.html:118
+msgid "This example uses six fictional subscriptions. Your personal dashboard starts empty."
+msgstr "Здесь для примера показаны шесть вымышленных подписок. При первом входе ваш личный кабинет будет пуст."
+
+#: .\templates\home.html:121
+msgid "How do I get started?"
+msgstr "С чего начать?"
+
+#: .\templates\home.html:122
+msgid "Create an account, open the email and confirm your address with the password you chose."
+msgstr "Создайте аккаунт, откройте ссылку из письма и введите пароль, который выбрали при регистрации."
+
+#: .\templates\home.html:125
+msgid "What can I change in my profile?"
+msgstr "Что можно изменить в профиле?"
+
+#: .\templates\home.html:126
+msgid "You can choose Russian or English, your time zone and the currency you use for budgeting."
+msgstr "Вы можете выбрать русский или английский язык, свой часовой пояс и базовую валюту."
 
 #: .\templates\registration\password_reset_complete.html:3
 #: .\templates\registration\password_reset_complete.html:6
@@ -248,13 +456,6 @@ msgstr "Пароль изменён"
 #: .\templates\registration\password_reset_complete.html:7
 msgid "You can sign in using your new password after confirming your email."
 msgstr "После подтверждения почты вы можете войти с новым паролем."
-
-#: .\templates\registration\password_reset_confirm.html:3
-#: .\templates\registration\password_reset_confirm.html:6
-#: .\templates\registration\password_reset_form.html:3
-#: .\templates\registration\password_reset_form.html:6
-msgid "Reset password"
-msgstr "Восстановить пароль"
 
 #: .\templates\registration\password_reset_confirm.html:11
 msgid "Save new password"
@@ -269,19 +470,12 @@ msgid "Request a new link"
 msgstr "Запросить новую ссылку"
 
 #: .\templates\registration\password_reset_done.html:7
-msgid ""
-"If an account exists for this address, you will receive a password reset "
-"link. It is valid for one hour."
-msgstr ""
-"Если аккаунт с таким адресом существует, вы получите ссылку для "
-"восстановления пароля. Она действительна в течение часа."
+msgid "If an account exists for this address, you will receive a password reset link. It is valid for one hour."
+msgstr "Если аккаунт с таким адресом существует, вы получите ссылку для восстановления пароля. Она действительна в течение часа."
 
 #: .\templates\registration\password_reset_email.html:1
-msgid ""
-"Use this link to reset your SubTrack password. It is valid for one hour."
-msgstr ""
-"Восстановите пароль SubTrack по этой ссылке. Она действительна в течение "
-"часа."
+msgid "Use this link to reset your SubTrack password. It is valid for one hour."
+msgstr "Восстановите пароль SubTrack по этой ссылке. Она действительна в течение часа."
 
 #: .\templates\registration\password_reset_subject.txt:1
 msgid "Reset your SubTrack password"

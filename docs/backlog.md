@@ -8,6 +8,7 @@
 |---|---|---|---|---|
 | ST-01 | Каркас проекта и CI | — | P0 | DONE |
 | ST-02 | Аккаунты, настройки и базовый интерфейс | ST-01 | P0 | DONE |
+| ST-02-UI | Единый дизайн текущих страниц и элементов управления | ST-02 | P0 | DONE |
 | ST-03 | Модели подписок и справочники | ST-02 | P0 | TODO |
 | ST-04 | CRUD и жизненный цикл | ST-03 | P0 | TODO |
 | ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | TODO |
@@ -141,3 +142,26 @@ Prod Docker image, reverse proxy, env examples, migrations release command, stat
 Браузерный smoke выявил несовместимость Referrer-Policy `no-referrer` с проверкой Origin обычных HTML-форм. Политика изменена на `same-origin`, повторный сценарий с CSRF успешно завершён. Публичная регистрация использует атомарную вставку без ошибки конфликта уникальности при повторном или конкурентном запросе, чтобы избежать записи конфликтующих данных аккаунта в журнал PostgreSQL. Использован установленный Chrome, временный профиль и синтетические адреса в локальной почте. Созданные для браузерной проверки аккаунты и профили удалены. Скрипт проверки сохранён в локальном игнорируемом каталоге `.tools`, ручной повтор проверки описан в README. Общий Playwright E2E и полный аудит UI предусмотрены дальнейшими задачами. Определение клиентского IP при фактической конфигурации доверенного reverse proxy относится к ST-15.
 
 Следующая по зависимостям ST-03, статус TODO. Для начала требуется отдельное поручение владельца.
+
+## Отчёт ST-02-UI
+
+24.12.2026 — DONE. Зависимость ST-02 DONE. Отдельное поручение владельца по дизайну всех реализованных страниц и оформлению новых элементов интерфейса. Запрос на создание локальной ветки отклонён, изменения подготовлены в рабочем дереве `feature/ST-02`.
+
+Обновлены общая навигация, главная, пустое состояние кабинета, профиль и формы аккаунта. Страницы ошибок получают общее оформление через базовый шаблон. В гостевом примере доступны фильтрация по категории, поиск и раскрытие строк. Личный кабинет показывает настройки пользователя и пустое состояние. Подключены локальные иконки и общие правила сброса стилей, включая списки ошибок, подсказки и элементы выбора. При включённом JS доступны стилизованные списки с клавиатурным управлением и поиск по часовым поясам. При отключённом JS Django принимает обычные select, вид нативной панели в браузерах без поддержки `base-select` определяет ОС.
+
+Файлы: `templates/base.html`, `templates/home.html`, `templates/dashboard.html`, формы в `templates/accounts/` и `templates/registration/`, `templates/ui/`, `static/css/base.css`, `static/img/`, `static/js/ui.js`, `apps/core/views.py`, каталоги RU/EN, `tests/integration/test_ui.py`, AGENTS.md, README и backlog. Изменений схемы БД и новых зависимостей нет.
+
+| Проверка | Exit code и результат |
+|---|---|
+| `uv sync --locked` | 0 |
+| `uv run --locked ruff check .`, `uv run --locked ruff format --check .`, `uv run --locked mypy` | 0 каждая |
+| `uv run --locked --env-file .env python manage.py check`, `makemigrations --check --dry-run`, `compilemessages -i .venv -i .tools` | 0 каждая |
+| `uv run --locked --env-file .env pytest tests/integration/test_ui.py -q --tb=short` | 0, 4 теста после подключения тестовой БД для проверки ошибок регистрации |
+| `uv run --locked --env-file .env pytest --cov --cov-report=term-missing` | 0, Windows, PostgreSQL, 40 тестов, покрытие 91% |
+| `docker compose up --build --wait` | 0, четыре healthy-сервиса |
+| `docker compose exec -T web python manage.py migrate --check`, `docker compose exec -T worker python manage.py run_jobs` | 0 каждая |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing` | 0, Linux, PostgreSQL, 40 тестов, покрытие 91% |
+| `node --check static/js/ui.js`, `git diff --check` | 0 каждая |
+| `node .tools/ui-smoke.mjs` (локальная проверка Chrome через CDP) | 0, RU/EN, 360/768/1200/1280/1440 px, проверены поиск, фильтр, раскрытие строк, выбор с клавиатуры, возврат фокуса, страницы с отключённым JS. Кабинет и настройки проверялись на HTML, отрендеренном Django для синтетического профиля. |
+
+Удалённый CI — PENDING. Следующий ID по зависимостям ST-03, статус TODO.

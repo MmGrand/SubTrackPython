@@ -4,9 +4,9 @@
 {% block content %}
 <section class="form-card">
     <h1>{% trans "Sign in" %}</h1>
-    <form method="post">
+    <form method="post" novalidate>
         {% csrf_token %}
-        {{ form.as_p }}
+        {{ form.as_div }}
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
         <button class="button" type="submit">{% trans "Sign in" %}</button>
     </form>

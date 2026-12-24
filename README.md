@@ -108,6 +108,12 @@ uv run --locked --env-file .env pytest --cov --cov-report=term-missing
 
 Миграции приложения accounts создают кастомного пользователя до первой миграции остальных моделей. Миграция `0002_ratelimitbucket_profile` добавляет профиль, в том числе для уже существующих пользователей, и счётчики ограничения запросов. PostgreSQL-тесты автоматически создают отдельную чистую БД. Production-настройки требуют отдельного окружения с секретами. Production-развёртывание относится к ST-15.
 
+## Интерфейс
+
+Страницы используют общий шаблон [base.html](templates/base.html), локальные [стили](static/css/base.css), [иконки](static/img/icons.svg) и [элементы управления](static/js/ui.js). Правила для новых экранов закреплены в [AGENTS.md](AGENTS.md). Визуальный ориентир — [SubsMate на Dribbble](https://dribbble.com/shots/25746419--SubsMate-Smart-Subscription-Management-Dashboard).
+
+Гостевая главная иллюстрирует учёт платежей на шести вымышленных подписках. Попробуйте выбрать категорию, найти подписку через Ctrl+K или раскрыть строку с датой списания. С отключённым JavaScript видны все строки примера и доступны обычные формы Django. Для проверки настроек откройте список часовых поясов, введите часть названия города, выберите вариант стрелками и Enter, сохраните настройки. Escape закрывает список без изменения выбранного значения.
+
 ## CI
 
 Workflow `.github/workflows/ci.yml` запускает проверки и Compose smoke на pull request и push в `main`. После первой публикации владелец включает защиту `main` в GitHub Settings → Rules → Rulesets: обязательный review PR, обязательные checks `checks` и `compose-smoke`, запрет force push и удаления ветки.

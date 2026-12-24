@@ -1,12 +1,129 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% block title %}{% trans "Track recurring payments" %} · SubTrack{% endblock %}
+{% block layout %}overview{% endblock %}
 {% block content %}
-<section class="intro">
-    <h1>{% trans "Track recurring payments" %}</h1>
-    <p>{% trans "SubTrack helps you keep track of subscriptions and recurring expenses." %}</p>
-    <div class="actions">
-        <a class="button" href="{% url 'accounts:signup' %}">{% trans "Create account" %}</a>
-        <a class="secondary-button" href="{% url 'accounts:login' %}">{% trans "Sign in" %}</a>
+<header class="page-heading" id="overview">
+    <div>
+        <div class="title-line">
+            <h1>{% trans "Overview" %}</h1>
+            <span class="example-label">{% trans "Example" %}</span>
+        </div>
+        <p>{% trans "Track recurring payments" %}</p>
     </div>
+    <div class="actions">
+        <a class="secondary-button" href="{% url 'accounts:login' %}">{% include "ui/icon.html" with name="login" %}{% trans "Sign in" %}</a>
+        <a class="button" href="{% url 'accounts:signup' %}">{% include "ui/icon.html" with name="plus" %}{% trans "Create account" %}</a>
+    </div>
+</header>
+<section class="metrics" aria-label="{% trans 'Example for May' %}">
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="money" %}{% trans "Monthly spending" %}</h2>
+        <strong class="metric-value">4 490 <span>₽</span></strong>
+        <p class="metric-note">{% trans "May" %}</p>
+        <svg class="trend" viewBox="0 0 260 65" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="tint" x2="0" y2="1">
+                    <stop stop-color="#7862ff" stop-opacity=".2"/>
+                    <stop offset="1" stop-color="#7862ff" stop-opacity="0"/>
+                </linearGradient>
+                <path id="curve" d="M0 56Q9 57 16 49T31 42L45 45Q50 46 56 39L73 24Q77 20 84 23T99 27L113 22Q118 20 124 25T139 28L154 16Q160 11 164 5T176 5L195 24Q200 30 207 25L221 16Q225 12 231 17T244 18"/>
+            </defs>
+            <path d="M0 56Q9 57 16 49T31 42L45 45Q50 46 56 39L73 24Q77 20 84 23T99 27L113 22Q118 20 124 25T139 28L154 16Q160 11 164 5T176 5L195 24Q200 30 207 25L221 16Q225 12 231 17T244 18H260V65H0Z" fill="url(#tint)"/>
+            <use href="#curve" fill="none" stroke="#8471ff" stroke-width="2"/>
+            <circle cx="244" cy="18" r="7" fill="#ddd7ff"/><circle cx="244" cy="18" r="4" fill="white" stroke="#7259f5" stroke-width="2"/>
+        </svg>
+    </article>
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="card" %}{% trans "Active subscriptions" %}</h2>
+        <strong class="metric-value">6</strong>
+        <p class="metric-note">{% trans "Across four categories" %}</p>
+        <div class="services" aria-hidden="true">
+            {% for item in example %}{% include "ui/service.html" %}{% endfor %}
+        </div>
+    </article>
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="calendar" %}{% trans "Next payment" %}</h2>
+        <strong class="metric-value">799 <span>₽</span></strong>
+        <p class="metric-note">{% trans "May 12" %} · {% trans "Cinema" %}</p>
+        <div class="date-strip" aria-hidden="true">
+            <span>10</span><span>11</span><b>12</b><span>13</span><span>14</span><span>15</span><span>16</span>
+        </div>
+    </article>
+    <aside class="promo">
+        <div class="mini-brand">{% include "ui/icon.html" with name="spark" %}SubTrack</div>
+        <h2>{% trans "Your payment tracker" %}</h2>
+        <a href="#guide">{% trans "Learn more" %}{% include "ui/icon.html" with name="arrow" %}</a>
+    </aside>
+</section>
+<div class="report-grid">
+    <section class="card renewals" id="subscriptions" tabindex="-1">
+        <header class="card-heading">
+            <div>
+                <h2>{% trans "Upcoming payments" %}</h2>
+                <p>{% trans "Monthly subscriptions in May" %}</p>
+            </div>
+            <div class="filter" hidden>
+                <label for="category-filter" class="sr-only">{% trans "Filter by category" %}</label>
+                <select id="category-filter">
+                    <option value="">{% trans "All categories" %}</option>
+                    {% for group in categories %}<option value="{{ group.key }}">{{ group.label }}</option>{% endfor %}
+                </select>
+            </div>
+        </header>
+        <ul class="payments" role="list" id="payment-list">
+            {% for item in example %}
+                <li data-category="{{ item.category }}">
+                    <details>
+                        <summary>
+                            {% include "ui/service.html" %}
+                            <span class="service-name"><strong>{{ item.name }}</strong><small>{% blocktrans with day=item.day %}May {{ day }}{% endblocktrans %}</small></span>
+                            <span class="price"><strong>{{ item.amount }} ₽</strong><small>{% trans "Monthly" %}</small></span>
+                            {% include "ui/icon.html" with name="chevron" %}
+                        </summary>
+                        <dl class="payment-detail">
+                            <div><dt>{% trans "Category" %}</dt><dd>{{ item.label }}</dd></div>
+                            <div><dt>{% trans "Payment day" %}</dt><dd>{% blocktrans with day=item.day %}Day {{ day }} of each month{% endblocktrans %}</dd></div>
+                        </dl>
+                    </details>
+                </li>
+            {% endfor %}
+        </ul>
+        <p class="no-matches" role="status" hidden>{% trans "No matching subscriptions. Try a different name or category." %}</p>
+        <button type="button" class="secondary-button expand-list" hidden aria-controls="payment-list" aria-expanded="false">
+            <span>{% trans "All subscriptions" %} ({{ example|length }})</span>
+            <span>{% trans "Show fewer" %}</span>
+            {% include "ui/icon.html" with name="chevron" %}
+        </button>
+    </section>
+    <section class="card breakdown" id="categories" tabindex="-1">
+        <header class="card-heading">
+            <div><h2>{% trans "Spending by category" %}</h2><p>{% trans "Share of monthly spending" %}</p></div>
+        </header>
+        <div class="donut" aria-hidden="true">
+            <strong>4 490 ₽</strong>
+            <small>{% trans "per month" %}</small>
+        </div>
+        <ul class="legend" role="list">
+            {% for group in categories %}
+                <li class="{{ group.key }}"><span>{{ group.label }}</span><strong>{{ group.amount }} ₽</strong></li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+<section class="card guide" id="guide" tabindex="-1">
+    <h2>{% trans "How it works" %}</h2>
+    <details>
+        <summary>{% trans "Whose payments are shown here?" %}{% include "ui/icon.html" with name="chevron" %}</summary>
+        <p>{% trans "This example uses six fictional subscriptions. Your personal dashboard starts empty." %}</p>
+    </details>
+    <details>
+        <summary>{% trans "How do I get started?" %}{% include "ui/icon.html" with name="chevron" %}</summary>
+        <p>{% trans "Create an account, open the email and confirm your address with the password you chose." %} <a href="{% url 'accounts:signup' %}">{% trans "Create account" %}</a></p>
+    </details>
+    <details>
+        <summary>{% trans "What can I change in my profile?" %}{% include "ui/icon.html" with name="chevron" %}</summary>
+        <p>{% trans "You can choose Russian or English, your time zone and the currency you use for budgeting." %}</p>
+    </details>
 </section>
 {% endblock %}
