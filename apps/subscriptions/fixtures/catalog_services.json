@@ -1,0 +1,112 @@
+[
+  {
+    "model": "subscriptions.catalogservice",
+    "pk": "d474c54d-45a6-4677-afe0-43325c511001",
+    "fields": {
+      "name": "Video streaming",
+      "category_hint": "Entertainment",
+      "website_url": "",
+      "icon_key": "cinema",
+      "is_active": true
+    }
+  },
+  {
+    "model": "subscriptions.catalogservice",
+    "pk": "d474c54d-45a6-4677-afe0-43325c511002",
+    "fields": {
+      "name": "Music streaming",
+      "category_hint": "Entertainment",
+      "website_url": "",
+      "icon_key": "music",
+      "is_active": true
+    }
+  },
+  {
+    "model": "subscriptions.catalogservice",
+    "pk": "d474c54d-45a6-4677-afe0-43325c511003",
+    "fields": {
+      "name": "Cloud storage",
+      "category_hint": "Work",
+      "website_url": "",
+      "icon_key": "cloud",
+      "is_active": true
+    }
+  },
+  {
+    "model": "subscriptions.catalogservice",
+    "pk": "d474c54d-45a6-4677-afe0-43325c511004",
+    "fields": {
+      "name": "Gym membership",
+      "category_hint": "Health",
+      "website_url": "",
+      "icon_key": "fitness",
+      "is_active": true
+    }
+  },
+  {
+    "model": "subscriptions.catalogservice",
+    "pk": "d474c54d-45a6-4677-afe0-43325c511005",
+    "fields": {
+      "name": "Design studio",
+      "category_hint": "Work",
+      "website_url": "",
+      "icon_key": "design",
+      "is_active": true
+    }
+  },
+  {
+    "model": "subscriptions.catalogservice",
+    "pk": "d474c54d-45a6-4677-afe0-43325c511006",
+    "fields": {
+      "name": "Digital library",
+      "category_hint": "Education",
+      "website_url": "",
+      "icon_key": "books",
+      "is_active": true
+    }
+  },
+  {
+    "model": "subscriptions.catalogservice",
+    "pk": "d474c54d-45a6-4677-afe0-43325c511007",
+    "fields": {
+      "name": "Web hosting",
+      "category_hint": "Work",
+      "website_url": "",
+      "icon_key": "cloud",
+      "is_active": true
+    }
+  },
+  {
+    "model": "subscriptions.catalogservice",
+    "pk": "d474c54d-45a6-4677-afe0-43325c511008",
+    "fields": {
+      "name": "Online courses",
+      "category_hint": "Education",
+      "website_url": "",
+      "icon_key": "books",
+      "is_active": true
+    }
+  },
+  {
+    "model": "subscriptions.catalogservice",
+    "pk": "d474c54d-45a6-4677-afe0-43325c511009",
+    "fields": {
+      "name": "Audio books",
+      "category_hint": "Education",
+      "website_url": "",
+      "icon_key": "music",
+      "is_active": true
+    }
+  },
+  {
+    "model": "subscriptions.catalogservice",
+    "pk": "d474c54d-45a6-4677-afe0-43325c511010",
+    "fields": {
+      "name": "Yoga classes",
+      "category_hint": "Health",
+      "website_url": "",
+      "icon_key": "fitness",
+      "is_active": true
+    }
+  }
+]
