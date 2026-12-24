@@ -1,6 +1,6 @@
 # SubTrack
 
-SubTrack — веб-приложение для персонального учёта регулярных платежей. Реализованы каркас проекта (ST-01) и аккаунты с персональными настройками (ST-02). Результаты проверок и статус задач приведены в [backlog](docs/backlog.md).
+SubTrack — веб-приложение для персонального учёта регулярных платежей. Реализованы каркас проекта (ST-01), аккаунты с персональными настройками (ST-02), модели подписок и справочники (ST-03). Результаты проверок и статус задач приведены в [backlog](docs/backlog.md).
 
 Требования: [ТЗ](docs/spec.md), [backlog](docs/backlog.md), [ADR](docs/adr.md).
 
@@ -68,6 +68,20 @@ docker compose down
 
 `docker compose down` сохраняет том базы данных.
 
+## Модели подписок и справочники (ST-03)
+
+Миграция `subscriptions.0001_initial` создаёт таблицы категорий, каталога, подписок, ревизий расписания и событий оплаты. Миграция `0002_interval_and_amount_guards` уточняет проверку целого интервала и допустимых сумм. Для загрузки десяти нейтральных записей в локальный каталог после миграций выполните одну из команд в выбранном окружении.
+
+```powershell
+docker compose exec -T web python manage.py loaddata catalog_services
+```
+
+```powershell
+uv run --locked --env-file .env python manage.py loaddata catalog_services
+```
+
+Фикстура содержит только описания сервисов и ключи локальных иконок. Повторная загрузка восстанавливает исходные поля десяти записей по UUID, включая признак активности. Для сохранения правок оператора загружайте её один раз. В `/admin/` сотрудники с правами Django могут добавлять, редактировать и отключать сервисы. Личные данные доступны сотруднику только для чтения в пределах собственного аккаунта.
+
 ## Разработка через uv
 
 Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) версии 0.14.0. Python 3.14.11 закреплён в `.python-version`. Создайте `.env` по инструкции выше.
@@ -125,6 +139,8 @@ SubTrack is a personal recurring-payment tracker under development. ST-01 provid
 Create a local `.env` with unique generated values as shown above, then run `docker compose up --build --wait`. Open http://localhost:8000/ and http://localhost:8000/health/ready. Use `make checks` or the explicit uv commands above. Python 3.14.11 and dependencies are locked. Current scope and verification status are recorded in [the backlog](docs/backlog.md).
 
 Create an account using a synthetic email, open the verification message in Mailpit at http://localhost:8025/, and confirm with your chosen password. Sign in, update your settings, sign out, and use the password recovery form to request a reset email. Both links expire after one hour. All account forms work with JavaScript disabled.
+
+ST-03 adds categories, a shared service catalog, subscriptions, schedule revisions and billing occurrences. After migration, run `docker compose exec -T web python manage.py loaddata catalog_services` or `uv run --locked --env-file .env python manage.py loaddata catalog_services`. Reloading restores the same ten UUIDs and overwrites their fields, including activation flags. The fixture contains no prices or personal records. Staff with Django permissions can maintain the catalog at `/admin/` and view their own subscription data in read-only mode.
 
 ## Лицензия
 

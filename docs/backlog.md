@@ -9,7 +9,7 @@
 | ST-01 | Каркас проекта и CI | — | P0 | DONE |
 | ST-02 | Аккаунты, настройки и базовый интерфейс | ST-01 | P0 | DONE |
 | ST-02-UI | Единый дизайн текущих страниц и элементов управления | ST-02 | P0 | DONE |
-| ST-03 | Модели подписок и справочники | ST-02 | P0 | TODO |
+| ST-03 | Модели подписок и справочники | ST-02 | P0 | DONE |
 | ST-04 | CRUD и жизненный цикл | ST-03 | P0 | TODO |
 | ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | TODO |
 | ST-06 | Календарь и платежный интерфейс | ST-05 | P0 | TODO |
@@ -165,3 +165,25 @@ Prod Docker image, reverse proxy, env examples, migrations release command, stat
 | `node .tools/ui-smoke.mjs` (локальная проверка Chrome через CDP) | 0, RU/EN, 360/768/1200/1280/1440 px, проверены поиск, фильтр, раскрытие строк, выбор с клавиатуры, возврат фокуса, страницы с отключённым JS. Кабинет и настройки проверялись на HTML, отрендеренном Django для синтетического профиля. |
 
 Удалённый CI — PENDING. Следующий ID по зависимостям ST-03, статус TODO.
+
+## Отчёт ST-03
+
+24.12.2026 — DONE. Зависимость ST-02 DONE, ветка `feature/ST-03`. Цель — хранение подписок, ревизий условий и событий оплаты с изоляцией данных владельца. Пройдены этапы IN_PROGRESS → REVIEW → DONE.
+
+- В `apps/subscriptions/` добавлены модели Category, CatalogService, Subscription, ScheduleRevision и BillingOccurrence по §3 ТЗ, перечисления циклов и статусов, Decimal-валидация, выборки с проверкой владельца и вложенных UUID, staff admin и фикстура `catalog_services.json`. Повторная загрузка сохраняет UUID десяти сервисов и восстанавливает исходное содержимое записей.
+- Миграция `0001_initial` создаёт пять таблиц и ограничения PostgreSQL, включая составной внешний ключ для категории и владельца. `0002_interval_and_amount_guards` исключает NaN и задаёт поле интервала с проверкой до преобразования в int. Проверены установка на чистой тестовой PostgreSQL и последовательное применение в локальной Compose.
+- Приложение подключено в `config/settings/base.py`. Обновлены README RU/EN, ADR, backlog и переводы `locale/{ru,en}/LC_MESSAGES/django.{po,mo}`. Тесты в `tests/integration/test_subscriptions.py` покрывают границы интервалов, точность JPY и остальных валют, статусы и реквизиты оплаты, уникальность, cross-owner, архив, каскад при удалении владельца, повторную загрузку и права админки.
+
+| Проверка | Exit code и результат |
+|---|---|
+| `uv sync --locked` | 0 |
+| `uv run --locked ruff check .`, `ruff format --check .`, `mypy` | 0 каждая, 52 файла Ruff, 39 файлов mypy |
+| `uv run --locked --env-file .env python manage.py check`, `makemigrations --check --dry-run`, `compilemessages -i .venv -i .tools` | 0 каждая, схема согласована, RU/EN скомпилированы |
+| `uv run --locked --env-file .env pytest tests/integration/test_subscriptions.py -q --tb=short -x` | 0, 31 тест на PostgreSQL |
+| `uv run --locked --env-file .env pytest --cov --cov-report=term-missing -q --tb=short` | 0, Windows, 71 тест, покрытие 94%, модули subscriptions 100% |
+| `docker compose up --build --wait` | 0, четыре healthy-сервиса, обе миграции применены |
+| `docker compose exec -T web python manage.py migrate --check`, `showmigrations subscriptions`, `docker compose exec -T worker python manage.py run_jobs` | 0 каждая, обе миграции отмечены [X], worker подключился к БД |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short` | 0, Linux, PostgreSQL, 71 тест, покрытие 94% |
+| `node --check static/js/ui.js`, `git diff --check`, `git diff --cached --check` | 0 каждая |
+
+Удалённый CI — PENDING. Следующий ID ST-04, статус TODO, требуется отдельное поручение владельца.

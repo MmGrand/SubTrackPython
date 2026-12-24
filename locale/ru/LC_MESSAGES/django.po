@@ -480,3 +480,75 @@ msgstr "Восстановите пароль SubTrack по этой ссылк�
 #: .\templates\registration\password_reset_subject.txt:1
 msgid "Reset your SubTrack password"
 msgstr "Восстановление пароля SubTrack"
+
+#: .\apps\subscriptions\models.py:25
+msgid "Day"
+msgstr "День"
+
+#: .\apps\subscriptions\models.py:26
+msgid "Week"
+msgstr "Неделя"
+
+#: .\apps\subscriptions\models.py:27
+msgid "Month"
+msgstr "Месяц"
+
+#: .\apps\subscriptions\models.py:28
+msgid "Year"
+msgstr "Год"
+
+#: .\apps\subscriptions\models.py:32
+msgid "Active"
+msgstr "Активна"
+
+#: .\apps\subscriptions\models.py:33
+msgid "Paused"
+msgstr "Приостановлена"
+
+#: .\apps\subscriptions\models.py:34
+msgid "Canceled"
+msgstr "Отменена"
+
+#: .\apps\subscriptions\models.py:38
+msgid "Pending"
+msgstr "Ожидает оплаты"
+
+#: .\apps\subscriptions\models.py:39
+msgid "Paid"
+msgstr "Оплачено"
+
+#: .\apps\subscriptions\models.py:40
+msgid "Skipped"
+msgstr "Пропущено"
+
+#: .\apps\subscriptions\models.py:41
+msgid "Void"
+msgstr "Аннулировано"
+
+#: .\apps\subscriptions\models.py:46
+msgid "Enter a positive decimal amount."
+msgstr "Введите положительную сумму."
+
+#: .\apps\subscriptions\models.py:48
+msgid "Select a supported currency."
+msgstr "Выберите поддерживаемую валюту."
+
+#: .\apps\subscriptions\models.py:52
+msgid "Too many decimal places for this currency."
+msgstr "Для этой валюты слишком много знаков после запятой."
+
+#: .\apps\subscriptions\models.py:73
+msgid "Use a decimal amount."
+msgstr "Введите сумму в десятичном формате."
+
+#: .\apps\subscriptions\models.py:85
+msgid "Too many decimal places."
+msgstr "Слишком много знаков после запятой."
+
+#: .\apps\subscriptions\models.py:191
+msgid "Select an available category."
+msgstr "Выберите доступную категорию."
+
+#: .\apps\subscriptions\models.py:77
+msgid "Enter a whole number."
+msgstr "Введите целое число."
