@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Sign in" %} · SubTrack{% endblock %}
+{% block content %}
+<section class="form-card">
+    <h1>{% trans "Sign in" %}</h1>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.as_div }}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <button class="button" type="submit">{% trans "Sign in" %}</button>
+    </form>
+    <p><a href="{% url 'accounts:password_reset' %}">{% trans "Forgot your password?" %}</a></p>
+    <p><a href="{% url 'accounts:resend' %}">{% trans "Request another confirmation link" %}</a></p>
+    <p><a href="{% url 'accounts:signup' %}">{% trans "Create account" %}</a></p>
+</section>
+{% endblock %}

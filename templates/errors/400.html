@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<section class="form-card">
+    <h1>400 · {% trans "Invalid request" %}</h1>
+    <p>{% trans "Check your input and try again." %}</p>
+    <a href="{% url 'home' %}">{% trans "Return home" %}</a>
+</section>
+{% endblock %}

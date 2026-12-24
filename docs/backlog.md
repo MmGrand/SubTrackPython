@@ -7,7 +7,8 @@
 | ID | Задача | Зависимости | Приоритет | Статус |
 |---|---|---|---|---|
 | ST-01 | Каркас проекта и CI | — | P0 | DONE |
-| ST-02 | Аккаунты, настройки и базовый интерфейс | ST-01 | P0 | TODO |
+| ST-02 | Аккаунты, настройки и базовый интерфейс | ST-01 | P0 | DONE |
+| ST-02-UI | Единый дизайн текущих страниц и элементов управления | ST-02 | P0 | DONE |
 | ST-03 | Модели подписок и справочники | ST-02 | P0 | TODO |
 | ST-04 | CRUD и жизненный цикл | ST-03 | P0 | TODO |
 | ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | TODO |
@@ -102,3 +103,65 @@ Prod Docker image, reverse proxy, env examples, migrations release command, stat
 | GitHub Actions | PASS, checks 38 с, compose-smoke 55 с; [запуск PR №1](https://github.com/MmGrand/SubTrackPython/actions/runs/51355518332), коммит a9e894d |
 
 Миграция: `apps/accounts/migrations/0001_initial.py` (кастомный User с UUID и регистронезависимой уникальностью email). Worker выполняет проверку БД в no-op режиме; реализация задач и outbox относится к ST-09. Настройки production требуют отдельного окружения, deployment — ST-15. Инструкция по защите main приведена в README. Все последующие задачи TODO. Следующая по зависимостям ST-02, только по отдельному поручению.
+
+## Отчёт ST-02
+
+23.12.2026 — ST-02 DONE. Зависимость ST-01 DONE, ветка `feature/ST-02` от `main` (`88111c9`). Python 3.14.11, uv 0.14.0, Django 5.2.20, PostgreSQL 17.12, psycopg 3.3.11 и tzdata 2026.6. Новые зависимости не добавлены, `uv.lock` воспроизводим.
+
+Реализованы регистрация, подтверждение email по одноразовой ссылке и повторная отправка, вход и POST-выход, восстановление пароля, блокировка доступа неподтверждённых аккаунтов, персональные настройки RU/EN, IANA timezone и десяти валют, ограничения частоты запросов в PostgreSQL. Добавлены лендинг, навигация, кабинет с пустым состоянием, формы и страницы ошибок. Проверены CSRF, конкурентная регистрация и подтверждение ссылки, изоляция сессий и настроек, истечение и повторное использование ссылок, ошибки SMTP, миграция существующего пользователя, доступность health без загрузки сессии.
+
+Миграция `apps/accounts/migrations/0002_ratelimitbucket_profile.py` добавляет Profile (OneToOne к User, включая существующие аккаунты) и RateLimitBucket с индексом срока действия. Миграции применены в Compose и в чистой тестовой PostgreSQL на обеих платформах. Отдельный интеграционный тест переводит схему с `0001_initial` на `0002_ratelimitbucket_profile` с существующей записью пользователя и проверяет профиль.
+
+Изменённые группы файлов:
+
+- `apps/accounts/` — модели, backend, формы, сервисы, middleware, маршруты, views, миграция.
+- `apps/core/`, `config/` — кабинет, ошибки, HTTP-защита, редактирование секретных ссылок в логах, настройки auth и URL.
+- `templates/`, `static/css/base.css`, `locale/{ru,en}/LC_MESSAGES/django.{po,mo}` — UI, адаптивность и переводы.
+- `tests/integration/test_accounts.py`, `tests/integration/test_user.py` — интеграционные проверки и обновление ожидаемого поведения auth.
+- `README.md`, `docs/adr.md`, `docs/backlog.md` — сценарии запуска, решения и отчёт.
+
+| Проверка | Результат |
+|---|---|
+| `uv sync --locked` | 0, lockfile воспроизводим |
+| `uv run --locked ruff check .` | 0 |
+| `uv run --locked ruff format --check .` | 0, 43 файла |
+| `uv run --locked mypy` | 0, 33 исходных файла |
+| `uv run --locked --env-file .env python manage.py check` | 0 |
+| `uv run --locked --env-file .env python manage.py makemigrations --check --dry-run` | 0, изменений нет |
+| `uv run --locked --env-file .env python manage.py compilemessages --ignore .venv --ignore .tools` | 0, RU и EN |
+| `uv run --locked --env-file .env pytest --cov --cov-report=term-missing` | 0, 36 тестов, 90% покрытия (Windows; 18,28 с) |
+| `docker compose up --build --wait` | 0, четыре healthy-сервиса, миграция применена |
+| `docker compose exec -T web python manage.py migrate --check` | 0 |
+| `docker compose exec -T worker python manage.py run_jobs` | 0, проверка БД |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing` | 0, 36 тестов, 90% покрытия (Linux; 11,03 с) |
+| HTTP /, /health/live, /health/ready, Mailpit | 200 на каждый запрос |
+| `node .tools/st02-browser-smoke.mjs` (локальный Chrome CDP smoke) | 0, реальные формы при отключённом JavaScript, 360×800 и 1440×900, без горизонтального скролла, подписи полей, RU/EN, оба SMTP-письма в Mailpit, вход, выход, смена профиля и сброс пароля |
+| HTTP-логи Compose | 0, шесть запросов к секретным ссылкам замаскированы, необработанных ссылок 0 |
+| GitHub Actions | PENDING, удалённый CI для ST-02 не запускался |
+
+Браузерный smoke выявил несовместимость Referrer-Policy `no-referrer` с проверкой Origin обычных HTML-форм. Политика изменена на `same-origin`, повторный сценарий с CSRF успешно завершён. Публичная регистрация использует атомарную вставку без ошибки конфликта уникальности при повторном или конкурентном запросе, чтобы избежать записи конфликтующих данных аккаунта в журнал PostgreSQL. Использован установленный Chrome, временный профиль и синтетические адреса в локальной почте. Созданные для браузерной проверки аккаунты и профили удалены. Скрипт проверки сохранён в локальном игнорируемом каталоге `.tools`, ручной повтор проверки описан в README. Общий Playwright E2E и полный аудит UI предусмотрены дальнейшими задачами. Определение клиентского IP при фактической конфигурации доверенного reverse proxy относится к ST-15.
+
+Следующая по зависимостям ST-03, статус TODO. Для начала требуется отдельное поручение владельца.
+
+## Отчёт ST-02-UI
+
+24.12.2026 — DONE. Зависимость ST-02 DONE. Отдельное поручение владельца по дизайну всех реализованных страниц и оформлению новых элементов интерфейса. Запрос на создание локальной ветки отклонён, изменения подготовлены в рабочем дереве `feature/ST-02`.
+
+Обновлены общая навигация, главная, пустое состояние кабинета, профиль и формы аккаунта. Страницы ошибок получают общее оформление через базовый шаблон. В гостевом примере доступны фильтрация по категории, поиск и раскрытие строк. Личный кабинет показывает настройки пользователя и пустое состояние. Подключены локальные иконки и общие правила сброса стилей, включая списки ошибок, подсказки и элементы выбора. При включённом JS доступны стилизованные списки с клавиатурным управлением и поиск по часовым поясам. При отключённом JS Django принимает обычные select, вид нативной панели в браузерах без поддержки `base-select` определяет ОС.
+
+Файлы: `templates/base.html`, `templates/home.html`, `templates/dashboard.html`, формы в `templates/accounts/` и `templates/registration/`, `templates/ui/`, `static/css/base.css`, `static/img/`, `static/js/ui.js`, `apps/core/views.py`, каталоги RU/EN, `tests/integration/test_ui.py`, AGENTS.md, README и backlog. Изменений схемы БД и новых зависимостей нет.
+
+| Проверка | Exit code и результат |
+|---|---|
+| `uv sync --locked` | 0 |
+| `uv run --locked ruff check .`, `uv run --locked ruff format --check .`, `uv run --locked mypy` | 0 каждая |
+| `uv run --locked --env-file .env python manage.py check`, `makemigrations --check --dry-run`, `compilemessages -i .venv -i .tools` | 0 каждая |
+| `uv run --locked --env-file .env pytest tests/integration/test_ui.py -q --tb=short` | 0, 4 теста после подключения тестовой БД для проверки ошибок регистрации |
+| `uv run --locked --env-file .env pytest --cov --cov-report=term-missing` | 0, Windows, PostgreSQL, 40 тестов, покрытие 91% |
+| `docker compose up --build --wait` | 0, четыре healthy-сервиса |
+| `docker compose exec -T web python manage.py migrate --check`, `docker compose exec -T worker python manage.py run_jobs` | 0 каждая |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing` | 0, Linux, PostgreSQL, 40 тестов, покрытие 91% |
+| `node --check static/js/ui.js`, `git diff --check` | 0 каждая |
+| `node .tools/ui-smoke.mjs` (локальная проверка Chrome через CDP) | 0, RU/EN, 360/768/1200/1280/1440 px, проверены поиск, фильтр, раскрытие строк, выбор с клавиатуры, возврат фокуса, страницы с отключённым JS. Кабинет и настройки проверялись на HTML, отрендеренном Django для синтетического профиля. |
+
+Удалённый CI — PENDING. Следующий ID по зависимостям ST-03, статус TODO.

@@ -27,6 +27,7 @@ EMAIL_USE_TLS = True
 CSRF_TRUSTED_ORIGINS = env_list("DJANGO_CSRF_TRUSTED_ORIGINS")
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
+LANGUAGE_COOKIE_SECURE = True
 SECURE_SSL_REDIRECT = True
 # Enable this only behind a trusted proxy that overwrites X-Forwarded-Proto.
 if os.getenv("DJANGO_TRUST_PROXY") == "1":

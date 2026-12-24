@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<section class="form-card">
+    <h1>429 · {% trans "Too many requests" %}</h1>
+    <p>{% trans "Please wait a few minutes before trying again." %}</p>
+    <a href="{% url 'home' %}">{% trans "Return home" %}</a>
+</section>
+{% endblock %}

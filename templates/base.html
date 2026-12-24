@@ -1,17 +1,83 @@
 {% load static i18n %}
 {% get_current_language as LANGUAGE_CODE %}
+{% with route=request.resolver_match.view_name %}
 <!doctype html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}SubTrack{% endblock %}</title>
+    <link rel="icon" href="{% static 'img/mark.svg' %}" type="image/svg+xml">
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <script defer src="{% static 'js/ui.js' %}"></script>
 </head>
 <body>
-    <header class="site-header"><a href="{% url 'home' %}">SubTrack</a></header>
-    <main id="main-content" class="container">
-        {% block content %}{% endblock %}
-    </main>
+    <a class="skip-link" href="#main-content">{% trans "Skip to content" %}</a>
+    <div class="shell">
+        <header class="sidebar">
+            <a class="brand" href="{% url 'home' %}" aria-label="SubTrack">
+                <img src="{% static 'img/mark.svg' %}" width="38" height="38" alt="">
+                <span>Sub<b>Track</b></span>
+            </a>
+            {% if route == 'home' %}
+                <label class="quick-search" hidden>
+                    {% include "ui/icon.html" with name="search" %}
+                    <span class="sr-only">{% trans "Search example subscriptions" %}</span>
+                    <input type="search" placeholder="{% trans 'Search' %}" aria-controls="payment-list" autocomplete="off">
+                    <kbd aria-hidden="true">Ctrl K</kbd>
+                </label>
+            {% endif %}
+            <nav id="navigation" aria-label="{% trans 'Main navigation' %}">
+                {% if user.is_authenticated %}
+                    <span class="nav-caption">{% trans "Workspace" %}</span>
+                    <a href="{% url 'dashboard' %}" {% if route == 'dashboard' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="grid" %}{% trans "Overview" %}</a>
+                    <a href="{% url 'settings' %}" {% if route == 'settings' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="settings" %}{% trans "Settings" %}</a>
+                    <form class="logout" method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">{% include "ui/icon.html" with name="logout" %}{% trans "Sign out" %}</button>
+                    </form>
+                {% else %}
+                    <span class="nav-caption">{% trans "Menu" %}</span>
+                    <a href="{% url 'home' %}" {% if route == 'home' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="grid" %}{% trans "Overview" %}</a>
+                    {% if route == 'home' %}
+                        <a href="#subscriptions">{% include "ui/icon.html" with name="card" %}{% trans "Subscriptions" %}</a>
+                        <a href="#categories">{% include "ui/icon.html" with name="pie" %}{% trans "Categories" %}</a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" {% if route == 'accounts:login' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="login" %}{% trans "Sign in" %}</a>
+                        <a href="{% url 'accounts:signup' %}" {% if route == 'accounts:signup' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="user-add" %}{% trans "Create account" %}</a>
+                    {% endif %}
+                    <span class="nav-caption">{% trans "Help" %}</span>
+                    <a href="{% url 'accounts:password_reset' %}" {% if route == 'accounts:password_reset' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="key" %}{% trans "Reset password" %}</a>
+                    <a href="{% url 'accounts:resend' %}" {% if route == 'accounts:resend' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="mail" %}{% trans "Confirm email" %}</a>
+                {% endif %}
+            </nav>
+            {% if user.is_authenticated %}
+                <a class="identity" href="{% url 'settings' %}">
+                    <span class="avatar" aria-hidden="true">{{ user.email|first|upper }}</span>
+                    <span><strong>{% trans "My profile" %}</strong><small>{{ user.email }}</small></span>
+                    {% include "ui/icon.html" with name="right" %}
+                </a>
+            {% elif request %}
+                <form class="language-form" method="post" action="{% url 'set_language' %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <span>{% include "ui/icon.html" with name="globe" %}{% trans "Language" %}</span>
+                    <div class="switch" role="group" aria-label="{% trans 'Language' %}">
+                        <button name="language" type="submit" value="ru" lang="ru" aria-label="Русский" aria-pressed="{% if LANGUAGE_CODE == 'ru' %}true{% else %}false{% endif %}">RU</button>
+                        <button name="language" type="submit" value="en" lang="en" aria-label="English" aria-pressed="{% if LANGUAGE_CODE == 'en' %}true{% else %}false{% endif %}">EN</button>
+                    </div>
+                </form>
+            {% endif %}
+        </header>
+        <main id="main-content" class="{% block layout %}auth-layout{% endblock %}">
+            {% if messages %}
+                <ul class="messages" role="status">
+                    {% for message in messages %}<li>{{ message }}</li>{% endfor %}
+                </ul>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
 </body>
 </html>
+{% endwith %}

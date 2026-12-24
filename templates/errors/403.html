@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block content %}
+<section class="form-card">
+    <h1>403 · {% trans "Access denied" %}</h1>
+    <p>{% trans "You cannot perform this action. Reload the page and try again." %}</p>
+    <a href="{% url 'home' %}">{% trans "Return home" %}</a>
+</section>
+{% endblock %}

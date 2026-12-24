@@ -1,0 +1,5 @@
+{% load i18n %}{% trans "Confirm your SubTrack email using this link. It is valid for one hour." %}
+
+{{ url }}
+
+{% trans "If you did not request this, you can ignore this message." %}
