@@ -756,3 +756,21 @@ msgstr "Подписки не найдены"
 
 msgid "Try another search or add a subscription."
 msgstr "Измените запрос или добавьте подписку."
+
+msgid "Choose date"
+msgstr "Выбрать дату"
+
+msgid "Close calendar"
+msgstr "Закрыть календарь"
+
+msgid "Previous month"
+msgstr "Предыдущий месяц"
+
+msgid "Next month"
+msgstr "Следующий месяц"
+
+msgid "Clear date"
+msgstr "Очистить дату"
+
+msgid "Today"
+msgstr "Сегодня"

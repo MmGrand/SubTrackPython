@@ -92,6 +92,8 @@ uv run --locked --env-file .env python manage.py loaddata catalog_services
 4. В карточке измените цену и задайте дату вступления условий в силу. Можно выбрать сегодня или будущую дату по часовому поясу профиля. При смене цены сохраните исходное первое списание. История показывает и будущие условия, и все правки на одну дату. Чтобы исправить запланированную цену, откройте нужную запись истории.
 5. Подтвердите паузу, затем возобновите подписку с новой датой первого списания. Отменённую подписку можно возобновить аналогично. Архив доступен для чтения. Пауза, отмена и архив аннулируют ожидающие события с локального сегодня, сохраняя прежние долги и подтверждённые операции.
 
+Дату можно ввести вручную или выбрать кнопкой календаря. Alt+↓ открывает календарь, стрелки перемещают фокус по дням и неделям, Page Up и Page Down меняют месяц, с Shift — год. Enter выбирает дату, Escape закрывает окно. «Сегодня» учитывает часовой пояс профиля. При отключённом JavaScript остаётся встроенный выбор даты браузера.
+
 Формы работают без JavaScript. Для проверки запустите `uv run --locked --env-file .env pytest tests/integration/test_subscription_views.py`. Расписание и учёт платежей запланированы в ST-05.
 
 ## Разработка через uv
@@ -155,6 +157,8 @@ Create an account using a synthetic email, open the verification message in Mail
 ST-03 adds categories, a shared service catalog, subscriptions, schedule revisions and billing occurrences. After migration, run `docker compose exec -T web python manage.py loaddata catalog_services` or `uv run --locked --env-file .env python manage.py loaddata catalog_services`. Reloading restores the same ten UUIDs and overwrites their fields, including activation flags. The fixture contains no prices or personal records. Staff with Django permissions can maintain the catalog at `/admin/` and view their own subscription data in read-only mode.
 
 ST-04 adds personal subscriptions at `/subscriptions/` and categories at `/settings/categories/`. Apply migration `subscriptions.0003_replaced_revision` with `python manage.py migrate` in the configured environment. Create a category, add a subscription, then edit its price or schedule starting today or later in your profile time zone. The history includes pending changes and every replacement for the same date. Use the status filter to view the read-only archive. Paused and canceled subscriptions can resume with a new first paid date. The forms work without JavaScript.
+
+Type a date or open the calendar with its button or Alt+Down. Use the arrow keys to navigate, Page Up/Down to change month, Shift+Page Up/Down to change year, Enter to select and Escape to dismiss. Today follows your profile time zone. Native date inputs work without JavaScript.
 
 ## Лицензия
 

@@ -471,3 +471,25 @@ def test_catalog_archived_categories_and_long_inputs(client: Client, item: Subsc
     assert b"service music" in client.get(LIST).content
     assert b"data-category=" not in client.get(LIST).content
     assert client.get(LIST, {"q": "a" * 161}).status_code == 400
+
+
+@pytest.mark.parametrize(("locale", "manual"), [("ru", "29.02.2028"), ("en", "02/29/2028")])
+def test_calendar_and_manual_date_entry(
+    client: Client, owner: User, data: dict[str, str], locale: str, manual: str
+) -> None:
+    owner.profile.locale = locale
+    owner.profile.save()
+    content = client.get(NEW).content
+    assert content.count(b'type="date"') == 2
+    assert content.count(b'<dialog id="date-picker"') == 1
+    assert b"/static/js/date-picker.js" in content
+    assert b'id="id_anchor_date"' in content and b'id="id_trial_end"' in content
+    assert client.post(NEW, {**data, "anchor_date": manual, "trial_end": manual}).status_code == 302
+    item = Subscription.objects.get()
+    assert item.anchor_date == item.trial_end == date(2028, 2, 29)
+    url = f"{LIST}{item.pk}/"
+    assert b'value="2028-02-29"' in client.get(url + "edit/").content
+    assert b"date-picker.js" not in client.get(url + "pause/").content
+    assert client.post(url + "pause/").status_code == 302
+    assert b"date-picker.js" in client.get(url + "resume/").content
+    assert b"date-picker.js" not in client.get(url + "archive/").content

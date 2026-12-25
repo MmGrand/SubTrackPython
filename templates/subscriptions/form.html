@@ -29,4 +29,5 @@
         </form>
     {% endif %}
 </section>
+{% if has_categories or editing or form.is_bound %}{% include "ui/date_picker.html" %}{% endif %}
 {% endblock %}

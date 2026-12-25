@@ -26,4 +26,5 @@
     {% endif %}
     <a href="{% if category %}{% url 'categories' %}{% else %}{% url 'subscriptions:detail' item.pk %}{% endif %}">{% trans "Back" %}</a>
 </section>
+{% if form %}{% include "ui/date_picker.html" %}{% endif %}
 {% endblock %}

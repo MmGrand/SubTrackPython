@@ -756,3 +756,21 @@ msgstr "No matching subscriptions"
 
 msgid "Try another search or add a subscription."
 msgstr "Try another search or add a subscription."
+
+msgid "Choose date"
+msgstr "Choose date"
+
+msgid "Close calendar"
+msgstr "Close calendar"
+
+msgid "Previous month"
+msgstr "Previous month"
+
+msgid "Next month"
+msgstr "Next month"
+
+msgid "Clear date"
+msgstr "Clear date"
+
+msgid "Today"
+msgstr "Today"

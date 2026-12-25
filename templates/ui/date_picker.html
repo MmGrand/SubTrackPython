@@ -1,0 +1,27 @@
+{% load i18n static %}
+<script defer src="{% static 'js/date-picker.js' %}"></script>
+<template id="date-toggle">
+    <button class="date-toggle" type="button" aria-haspopup="dialog" aria-controls="date-picker">
+        {% include "ui/icon.html" with name="calendar" %}
+        <span class="sr-only">{% trans "Choose date" %}</span>
+    </button>
+</template>
+<dialog id="date-picker" class="date-picker" data-today="{% now 'Y-m-d' %}" aria-labelledby="date-label date-month">
+    <header>
+        <span id="date-label"></span>
+        <button type="button" class="date-close" aria-label="{% trans 'Close calendar' %}">×</button>
+    </header>
+    <div class="date-navigation">
+        <button type="button" class="date-prev" aria-label="{% trans 'Previous month' %}">{% include "ui/icon.html" with name="right" %}</button>
+        <h2 id="date-month" aria-live="polite"></h2>
+        <button type="button" class="date-next" aria-label="{% trans 'Next month' %}">{% include "ui/icon.html" with name="right" %}</button>
+    </div>
+    <table role="grid" aria-labelledby="date-month">
+        <thead><tr></tr></thead>
+        <tbody></tbody>
+    </table>
+    <footer>
+        <button type="button" class="date-clear">{% trans "Clear date" %}</button>
+        <button type="button" class="date-today">{% trans "Today" %}</button>
+    </footer>
+</dialog>
