@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ title }} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading"><h1>{{ title }}</h1></header>
+<section class="card form-card workspace-panel compact">
+    <h2>{% if category %}{{ category.name }}{% else %}{{ item.name }}{% endif %}</h2>
+    {% if unavailable %}
+        <p role="alert">{% trans "This action is unavailable. Reload the subscription." %}</p>
+    {% else %}
+        {% if category %}
+            <p>{% trans "Existing subscriptions keep their category. You will no longer be able to assign it." %}</p>
+        {% elif action == "resume" %}
+            <p>{% trans "Choose today or a later date to start a new cycle." %}</p>
+        {% elif action == "archive" %}
+            <p>{% trans "The subscription will move to the read-only archive. Its price history will remain available." %}</p>
+        {% else %}
+            <p>{% trans "This takes effect today. You can resume with a new first paid date." %}</p>
+        {% endif %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.as_div }}
+            <button class="button" type="submit">{{ title }}</button>
+        </form>
+    {% endif %}
+    <a href="{% if category %}{% url 'categories' %}{% else %}{% url 'subscriptions:detail' item.pk %}{% endif %}">{% trans "Back" %}</a>
+</section>
+{% if form %}{% include "ui/date_picker.html" %}{% endif %}
+{% endblock %}

@@ -1,6 +1,6 @@
 # SubTrack
 
-SubTrack — веб-приложение для персонального учёта регулярных платежей. Реализованы каркас проекта (ST-01), аккаунты с персональными настройками (ST-02), модели подписок и справочники (ST-03). Результаты проверок и статус задач приведены в [backlog](docs/backlog.md).
+SubTrack — веб-приложение для персонального учёта регулярных платежей. Реализованы каркас проекта (ST-01), аккаунты с персональными настройками (ST-02), модели подписок и справочники (ST-03), управление подписками и категориями (ST-04). Результаты проверок и статус задач приведены в [backlog](docs/backlog.md).
 
 Требования: [ТЗ](docs/spec.md), [backlog](docs/backlog.md), [ADR](docs/adr.md).
 
@@ -82,6 +82,20 @@ uv run --locked --env-file .env python manage.py loaddata catalog_services
 
 Фикстура содержит только описания сервисов и ключи локальных иконок. Повторная загрузка восстанавливает исходные поля десяти записей по UUID, включая признак активности. Для сохранения правок оператора загружайте её один раз. В `/admin/` сотрудники с правами Django могут добавлять, редактировать и отключать сервисы. Личные данные доступны сотруднику только для чтения в пределах собственного аккаунта.
 
+## Подписки и категории (ST-04)
+
+После обновления запустите `docker compose up --build --wait`. Вне Compose примените миграцию `subscriptions.0003_replaced_revision` командой `uv run --locked --env-file .env python manage.py migrate`.
+
+1. Создайте категорию в [настройках](http://127.0.0.1:8000/settings/categories/). Задайте название и цвет. Архивная категория остаётся у прежних подписок, её имя по-прежнему занято.
+2. Откройте [подписки](http://127.0.0.1:8000/subscriptions/) и нажмите «Новая подписка». Укажите своё название, категорию, стоимость и цикл. Выбор из каталога необязателен. Для пробного периода укажите дату его окончания и ту же дату первого списания.
+3. В списке доступны поиск по названию, категория, статус, сортировка по первому списанию или цене и страницы по 25 записей. Цена сортируется по числу в исходной валюте. Архив открывается через фильтр статуса.
+4. В карточке измените цену и задайте дату вступления условий в силу. Можно выбрать сегодня или будущую дату по часовому поясу профиля. При смене цены сохраните исходное первое списание. История показывает и будущие условия, и все правки на одну дату. Чтобы исправить запланированную цену, откройте нужную запись истории.
+5. Подтвердите паузу, затем возобновите подписку с новой датой первого списания. Отменённую подписку можно возобновить аналогично. Архив доступен для чтения. Пауза, отмена и архив аннулируют ожидающие события с локального сегодня, сохраняя прежние долги и подтверждённые операции.
+
+Введите восемь цифр подряд: `29022028` превратится в `29.02.2028` в русском интерфейсе. При вставке принимается и дата в формате `2028-02-29`. Год указывайте четырьмя цифрами. Для выбора даты нажмите на значок календаря. Alt+↓ открывает календарь, стрелки перемещают фокус по дням и неделям, Page Up и Page Down меняют месяц, с Shift — год. Enter выбирает дату, Escape закрывает окно. «Сегодня» учитывает часовой пояс профиля. При отключённом JavaScript остаётся встроенный выбор даты браузера.
+
+Формы работают без JavaScript. Для проверки запустите `uv run --locked --env-file .env pytest tests/integration/test_subscription_views.py`. Расписание и учёт платежей запланированы в ST-05.
+
 ## Разработка через uv
 
 Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) версии 0.14.0. Python 3.14.11 закреплён в `.python-version`. Создайте `.env` по инструкции выше.
@@ -141,6 +155,10 @@ Create a local `.env` with unique generated values as shown above, then run `doc
 Create an account using a synthetic email, open the verification message in Mailpit at http://localhost:8025/, and confirm with your chosen password. Sign in, update your settings, sign out, and use the password recovery form to request a reset email. Both links expire after one hour. All account forms work with JavaScript disabled.
 
 ST-03 adds categories, a shared service catalog, subscriptions, schedule revisions and billing occurrences. After migration, run `docker compose exec -T web python manage.py loaddata catalog_services` or `uv run --locked --env-file .env python manage.py loaddata catalog_services`. Reloading restores the same ten UUIDs and overwrites their fields, including activation flags. The fixture contains no prices or personal records. Staff with Django permissions can maintain the catalog at `/admin/` and view their own subscription data in read-only mode.
+
+ST-04 adds personal subscriptions at `/subscriptions/` and categories at `/settings/categories/`. Apply migration `subscriptions.0003_replaced_revision` with `python manage.py migrate` in the configured environment. Create a category, add a subscription, then edit its price or schedule starting today or later in your profile time zone. The history includes pending changes and every replacement for the same date. Use the status filter to view the read-only archive. Paused and canceled subscriptions can resume with a new first paid date. The forms work without JavaScript.
+
+Type eight digits (e.g. `02292028` for `02/29/2028`) or paste an ISO date such as `2028-02-29`. Use a four-digit year. Open the calendar with its button or Alt+Down. Use the arrow keys to navigate, Page Up/Down to change month, Shift+Page Up/Down to change year, Enter to select and Escape to dismiss. Today follows your profile time zone. Native date inputs work without JavaScript.
 
 ## Лицензия
 

@@ -219,6 +219,11 @@ class ScheduleRevision(ScheduleTerms):
         ]
 
 
+class ReplacedRevision(ScheduleTerms):
+    revision = models.ForeignKey(ScheduleRevision, on_delete=models.CASCADE)
+    replaced_at = models.DateTimeField(auto_now_add=True)
+
+
 class BillingOccurrence(Entity):
     subscription = models.ForeignKey(Subscription, on_delete=models.CASCADE)
     due_date = models.DateField()

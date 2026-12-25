@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% block title %}{% trans "Settings" %} · SubTrack{% endblock %}
-{% block layout %}overview{% endblock %}
+{% block layout %}overview workspace{% endblock %}
 {% block content %}
 <header class="page-heading">
     <div>
         <h1>{% trans "Settings" %}</h1>
         <p>{% trans "Choose your language, time zone and base currency to get started." %}</p>
     </div>
+    <a class="secondary-button" href="{% url 'categories' %}">{% include "ui/icon.html" with name="pie" %}{% trans "Manage categories" %}</a>
 </header>
 <div class="settings-grid">
     <section class="card form-card preferences">

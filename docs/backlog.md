@@ -10,7 +10,7 @@
 | ST-02 | Аккаунты, настройки и базовый интерфейс | ST-01 | P0 | DONE |
 | ST-02-UI | Единый дизайн текущих страниц и элементов управления | ST-02 | P0 | DONE |
 | ST-03 | Модели подписок и справочники | ST-02 | P0 | DONE |
-| ST-04 | CRUD и жизненный цикл | ST-03 | P0 | TODO |
+| ST-04 | CRUD и жизненный цикл | ST-03 | P0 | DONE |
 | ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | TODO |
 | ST-06 | Календарь и платежный интерфейс | ST-05 | P0 | TODO |
 | ST-07 | Мультивалютность | ST-05 | P0 | TODO |
@@ -187,3 +187,38 @@ Prod Docker image, reverse proxy, env examples, migrations release command, stat
 | `node --check static/js/ui.js`, `git diff --check`, `git diff --cached --check` | 0 каждая |
 
 Удалённый CI — PENDING. Следующий ID ST-04, статус TODO, требуется отдельное поручение владельца.
+
+## Отчёт ST-04
+
+25.12.2026 — DONE. Зависимость ST-03 DONE, ветка `feature/ST-04`. Этапы IN_PROGRESS → REVIEW → DONE. Цель — управление собственными подписками и категориями с историей условий.
+
+- Подписки и категории доступны из кабинета на русском и английском языках. Добавлены поиск, фильтры, сортировка, пагинация по 25 записей, карточка, редактирование и подтверждение переходов. Проверены пауза, отмена, возобновление и архив. Архив сохраняет историю, чужие UUID возвращают 404, изменение требует POST и CSRF.
+- Миграция `apps/subscriptions/migrations/0003_replaced_revision.py` добавляет `ReplacedRevision` для всех прежних версий на ту же дату. При конкурентных правках транзакция блокирует подписку. Для цены, вступающей в силу позднее, список и карточка выбирают условия на локальную дату пользователя. Проверены запросы к PostgreSQL, граница часового пояса, сохранность оплаченных событий, атомарность ошибок, архивные категории и история цен.
+- Изменения в `apps/subscriptions/` (модели, миграция, выборки, формы, сервисы, маршруты и представления), `apps/core/views.py`, `config/urls.py`, `templates/subscriptions/`, общей навигации, обзоре, профиле, компоненте сервиса, `static/css/base.css`, переводах RU/EN, `tests/integration/test_subscription_views.py`, README, ADR и backlog. Новых зависимостей нет.
+
+| Проверка | Exit code и результат |
+|---|---|
+| `uv sync --locked` | 0 |
+| `uv run --locked ruff check .`, `ruff format --check .`, `mypy` | 0 каждая, 58 файлов форматирования, 44 файла mypy |
+| `uv run --locked --env-file .env python manage.py check`, `makemigrations --check --dry-run`, `migrate --check`, `showmigrations subscriptions`, `compilemessages -i .venv -i .tools` | 0 каждая, схема согласована, 0001–0003 применены, оба языка скомпилированы |
+| `uv run --locked --env-file .env pytest tests/integration/test_subscription_views.py -q --tb=short` | 0, 26 тестов PostgreSQL |
+| `uv run --locked --env-file .env pytest --cov --cov-report=term-missing -q --tb=short` | 0, Windows, 97 тестов на отдельной чистой PostgreSQL, покрытие 94% |
+| `docker compose up --build --wait` | 0, web, db, worker и mailpit healthy |
+| `docker compose exec -T web python manage.py` с `check`, `migrate --noinput`, `migrate --check`, `showmigrations subscriptions` и `makemigrations --check --dry-run` | 0 каждая, 0003 применена |
+| `docker compose exec -T worker python manage.py run_jobs` | 0, соединение с БД |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short` | 0, Linux, 97 тестов PostgreSQL, покрытие 94% |
+| `curl.exe -fsS` для /, /health/live, /health/ready и Mailpit | 0 каждая, HTTP 200 |
+| `node --check static/js/ui.js`, `git diff --check`, `git diff --cached --check` | 0 каждая |
+| Локальная проверка Chrome через CDP на временной тестовой БД | 0, RU/EN на 360/768/1440 px, страницы без горизонтальной прокрутки, раскрытие и поиск в списках, Tab, стрелки, Enter, Escape, создание с выключенным JS. Первый запуск в песочнице потерял соединение с Chrome. Повтор с доступом к браузеру прошёл. Вспомогательный сценарий находится в игнорируемом каталоге `.tools`. |
+
+Исправление ST-04 по отзыву владельца. В `templates/accounts/profile.html` ссылка на категории перенесена в шапку настроек. Заголовок «Мой профиль» снова открывает карточку. В `tests/integration/test_ui.py` добавлена проверка расположения заголовка и ссылки. Проверка Chrome RU/EN для 360/768/1024/1440 px на временной PostgreSQL прошла с кодом 0. На широком экране заголовки выровнены, на всех ширинах блоки разделены отступами. Целевой pytest — 4 теста, полный — 97, покрытие 94%. Ruff check/format, mypy, Django check, проверка миграций и git diff --check завершились с кодом 0.
+
+Удалённый CI — PENDING. Следующий ID ST-05, статус TODO, требуется отдельное поручение владельца. Генерация расписания и управление платежами относятся к ST-05.
+
+ST-04 · DONE. Правки по четырём замечаниям владельца, ST-02-UI и ST-03 DONE. Этапы IN_PROGRESS → REVIEW → DONE. В `static/css/base.css` сохранён градиент на всех фазах наведения для основной кнопки, для поиска оставлена одна рамка с мягкой подсветкой, у строки подписки выделяются фон и стрелка. В `templates/ui/date_picker.html` и `static/js/date-picker.js` добавлен локальный календарь полей дат с ручным вводом, клавиатурой, локальной датой профиля и выбором даты без JS через браузер. Подключены формы подписки и возобновления, переводы RU/EN, регрессионные проверки в `tests/integration/test_subscription_views.py`. Обновлён README. Миграций и зависимостей нет.
+
+Проверки повторены после правок. Ruff check, format --check (после форматирования теста), mypy, Django check, makemigrations --check --dry-run, migrate --check, compilemessages, node --check для ui.js и date-picker.js, git diff --check — код 0. Целевой pytest — 28 тестов, полный pytest на PostgreSQL в Windows и Linux Compose — по 99 тестов с покрытием 94%, код 0. Compose up --build --wait, migrate --check и run_jobs — код 0. Chrome CDP на временной тестовой БД, RU/EN, 360/768/1440 px — код 0. Проверены переходы при наведении, поиск на главной, в фильтрах и списке часовых поясов, подсветка строки, выбор 29 февраля, клавиатура и возврат фокуса по Escape, создание, правка, возобновление и резервные поля без JS. Удалённый CI — PENDING. ST-05 TODO.
+
+ST-04 · DONE. Маска ручного ввода дат, ST-03 и ST-02-UI DONE. Этапы IN_PROGRESS → REVIEW → DONE. В `static/js/date-picker.js` цифры разделяются автоматически для RU и EN, поддерживаются вставка ISO, редактирование частей даты, удаление и цифровая клавиатура. В `apps/subscriptions/forms.py` даты требуют полный год. Обновлены `tests/integration/test_subscription_views.py` и README. Миграций нет.
+
+Код 0 у всех итоговых проверок. Целевой pytest — 28 тестов. Полный `pytest --cov --cov-report=term-missing -q --tb=short` на PostgreSQL в Windows и Linux Compose — 99 тестов в каждой среде, покрытие 94%. Chrome CDP RU/EN на 360/768/1440 px — проверены посимвольный ввод, разделители, вставка, Backspace/Delete, правка в середине, очистка, выбор в календаре и сохранение 29 февраля. Проверены Ruff check и format --check, mypy, Django check, makemigrations --check --dry-run, migrate --check, node --check static/js/date-picker.js, git diff --check, docker compose up --build --wait и команда worker run_jobs. Удалённый CI — PENDING. ST-05 TODO.

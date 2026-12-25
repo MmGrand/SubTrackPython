@@ -552,3 +552,225 @@ msgstr "Выберите доступную категорию."
 #: .\apps\subscriptions\models.py:77
 msgid "Enter a whole number."
 msgstr "Введите целое число."
+
+msgid "Name"
+msgstr "Название"
+
+msgid "Color"
+msgstr "Цвет"
+
+msgid "Price"
+msgstr "Цена"
+
+msgid "Repeat every"
+msgstr "Интервал"
+
+msgid "Terms effective from"
+msgstr "Условия действуют с"
+
+msgid "Applies to price and schedule changes. Name, category and notes change immediately."
+msgstr "Дата применяется к цене и расписанию. Название, категория и заметки изменятся сразу."
+
+msgid "Catalog service"
+msgstr "Сервис из каталога"
+
+msgid "Currency"
+msgstr "Валюта"
+
+msgid "Unit"
+msgstr "Единица времени"
+
+msgid "First paid date"
+msgstr "Первое списание"
+
+msgid "Trial ends"
+msgstr "Конец пробного периода"
+
+msgid "Notes"
+msgstr "Заметки"
+
+msgid "Optional. Must match the first paid date."
+msgstr "Необязательно. Дата должна совпадать с первым списанием."
+
+msgid "Optional. Leave blank for a custom service."
+msgstr "Необязательно. Для собственного сервиса оставьте поле пустым."
+
+msgid "Choose today or a later date."
+msgstr "Выберите сегодня или более позднюю дату."
+
+msgid "The trial must end on the first paid date."
+msgstr "Пробный период должен закончиться в день первого списания."
+
+msgid "Status"
+msgstr "Статус"
+
+msgid "All statuses"
+msgstr "Все статусы"
+
+msgid "Archived"
+msgstr "В архиве"
+
+msgid "Sort by"
+msgstr "Сортировка"
+
+msgid "First paid date ↑"
+msgstr "Первое списание ↑"
+
+msgid "First paid date ↓"
+msgstr "Первое списание ↓"
+
+msgid "Price ↑"
+msgstr "Цена ↑"
+
+msgid "Price ↓"
+msgstr "Цена ↓"
+
+msgid "New first paid date"
+msgstr "Новая дата первого списания"
+
+msgid "Archived subscriptions are read-only."
+msgstr "Архивные подписки доступны только для чтения."
+
+msgid "This action is unavailable. Reload the subscription."
+msgstr "Действие недоступно. Обновите страницу подписки."
+
+msgid "Pause subscription"
+msgstr "Приостановить подписку"
+
+msgid "Resume subscription"
+msgstr "Возобновить подписку"
+
+msgid "Cancel subscription"
+msgstr "Отменить подписку"
+
+msgid "Archive subscription"
+msgstr "Перенести подписку в архив"
+
+msgid "Subscription saved."
+msgstr "Подписка сохранена."
+
+msgid "Subscription status updated."
+msgstr "Статус подписки обновлён."
+
+msgid "You already have a category with this name."
+msgstr "У вас уже есть категория с таким названием."
+
+msgid "Category saved."
+msgstr "Категория сохранена."
+
+msgid "Category archived."
+msgstr "Категория перенесена в архив."
+
+msgid "Archive category"
+msgstr "Перенести категорию в архив"
+
+msgid "Manage categories"
+msgstr "Управление категориями"
+
+msgid "Archived subscriptions"
+msgstr "Архив подписок"
+
+msgid "Add your first subscription to track its price and terms."
+msgstr "Добавьте первую подписку, чтобы отслеживать цену и условия."
+
+msgid "New subscription"
+msgstr "Новая подписка"
+
+msgid "New category"
+msgstr "Новая категория"
+
+msgid "Edit"
+msgstr "Изменить"
+
+msgid "Archive"
+msgstr "В архив"
+
+msgid "No categories yet"
+msgstr "Категорий пока нет"
+
+msgid "Edit category"
+msgstr "Изменить категорию"
+
+msgid "Save category"
+msgstr "Сохранить категорию"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "Existing subscriptions keep their category. You will no longer be able to assign it."
+msgstr "Категория сохранится у существующих подписок. Назначать её другим подпискам больше нельзя."
+
+msgid "Choose today or a later date to start a new cycle."
+msgstr "Выберите сегодня или более позднюю дату для начала нового цикла."
+
+msgid "The subscription will move to the read-only archive. Its price history will remain available."
+msgstr "Подписка переместится в архив и будет доступна только для чтения. История цен сохранится."
+
+msgid "This takes effect today. You can resume with a new first paid date."
+msgstr "Изменение вступит в силу сегодня. Для возобновления укажите новую дату первого списания."
+
+msgid "Edit subscription"
+msgstr "Изменить подписку"
+
+msgid "Current terms"
+msgstr "Текущие условия"
+
+msgid "Price history"
+msgstr "История цен"
+
+msgid "Scheduled"
+msgstr "Запланировано"
+
+msgid "Replaced"
+msgstr "Заменено"
+
+msgid "No previous terms"
+msgstr "Предыдущих условий нет"
+
+msgid "Create your first category"
+msgstr "Создайте первую категорию"
+
+msgid "Each subscription needs a category. Choose a name and a color to get started."
+msgstr "Для каждой подписки нужна категория. Задайте её название и цвет."
+
+msgid "Save subscription"
+msgstr "Сохранить подписку"
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "Reset"
+msgstr "Сбросить"
+
+msgid "Pages"
+msgstr "Страницы"
+
+msgid "Previous"
+msgstr "Назад"
+
+msgid "Next"
+msgstr "Далее"
+
+msgid "No matching subscriptions"
+msgstr "Подписки не найдены"
+
+msgid "Try another search or add a subscription."
+msgstr "Измените запрос или добавьте подписку."
+
+msgid "Choose date"
+msgstr "Выбрать дату"
+
+msgid "Close calendar"
+msgstr "Закрыть календарь"
+
+msgid "Previous month"
+msgstr "Предыдущий месяц"
+
+msgid "Next month"
+msgstr "Следующий месяц"
+
+msgid "Clear date"
+msgstr "Очистить дату"
+
+msgid "Today"
+msgstr "Сегодня"

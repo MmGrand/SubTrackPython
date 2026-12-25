@@ -552,3 +552,225 @@ msgstr "Select an available category."
 #: .\apps\subscriptions\models.py:77
 msgid "Enter a whole number."
 msgstr "Enter a whole number."
+
+msgid "Name"
+msgstr "Name"
+
+msgid "Color"
+msgstr "Color"
+
+msgid "Price"
+msgstr "Price"
+
+msgid "Repeat every"
+msgstr "Repeat every"
+
+msgid "Terms effective from"
+msgstr "Terms effective from"
+
+msgid "Applies to price and schedule changes. Name, category and notes change immediately."
+msgstr "Applies to price and schedule changes. Name, category and notes change immediately."
+
+msgid "Catalog service"
+msgstr "Catalog service"
+
+msgid "Currency"
+msgstr "Currency"
+
+msgid "Unit"
+msgstr "Unit"
+
+msgid "First paid date"
+msgstr "First paid date"
+
+msgid "Trial ends"
+msgstr "Trial ends"
+
+msgid "Notes"
+msgstr "Notes"
+
+msgid "Optional. Must match the first paid date."
+msgstr "Optional. Must match the first paid date."
+
+msgid "Optional. Leave blank for a custom service."
+msgstr "Optional. Leave blank for a custom service."
+
+msgid "Choose today or a later date."
+msgstr "Choose today or a later date."
+
+msgid "The trial must end on the first paid date."
+msgstr "The trial must end on the first paid date."
+
+msgid "Status"
+msgstr "Status"
+
+msgid "All statuses"
+msgstr "All statuses"
+
+msgid "Archived"
+msgstr "Archived"
+
+msgid "Sort by"
+msgstr "Sort by"
+
+msgid "First paid date ↑"
+msgstr "First paid date ↑"
+
+msgid "First paid date ↓"
+msgstr "First paid date ↓"
+
+msgid "Price ↑"
+msgstr "Price ↑"
+
+msgid "Price ↓"
+msgstr "Price ↓"
+
+msgid "New first paid date"
+msgstr "New first paid date"
+
+msgid "Archived subscriptions are read-only."
+msgstr "Archived subscriptions are read-only."
+
+msgid "This action is unavailable. Reload the subscription."
+msgstr "This action is unavailable. Reload the subscription."
+
+msgid "Pause subscription"
+msgstr "Pause subscription"
+
+msgid "Resume subscription"
+msgstr "Resume subscription"
+
+msgid "Cancel subscription"
+msgstr "Cancel subscription"
+
+msgid "Archive subscription"
+msgstr "Archive subscription"
+
+msgid "Subscription saved."
+msgstr "Subscription saved."
+
+msgid "Subscription status updated."
+msgstr "Subscription status updated."
+
+msgid "You already have a category with this name."
+msgstr "You already have a category with this name."
+
+msgid "Category saved."
+msgstr "Category saved."
+
+msgid "Category archived."
+msgstr "Category archived."
+
+msgid "Archive category"
+msgstr "Archive category"
+
+msgid "Manage categories"
+msgstr "Manage categories"
+
+msgid "Archived subscriptions"
+msgstr "Archived subscriptions"
+
+msgid "Add your first subscription to track its price and terms."
+msgstr "Add your first subscription to track its price and terms."
+
+msgid "New subscription"
+msgstr "New subscription"
+
+msgid "New category"
+msgstr "New category"
+
+msgid "Edit"
+msgstr "Edit"
+
+msgid "Archive"
+msgstr "Archive"
+
+msgid "No categories yet"
+msgstr "No categories yet"
+
+msgid "Edit category"
+msgstr "Edit category"
+
+msgid "Save category"
+msgstr "Save category"
+
+msgid "Back"
+msgstr "Back"
+
+msgid "Existing subscriptions keep their category. You will no longer be able to assign it."
+msgstr "Existing subscriptions keep their category. You will no longer be able to assign it."
+
+msgid "Choose today or a later date to start a new cycle."
+msgstr "Choose today or a later date to start a new cycle."
+
+msgid "The subscription will move to the read-only archive. Its price history will remain available."
+msgstr "The subscription will move to the read-only archive. Its price history will remain available."
+
+msgid "This takes effect today. You can resume with a new first paid date."
+msgstr "This takes effect today. You can resume with a new first paid date."
+
+msgid "Edit subscription"
+msgstr "Edit subscription"
+
+msgid "Current terms"
+msgstr "Current terms"
+
+msgid "Price history"
+msgstr "Price history"
+
+msgid "Scheduled"
+msgstr "Scheduled"
+
+msgid "Replaced"
+msgstr "Replaced"
+
+msgid "No previous terms"
+msgstr "No previous terms"
+
+msgid "Create your first category"
+msgstr "Create your first category"
+
+msgid "Each subscription needs a category. Choose a name and a color to get started."
+msgstr "Each subscription needs a category. Choose a name and a color to get started."
+
+msgid "Save subscription"
+msgstr "Save subscription"
+
+msgid "Apply"
+msgstr "Apply"
+
+msgid "Reset"
+msgstr "Reset"
+
+msgid "Pages"
+msgstr "Pages"
+
+msgid "Previous"
+msgstr "Previous"
+
+msgid "Next"
+msgstr "Next"
+
+msgid "No matching subscriptions"
+msgstr "No matching subscriptions"
+
+msgid "Try another search or add a subscription."
+msgstr "Try another search or add a subscription."
+
+msgid "Choose date"
+msgstr "Choose date"
+
+msgid "Close calendar"
+msgstr "Close calendar"
+
+msgid "Previous month"
+msgstr "Previous month"
+
+msgid "Next month"
+msgstr "Next month"
+
+msgid "Clear date"
+msgstr "Clear date"
+
+msgid "Today"
+msgstr "Today"

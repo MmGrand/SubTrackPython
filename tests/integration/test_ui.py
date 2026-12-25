@@ -44,6 +44,16 @@ def test_private_overview_only_uses_own_preferences(client: Client) -> None:
     assert settings.content.count(b"<select ") == 3
     assert b'<option value="PLN" selected>' in settings.content
     assert b'<label for="id_timezone">' in settings.content
+    heading = settings.content.partition(b'<header class="page-heading">')[2].partition(
+        b"</header>"
+    )[0]
+    profile = settings.content.partition(b'<section class="card account-panel">')[2].partition(
+        b"</section>"
+    )[0]
+    assert b"/settings/categories/" in heading
+    assert b"/settings/categories/" not in profile
+    assert profile.strip().startswith(b"<h2>")
+    assert b"/accounts/password-reset/" in profile
 
 
 @pytest.mark.django_db

@@ -29,13 +29,29 @@
         <span>{{ user.email }}</span>
     </aside>
 </section>
+{% if has_subscriptions %}
+<section class="card workspace-panel">
+    <header class="card-heading">
+        <h2>{% trans "Subscriptions" %}</h2>
+        <a href="{% url 'subscriptions:list' %}">{% trans "All subscriptions" %}</a>
+    </header>
+    <ul class="workspace-list">
+        {% for item in subscriptions %}
+            <li><a href="{% url 'subscriptions:detail' item.pk %}">{{ item.name }}</a><span>{{ item.category.name }}</span></li>
+        {% empty %}
+            <li><a href="{% url 'subscriptions:list' %}?status=archived">{% trans "Archived subscriptions" %}</a></li>
+        {% endfor %}
+    </ul>
+</section>
+{% else %}
 <section class="card empty-state">
     <div class="empty-art" aria-hidden="true">
         <span>{% include "ui/icon.html" with name="calendar" %}</span>
         <span>{% include "ui/icon.html" with name="card" %}</span>
     </div>
     <h2>{% trans "No subscriptions yet" %}</h2>
-    <p>{% trans "Choose your language, time zone and base currency to get started." %}</p>
-    <a class="secondary-button" href="{% url 'settings' %}">{% trans "Settings" %}{% include "ui/icon.html" with name="arrow" %}</a>
+    <p>{% trans "Add your first subscription to track its price and terms." %}</p>
+    <a class="button" href="{% url 'subscriptions:new' %}">{% trans "New subscription" %}{% include "ui/icon.html" with name="arrow" %}</a>
 </section>
+{% endif %}
 {% endblock %}

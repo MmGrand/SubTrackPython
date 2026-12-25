@@ -31,6 +31,8 @@
                 {% if user.is_authenticated %}
                     <span class="nav-caption">{% trans "Workspace" %}</span>
                     <a href="{% url 'dashboard' %}" {% if route == 'dashboard' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="grid" %}{% trans "Overview" %}</a>
+                    <a href="{% url 'subscriptions:list' %}" {% if request.resolver_match.namespace == 'subscriptions' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="card" %}{% trans "Subscriptions" %}</a>
+                    <a href="{% url 'categories' %}" {% if route == 'categories' or route == 'category-new' or route == 'category-edit' or route == 'category-archive' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="pie" %}{% trans "Categories" %}</a>
                     <a href="{% url 'settings' %}" {% if route == 'settings' %}aria-current="page"{% endif %}>{% include "ui/icon.html" with name="settings" %}{% trans "Settings" %}</a>
                     <form class="logout" method="post" action="{% url 'accounts:logout' %}">
                         {% csrf_token %}
