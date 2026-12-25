@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Categories" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>{% trans "Categories" %}</h1>
+    <a class="button" href="{% url 'category-new' %}">{% include "ui/icon.html" with name="plus" %}{% trans "New category" %}</a>
+</header>
+<section class="card workspace-panel">
+    <ul class="workspace-list">
+        {% for category in categories %}
+            <li>
+                <div class="title-line">
+                    <svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="{{ category.color }}" stroke="currentColor"/></svg>
+                    <strong>{{ category.name }}</strong>
+                </div>
+                {% if category.archived_at %}
+                    <span class="muted">{% trans "Archived" %}</span>
+                {% else %}
+                    <div class="actions">
+                        <a class="secondary-button" href="{% url 'category-edit' category.pk %}">{% trans "Edit" %}</a>
+                        <a class="secondary-button" href="{% url 'category-archive' category.pk %}">{% trans "Archive" %}</a>
+                    </div>
+                {% endif %}
+            </li>
+        {% empty %}
+            <li>{% trans "No categories yet" %}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

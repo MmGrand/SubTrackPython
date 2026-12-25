@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if editing %}{% trans "Edit subscription" %}{% else %}{% trans "New subscription" %}{% endif %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>{% if editing %}{% trans "Edit subscription" %}{% else %}{% trans "New subscription" %}{% endif %}</h1>
+    <a href="{% url 'subscriptions:list' %}">{% trans "All subscriptions" %}</a>
+</header>
+<section class="card form-card workspace-panel">
+    {% if not has_categories and not editing and not form.is_bound %}
+        <h2>{% trans "Create your first category" %}</h2>
+        <p>{% trans "Each subscription needs a category. Choose a name and a color to get started." %}</p>
+        <a class="button" href="{% url 'category-new' %}?next=new">{% trans "New category" %}</a>
+    {% else %}
+        <form class="terms-form" method="post" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            {% for field in form %}
+                <div class="field-{{ field.name }}">
+                    {{ field.as_field_group }}
+                    {% if field.name == "category" %}<a href="{% url 'category-new' %}?next=new">{% trans "New category" %}</a>{% endif %}
+                </div>
+            {% endfor %}
+            <footer class="actions">
+                <button class="button" type="submit">{% trans "Save subscription" %}</button>
+                <a class="secondary-button" href="{% if editing %}{% url 'subscriptions:detail' editing %}{% else %}{% url 'subscriptions:list' %}{% endif %}">{% trans "Back" %}</a>
+            </footer>
+        </form>
+    {% endif %}
+</section>
+{% endblock %}

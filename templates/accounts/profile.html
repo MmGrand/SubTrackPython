@@ -19,6 +19,7 @@
         </form>
     </section>
     <section class="card account-panel">
+        <a class="secondary-button" href="{% url 'categories' %}">{% trans "Manage categories" %}</a>
         <h2>{% include "ui/icon.html" with name="user" %}{% trans "My profile" %}</h2>
         <div class="account-row"><span class="avatar" aria-hidden="true">{{ user.email|first|upper }}</span><div>{{ user.email }}<small>{% include "ui/icon.html" with name="check" %}{% trans "Email verified" %}</small></div></div>
         <a class="secondary-button" href="{% url 'accounts:password_reset' %}">{% include "ui/icon.html" with name="key" %}{% trans "Reset password" %}</a>

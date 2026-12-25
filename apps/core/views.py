@@ -1,3 +1,5 @@
+from typing import cast
+
 from django.contrib.auth.decorators import login_required
 from django.db import DatabaseError, connection
 from django.http import HttpRequest, HttpResponse, JsonResponse
@@ -6,6 +8,9 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
+
+from apps.accounts.models import User
+from apps.subscriptions.selectors import subscriptions
 
 
 @require_safe
@@ -51,7 +56,15 @@ def home(request: HttpRequest) -> HttpResponse:
 @login_required
 @require_safe
 def dashboard(request: HttpRequest) -> HttpResponse:
-    return render(request, "dashboard.html")
+    items = subscriptions(cast(User, request.user))
+    return render(
+        request,
+        "dashboard.html",
+        {
+            "has_subscriptions": items.exists(),
+            "subscriptions": items.filter(archived_at__isnull=True).order_by("name", "pk")[:5],
+        },
+    )
 
 
 def bad_request(request: HttpRequest, exception: Exception) -> HttpResponse:

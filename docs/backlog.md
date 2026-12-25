@@ -10,7 +10,7 @@
 | ST-02 | Аккаунты, настройки и базовый интерфейс | ST-01 | P0 | DONE |
 | ST-02-UI | Единый дизайн текущих страниц и элементов управления | ST-02 | P0 | DONE |
 | ST-03 | Модели подписок и справочники | ST-02 | P0 | DONE |
-| ST-04 | CRUD и жизненный цикл | ST-03 | P0 | TODO |
+| ST-04 | CRUD и жизненный цикл | ST-03 | P0 | DONE |
 | ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | TODO |
 | ST-06 | Календарь и платежный интерфейс | ST-05 | P0 | TODO |
 | ST-07 | Мультивалютность | ST-05 | P0 | TODO |
@@ -187,3 +187,28 @@ Prod Docker image, reverse proxy, env examples, migrations release command, stat
 | `node --check static/js/ui.js`, `git diff --check`, `git diff --cached --check` | 0 каждая |
 
 Удалённый CI — PENDING. Следующий ID ST-04, статус TODO, требуется отдельное поручение владельца.
+
+## Отчёт ST-04
+
+25.12.2026 — DONE. Зависимость ST-03 DONE, ветка `feature/ST-04`. Этапы IN_PROGRESS → REVIEW → DONE. Цель — управление собственными подписками и категориями с историей условий.
+
+- Подписки и категории доступны из кабинета на русском и английском языках. Добавлены поиск, фильтры, сортировка, пагинация по 25 записей, карточка, редактирование и подтверждение переходов. Проверены пауза, отмена, возобновление и архив. Архив сохраняет историю, чужие UUID возвращают 404, изменение требует POST и CSRF.
+- Миграция `apps/subscriptions/migrations/0003_replaced_revision.py` добавляет `ReplacedRevision` для всех прежних версий на ту же дату. При конкурентных правках транзакция блокирует подписку. Для цены, вступающей в силу позднее, список и карточка выбирают условия на локальную дату пользователя. Проверены запросы к PostgreSQL, граница часового пояса, сохранность оплаченных событий, атомарность ошибок, архивные категории и история цен.
+- Изменения в `apps/subscriptions/` (модели, миграция, выборки, формы, сервисы, маршруты и представления), `apps/core/views.py`, `config/urls.py`, `templates/subscriptions/`, общей навигации, обзоре, профиле, компоненте сервиса, `static/css/base.css`, переводах RU/EN, `tests/integration/test_subscription_views.py`, README, ADR и backlog. Новых зависимостей нет.
+
+| Проверка | Exit code и результат |
+|---|---|
+| `uv sync --locked` | 0 |
+| `uv run --locked ruff check .`, `ruff format --check .`, `mypy` | 0 каждая, 58 файлов форматирования, 44 файла mypy |
+| `uv run --locked --env-file .env python manage.py check`, `makemigrations --check --dry-run`, `migrate --check`, `showmigrations subscriptions`, `compilemessages -i .venv -i .tools` | 0 каждая, схема согласована, 0001–0003 применены, оба языка скомпилированы |
+| `uv run --locked --env-file .env pytest tests/integration/test_subscription_views.py -q --tb=short` | 0, 26 тестов PostgreSQL |
+| `uv run --locked --env-file .env pytest --cov --cov-report=term-missing -q --tb=short` | 0, Windows, 97 тестов на отдельной чистой PostgreSQL, покрытие 94% |
+| `docker compose up --build --wait` | 0, web, db, worker и mailpit healthy |
+| `docker compose exec -T web python manage.py` с `check`, `migrate --noinput`, `migrate --check`, `showmigrations subscriptions` и `makemigrations --check --dry-run` | 0 каждая, 0003 применена |
+| `docker compose exec -T worker python manage.py run_jobs` | 0, соединение с БД |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short` | 0, Linux, 97 тестов PostgreSQL, покрытие 94% |
+| `curl.exe -fsS` для /, /health/live, /health/ready и Mailpit | 0 каждая, HTTP 200 |
+| `node --check static/js/ui.js`, `git diff --check`, `git diff --cached --check` | 0 каждая |
+| Локальная проверка Chrome через CDP на временной тестовой БД | 0, RU/EN на 360/768/1440 px, страницы без горизонтальной прокрутки, раскрытие и поиск в списках, Tab, стрелки, Enter, Escape, создание с выключенным JS. Первый запуск в песочнице потерял соединение с Chrome. Повтор с доступом к браузеру прошёл. Вспомогательный сценарий находится в игнорируемом каталоге `.tools`. |
+
+Удалённый CI — PENDING. Следующий ID ST-05, статус TODO, требуется отдельное поручение владельца. Генерация расписания и управление платежами относятся к ST-05.

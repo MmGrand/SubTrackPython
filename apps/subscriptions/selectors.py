@@ -1,6 +1,8 @@
+from datetime import date
 from uuid import UUID
 
-from django.db.models import QuerySet
+from django.db.models import OuterRef, Prefetch, QuerySet
+from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 
 from apps.accounts.models import User
@@ -35,6 +37,38 @@ def subscriptions(owner: User) -> QuerySet[Subscription]:
 
 def get_subscription(owner: User, subscription_id: UUID) -> Subscription:
     return get_object_or_404(subscriptions(owner), pk=subscription_id)
+
+
+def subscription_list(
+    owner: User,
+    today: date,
+    *,
+    query: str = "",
+    category: Category | None = None,
+    status: str = "",
+    sort: str = "",
+) -> QuerySet[Subscription]:
+    items = subscriptions(owner).filter(archived_at__isnull=status != "archived")
+    if status and status != "archived":
+        items = items.filter(status=status)
+    if query:
+        items = items.filter(name__icontains=query)
+    if category:
+        items = items.filter(category=category)
+
+    terms = ScheduleRevision.objects.filter(
+        subscription__owner=owner, effective_date__lte=today
+    ).order_by("-effective_date")
+    items = items.prefetch_related(
+        Prefetch("schedulerevision_set", queryset=terms[:1], to_attr="current_revisions")
+    )
+    if sort:
+        field = "amount" if sort.lstrip("-") == "amount" else "anchor_date"
+        latest = terms.filter(subscription=OuterRef("pk")).values(field)[:1]
+        items = items.alias(sort_value=Coalesce(latest, field))
+        order = "-sort_value" if sort.startswith("-") else "sort_value"
+        return items.order_by(order, "name", "pk")
+    return items.order_by("name", "pk")
 
 
 def revisions(owner: User, subscription_id: UUID) -> QuerySet[ScheduleRevision]:

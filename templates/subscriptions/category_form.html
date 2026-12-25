@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Categories" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>{% if editing %}{% trans "Edit category" %}{% else %}{% trans "New category" %}{% endif %}</h1>
+</header>
+<section class="card form-card workspace-panel compact">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.as_div }}
+        <footer class="actions">
+            <button class="button" type="submit">{% trans "Save category" %}</button>
+            <a href="{% url 'categories' %}">{% trans "Back" %}</a>
+        </footer>
+    </form>
+</section>
+{% endblock %}

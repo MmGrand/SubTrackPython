@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ item.name }} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div>
+        <a href="{% url 'subscriptions:list' %}{% if item.archived_at %}?status=archived{% endif %}">{% trans "Subscriptions" %}</a>
+        <h1>{{ item.name }}</h1>
+    </div>
+    {% if not item.archived_at %}<a class="button" href="{% url 'subscriptions:edit' item.pk %}">{% trans "Edit subscription" %}</a>{% endif %}
+</header>
+<div class="settings-grid">
+    <section class="card workspace-panel">
+        <header class="card-heading">
+            <h2>{% trans "Current terms" %}</h2>
+            <span class="status-chip">{% if item.archived_at %}{% trans "Archived" %}{% else %}{{ item.get_status_display }}{% endif %}</span>
+        </header>
+        <div class="current-terms">{% include "subscriptions/terms.html" with terms=current %}</div>
+        <dl class="facts">
+            <div><dt>{% trans "Category" %}</dt><dd>{{ item.category.name }}{% if item.category.archived_at %} · {% trans "Archived" %}{% endif %}</dd></div>
+            {% if item.catalog_service %}<div><dt>{% trans "Catalog service" %}</dt><dd>{{ item.catalog_service.name }}</dd></div>{% endif %}
+            {% if item.pause_at %}<div><dt>{% trans "Paused" %}</dt><dd>{{ item.pause_at }}</dd></div>{% endif %}
+            {% if item.cancel_at %}<div><dt>{% trans "Canceled" %}</dt><dd>{{ item.cancel_at }}</dd></div>{% endif %}
+            {% if item.archived_at %}<div><dt>{% trans "Archived" %}</dt><dd>{{ item.archived_at }}</dd></div>{% endif %}
+            {% if item.notes %}<div><dt>{% trans "Notes" %}</dt><dd>{{ item.notes|linebreaksbr }}</dd></div>{% endif %}
+        </dl>
+        {% if actions %}
+            <div class="actions">
+                {% for action, label in actions %}
+                    <a class="secondary-button" href="{% url 'subscriptions:action' item.pk action %}">{{ label }}</a>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+    <section class="card workspace-panel">
+        <h2>{% trans "Price history" %}</h2>
+        <ol class="timeline">
+            {% for revision in history %}
+                <li>
+                    <div class="actions">
+                        <strong>{{ revision.effective_date }}</strong>
+                        {% if revision.effective_date > today %}
+                            <span class="status-chip">{% trans "Scheduled" %}</span>
+                            {% if not item.archived_at %}<a href="{% url 'subscriptions:edit' item.pk %}?revision={{ revision.pk }}">{% trans "Edit" %}</a>{% endif %}
+                        {% elif revision.pk == current.pk %}
+                            <span class="status-chip">{% trans "Current terms" %}</span>
+                        {% endif %}
+                    </div>
+                    {% include "subscriptions/terms.html" with terms=revision %}
+                    {% for old in revision.replacedrevision_set.all %}
+                        <div class="previous-terms">
+                            <small>{% trans "Replaced" %} · {{ old.replaced_at|date:"SHORT_DATETIME_FORMAT" }}</small>
+                            {% include "subscriptions/terms.html" with terms=old %}
+                        </div>
+                    {% endfor %}
+                </li>
+            {% empty %}
+                <li>{% trans "No previous terms" %}</li>
+            {% endfor %}
+        </ol>
+    </section>
+</div>
+{% endblock %}

@@ -3,12 +3,26 @@ from django.urls import include, path
 
 from apps.accounts.views import profile
 from apps.core import views
+from apps.subscriptions import views as subscriptions
 
 urlpatterns = [
     path("", views.home, name="home"),
     path("accounts/", include("apps.accounts.urls")),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("settings/", profile, name="settings"),
+    path("subscriptions/", include("apps.subscriptions.urls")),
+    path("settings/categories/", subscriptions.categories, name="categories"),
+    path("settings/categories/new/", subscriptions.category_form, name="category-new"),
+    path(
+        "settings/categories/<uuid:category_id>/edit/",
+        subscriptions.category_form,
+        name="category-edit",
+    ),
+    path(
+        "settings/categories/<uuid:category_id>/archive/",
+        subscriptions.archive_category,
+        name="category-archive",
+    ),
     path("i18n/", include("django.conf.urls.i18n")),
     path("health/live", views.live, name="health-live"),
     path("health/ready", views.ready, name="health-ready"),
