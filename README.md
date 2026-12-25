@@ -92,7 +92,7 @@ uv run --locked --env-file .env python manage.py loaddata catalog_services
 4. В карточке измените цену и задайте дату вступления условий в силу. Можно выбрать сегодня или будущую дату по часовому поясу профиля. При смене цены сохраните исходное первое списание. История показывает и будущие условия, и все правки на одну дату. Чтобы исправить запланированную цену, откройте нужную запись истории.
 5. Подтвердите паузу, затем возобновите подписку с новой датой первого списания. Отменённую подписку можно возобновить аналогично. Архив доступен для чтения. Пауза, отмена и архив аннулируют ожидающие события с локального сегодня, сохраняя прежние долги и подтверждённые операции.
 
-Дату можно ввести вручную или выбрать кнопкой календаря. Alt+↓ открывает календарь, стрелки перемещают фокус по дням и неделям, Page Up и Page Down меняют месяц, с Shift — год. Enter выбирает дату, Escape закрывает окно. «Сегодня» учитывает часовой пояс профиля. При отключённом JavaScript остаётся встроенный выбор даты браузера.
+Введите восемь цифр подряд: `29022028` превратится в `29.02.2028` в русском интерфейсе. При вставке принимается и дата в формате `2028-02-29`. Год указывайте четырьмя цифрами. Для выбора даты нажмите на значок календаря. Alt+↓ открывает календарь, стрелки перемещают фокус по дням и неделям, Page Up и Page Down меняют месяц, с Shift — год. Enter выбирает дату, Escape закрывает окно. «Сегодня» учитывает часовой пояс профиля. При отключённом JavaScript остаётся встроенный выбор даты браузера.
 
 Формы работают без JavaScript. Для проверки запустите `uv run --locked --env-file .env pytest tests/integration/test_subscription_views.py`. Расписание и учёт платежей запланированы в ST-05.
 
@@ -158,7 +158,7 @@ ST-03 adds categories, a shared service catalog, subscriptions, schedule revisio
 
 ST-04 adds personal subscriptions at `/subscriptions/` and categories at `/settings/categories/`. Apply migration `subscriptions.0003_replaced_revision` with `python manage.py migrate` in the configured environment. Create a category, add a subscription, then edit its price or schedule starting today or later in your profile time zone. The history includes pending changes and every replacement for the same date. Use the status filter to view the read-only archive. Paused and canceled subscriptions can resume with a new first paid date. The forms work without JavaScript.
 
-Type a date or open the calendar with its button or Alt+Down. Use the arrow keys to navigate, Page Up/Down to change month, Shift+Page Up/Down to change year, Enter to select and Escape to dismiss. Today follows your profile time zone. Native date inputs work without JavaScript.
+Type eight digits (e.g. `02292028` for `02/29/2028`) or paste an ISO date such as `2028-02-29`. Use a four-digit year. Open the calendar with its button or Alt+Down. Use the arrow keys to navigate, Page Up/Down to change month, Shift+Page Up/Down to change year, Enter to select and Escape to dismiss. Today follows your profile time zone. Native date inputs work without JavaScript.
 
 ## Лицензия
 

@@ -28,8 +28,15 @@ else:
     SubscriptionModelForm = forms.ModelForm
 
 
-def date_input() -> forms.DateInput:
-    return forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})
+class CalendarDateField(forms.DateField):
+    """Accept the native ISO value and the two masks, always with a full year."""
+
+    input_formats = ("%Y-%m-%d", "%d.%m.%Y", "%m/%d/%Y")
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(
+            widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}), **kwargs
+        )
 
 
 class CategoryForm(CategoryModelForm):
@@ -70,9 +77,8 @@ class SubscriptionForm(SubscriptionModelForm):
         widget=forms.TextInput(attrs={"inputmode": "decimal"}),
     )
     interval_n = forms.IntegerField(label=_("Repeat every"), min_value=1, max_value=365, initial=1)
-    effective_date = forms.DateField(
+    effective_date = CalendarDateField(
         label=_("Terms effective from"),
-        widget=date_input(),
         initial=timezone.localdate,
         help_text=_(
             "Applies to price and schedule changes. Name, category and notes change immediately."
@@ -81,6 +87,7 @@ class SubscriptionForm(SubscriptionModelForm):
 
     class Meta:
         model = Subscription
+        field_classes = {"anchor_date": CalendarDateField, "trial_end": CalendarDateField}
         fields = [
             "name",
             "category",
@@ -108,8 +115,6 @@ class SubscriptionForm(SubscriptionModelForm):
             "catalog_service": _("Optional. Leave blank for a custom service."),
         }
         widgets = {
-            "anchor_date": date_input(),
-            "trial_end": date_input(),
             "notes": forms.Textarea(attrs={"rows": 3}),
         }
 
@@ -194,7 +199,7 @@ class FilterForm(forms.Form):
 
 
 class ResumeForm(forms.Form):
-    anchor_date = forms.DateField(label=_("New first paid date"), widget=date_input())
+    anchor_date = CalendarDateField(label=_("New first paid date"))
 
     def clean_anchor_date(self) -> date:
         anchor: date = self.cleaned_data["anchor_date"]

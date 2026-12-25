@@ -484,6 +484,11 @@ def test_calendar_and_manual_date_entry(
     assert content.count(b'<dialog id="date-picker"') == 1
     assert b"/static/js/date-picker.js" in content
     assert b'id="id_anchor_date"' in content and b'id="id_trial_end"' in content
+    for incomplete in (manual[:6], manual[:8], manual[:9]):
+        response = client.post(NEW, {**data, "anchor_date": incomplete})
+        assert response.status_code == 400
+        assert "anchor_date" in response.context["form"].errors
+    assert not Subscription.objects.exists()
     assert client.post(NEW, {**data, "anchor_date": manual, "trial_end": manual}).status_code == 302
     item = Subscription.objects.get()
     assert item.anchor_date == item.trial_end == date(2028, 2, 29)

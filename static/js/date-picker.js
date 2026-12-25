@@ -35,6 +35,64 @@ function setupDatePicker(dialog) {
         return russian ? day + "." + month + "." + year : month + "/" + day + "/" + year;
     }
 
+    function maskDate(input) {
+        const separator = russian ? "." : "/";
+        input.inputMode = "numeric";
+        input.placeholder = russian ? "ДД.ММ.ГГГГ" : "MM/DD/YYYY";
+
+        // Backspace and Delete next to a separator should still remove a digit.
+        input.addEventListener("beforeinput", event => {
+            const pos = input.selectionStart;
+            if (event.isComposing || pos !== input.selectionEnd) return;
+            if (event.inputType === "deleteContentBackward" && input.value[pos - 1] === separator) {
+                input.setSelectionRange(pos - 2, pos === input.value.length ? pos : pos - 1);
+            } else if (event.inputType === "deleteContentForward" && input.value[pos] === separator) {
+                input.setSelectionRange(pos + 1, pos + 2);
+            }
+        });
+
+        input.addEventListener("input", event => {
+            if (event.isComposing) return;
+            const raw = input.value;
+            if (event.inputType === "insertFromPaste" || event.data?.length > 1) {
+                const date = parseDate(raw.trim());
+                if (date) {
+                    input.value = display(date);
+                    return;
+                }
+            }
+
+            const parts = raw.split(separator);
+            if (event.data === separator && input.selectionStart === raw.length && parts.length <= 3) {
+                // Accept explicit separators too, including a single digit like "5.".
+                const index = parts.length - 2;
+                if (/^\d$/.test(parts[index])) {
+                    parts[index] = "0" + parts[index];
+                    input.value = parts.join(separator);
+                    return;
+                }
+            }
+            // Editing an existing day or month must not pull digits from the year.
+            if (parts.length === 3 && parts[2] && /^\d{0,2}$/.test(parts[0])
+                && /^\d{0,2}$/.test(parts[1]) && /^\d{1,4}$/.test(parts[2])) return;
+
+            const digits = raw.replace(/\D/g, "").slice(0, 8);
+            const before = raw.slice(0, input.selectionStart).replace(/\D/g, "").length;
+            const first = digits.slice(0, 2);
+            const second = digits.slice(2, 4);
+            const year = digits.slice(4);
+            let formatted = first;
+            if (first.length === 2) formatted += separator + second;
+            if (second.length === 2) formatted += separator + year;
+            if (formatted === raw) return;
+            let caret = Math.min(before, 8);
+            if (before >= 2) caret++;
+            if (before >= 4) caret++;
+            input.value = formatted;
+            input.setSelectionRange(caret, caret);
+        });
+    }
+
     function weekIndex(date) {
         return (date.getUTCDay() + (russian ? 6 : 0)) % 7;
     }
@@ -142,7 +200,7 @@ function setupDatePicker(dialog) {
         const initial = parseDate(input.value);
         const raw = input.getAttribute("value") || "";
         input.type = "text";
-        input.placeholder = russian ? "ДД.ММ.ГГГГ" : "MM/DD/YYYY";
+        maskDate(input);
         input.autocomplete = "off";
         input.value = initial ? display(initial) : raw;
         input.addEventListener("blur", () => {
