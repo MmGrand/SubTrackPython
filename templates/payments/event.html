@@ -1,0 +1,14 @@
+{% load i18n %}
+<div class="payment-terms">
+    <a href="{% url 'subscriptions:detail' event.subscription_id %}">{{ event.subscription.name }}</a>
+    <small>{% trans "Due date" %} · <time datetime="{{ event.due_date|date:'Y-m-d' }}">{{ event.due_date|date:"SHORT_DATE_FORMAT" }}</time></small>
+    <span class="status-chip {{ event.status }}{% if event.overdue %} overdue{% endif %}">{% if event.overdue %}{% trans "Overdue" %}{% else %}{{ event.get_status_display }}{% endif %}</span>
+</div>
+<div class="payment-amounts">
+    <small>{% trans "Planned amount" %}</small>
+    {% include "subscriptions/price.html" with terms=event amount=event.planned_amount %}
+    {% if event.paid_at %}
+        <small>{% trans "Paid" %} · {{ event.paid_at|date:"SHORT_DATETIME_FORMAT" }}</small>
+        {% include "subscriptions/price.html" with terms=event amount=event.paid_amount %}
+    {% endif %}
+</div>

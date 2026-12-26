@@ -3,12 +3,20 @@ from django.urls import include, path
 
 from apps.accounts.views import profile
 from apps.core import views
+from apps.subscriptions import payment_views
 from apps.subscriptions import views as subscriptions
 
 urlpatterns = [
     path("", views.home, name="home"),
     path("accounts/", include("apps.accounts.urls")),
     path("dashboard/", views.dashboard, name="dashboard"),
+    path("calendar/", payment_views.calendar, name="calendar"),
+    path("payments/", payment_views.index, name="payments"),
+    path(
+        "payments/<uuid:subscription_id>/<uuid:occurrence_id>/<str:action>/",
+        payment_views.confirm,
+        name="payment-action",
+    ),
     path("settings/", profile, name="settings"),
     path("subscriptions/", include("apps.subscriptions.urls")),
     path("settings/categories/", subscriptions.categories, name="categories"),

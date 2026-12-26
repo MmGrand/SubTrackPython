@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% if calendar %}{% trans "Calendar" %}{% else %}{% trans "Payments" %}{% endif %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>{% if calendar %}{% trans "Calendar" %}{% else %}{% trans "Payments" %}{% endif %}</h1>
+    {% if calendar %}
+        <a class="secondary-button" href="{% url 'payments' %}{% querystring month=None page=None %}">{% trans "Payments" %}</a>
+    {% else %}
+        <a class="secondary-button" href="{% url 'payments' %}{% querystring by='payment' status='paid' page=None %}">{% trans "Payment history" %}</a>
+    {% endif %}
+</header>
+<section class="card workspace-panel">
+    <form method="get" class="filters payment-filters" novalidate>
+        {{ form.non_field_errors }}
+        {% if form.month.errors %}{{ form.month.errors }}{% elif month %}<input type="hidden" name="month" value="{{ month|date:'Y-m' }}">{% endif %}
+        {% for field in form.visible_fields %}<div>{{ field.as_field_group }}</div>{% endfor %}
+        <footer class="actions">
+            <button type="submit" class="button">{% trans "Apply" %}</button>
+            <a href="{{ request.path }}">{% trans "Reset" %}</a>
+        </footer>
+    </form>
+</section>
+{% if month %}{% include "payments/month.html" %}{% endif %}
+{% if page %}
+<section class="card workspace-panel">
+    <header class="card-heading">
+        <h2>{% if form.cleaned_data.by == "payment" %}{% trans "Payment history" %}{% else %}{% trans "Payment schedule" %}{% endif %}</h2>
+        <span class="status-chip">{{ page.paginator.count }}</span>
+    </header>
+    <ul class="workspace-list">
+        {% for event in page %}
+            <li class="payment-row">
+                {% include "payments/event.html" %}
+                {% if event.status == "pending" %}
+                    <div class="actions">
+                        <a class="secondary-button" href="{% url 'payment-action' event.subscription_id event.pk 'pay' %}{% querystring source=request.resolver_match.view_name %}">{% trans "Mark paid" %}</a>
+                        <a class="secondary-button" href="{% url 'payment-action' event.subscription_id event.pk 'skip' %}{% querystring source=request.resolver_match.view_name %}">{% trans "Skip payment" %}</a>
+                    </div>
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+    {% if page.has_other_pages %}
+        <nav class="actions pagination" aria-label="{% trans 'Pages' %}">
+            {% if page.has_previous %}<a class="secondary-button" href="{% querystring page=page.previous_page_number %}">{% trans "Previous" %}</a>{% endif %}
+            <span aria-current="page">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+            {% if page.has_next %}<a class="secondary-button" href="{% querystring page=page.next_page_number %}">{% trans "Next" %}</a>{% endif %}
+        </nav>
+    {% endif %}
+</section>
+{% elif not form.errors %}
+<section class="card empty-state">
+    <h2>{% trans "No matching payments" %}</h2>
+    <p>{% trans "Try another period or change the filters." %}</p>
+    <a class="secondary-button" href="{% url 'subscriptions:list' %}">{% trans "Subscriptions" %}</a>
+</section>
+{% endif %}
+{% if not calendar %}{% include "ui/date_picker.html" %}{% endif %}
+{% endblock %}

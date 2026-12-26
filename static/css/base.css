@@ -777,11 +777,40 @@ option:checked { background: var(--accent-soft); color: var(--accent-ink); }
 .timeline li:last-child { padding-bottom: 0; }
 .timeline .term-values { margin-top: .5rem; }
 .previous-terms { padding-left: 12px; border-left: 3px solid var(--line); margin-top: 1rem; }
+.payment-row { display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; }
+.payment-row > div { min-width: 0; }
+.payment-terms, .payment-amounts { display: grid; justify-items: start; gap: .25rem; flex: 1 1 13rem; }
+.payment-terms a { font-weight: 650; }
+.payment-amounts { font-variant-numeric: tabular-nums; }
+.payment-row small { color: var(--muted); }
+.payment-row .overdue { color: var(--danger); background: #fff0f2; }
+.payment-row .paid { color: var(--success); background: #e7f8f0; }
+.payment-row :is(.void, .skipped) { color: var(--text); background: var(--soft); }
+.payment-row + :is(form, p) { margin-top: 1rem; }
+.billing-month { width: 100%; table-layout: fixed; margin: 1rem 0; font-variant-numeric: tabular-nums; }
+.billing-month :is(th, td) { text-align: center; padding: 3px; font-size: .9rem; }
+.billing-month th { padding-block: .5rem; }
+.billing-month td { height: 4rem; vertical-align: middle; }
+.billing-month td[aria-current] { outline: 2px solid var(--accent); outline-offset: -3px; }
+.billing-month a {
+    display: grid;
+    place-items: center;
+    min-height: 3.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--accent-soft);
+}
+.billing-month a:hover, .billing-month a:focus-visible { background: var(--accent-ink); color: white; }
+.billing-month strong { font-size: .8rem; }
+.billing-month + p { font-size: .875rem; }
+.workspace .payment-filters .errorlist.nonfield { grid-column: 1/-1; }
 @media (min-width: 1200px) {
     .workspace .filters { grid-template-columns: 1.2fr 1fr 1fr 1fr auto; }
+    .workspace .payment-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
     .workspace :is(.terms-form, .filters) { grid-template-columns: minmax(0, 1fr); }
+    .billing-month :is(th, td) { padding-inline: 1px; font-size: .8rem; }
+    .payment-row .actions > a { flex: 1 1 auto; }
     .subscription-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 6px 12px; }
     .subscription-row .service, .subscription-row .icon { grid-row: 1/3; }
     .subscription-row .icon { grid-column: 3; }

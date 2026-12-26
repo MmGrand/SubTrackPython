@@ -789,3 +789,99 @@ msgstr "Подтвердите исправление записанного п�
 
 msgid "Choose a past due date."
 msgstr "Выберите прошедшую дату списания."
+
+msgid "Subscription"
+msgstr "Подписка"
+
+msgid "Overdue"
+msgstr "Просрочено"
+
+msgid "Use YYYY-MM for the month."
+msgstr "Укажите месяц в формате ГГГГ-ММ."
+
+msgid "This month is beyond the schedule."
+msgstr "Этот месяц выходит за пределы расписания."
+
+msgid "From"
+msgstr "С даты"
+
+msgid "Through"
+msgstr "По дату включительно"
+
+msgid "Filter by"
+msgstr "Выбрать по дате"
+
+msgid "Due date"
+msgstr "Плановая дата"
+
+msgid "Payment date (paid only)"
+msgstr "Дата оплаты (только оплаченные)"
+
+msgid "Choose an end date on or after the start date."
+msgstr "Конечная дата должна совпадать с начальной или быть позже."
+
+msgid "Choose a year between 2 and 9998."
+msgstr "Выберите год от 2 до 9998."
+
+msgid "Payment date applies only to paid events."
+msgstr "По дате оплаты можно выбрать только оплаченные платежи."
+
+msgid "Amount paid"
+msgstr "Сумма оплаты"
+
+msgid "Payment date"
+msgstr "Дата оплаты"
+
+msgid "Payment time"
+msgstr "Время оплаты"
+
+msgid "Choose an unambiguous local time that exists."
+msgstr "Из-за перевода часов это время пропущено или встречается дважды. Выберите другое время."
+
+msgid "Payment recorded."
+msgstr "Оплата записана."
+
+msgid "Payment skipped."
+msgstr "Платёж пропущен."
+
+msgid "Calendar"
+msgstr "Календарь"
+
+msgid "Payments"
+msgstr "Платежи"
+
+msgid "Confirm payment"
+msgstr "Подтвердить оплату"
+
+msgid "Confirm skip"
+msgstr "Подтвердить пропуск"
+
+msgid "Mark paid"
+msgstr "Отметить оплату"
+
+msgid "No matching payments"
+msgstr "Платежей не найдено"
+
+msgid "Numbers below dates show payment counts. Schedule available through"
+msgstr "Под датами указано количество платежей. Расписание доступно по"
+
+msgid "Payment history"
+msgstr "История оплат"
+
+msgid "Payment schedule"
+msgstr "Расписание платежей"
+
+msgid "Planned amount"
+msgstr "По плану"
+
+msgid "Skip payment"
+msgstr "Пропустить платёж"
+
+msgid "Skipping closes this event without recording an expense."
+msgstr "После пропуска платёж закроется без записи расхода."
+
+msgid "This payment is no longer pending."
+msgstr "Статус платежа изменился. Вернитесь к списку."
+
+msgid "Try another period or change the filters."
+msgstr "Выберите другой период или измените фильтры."

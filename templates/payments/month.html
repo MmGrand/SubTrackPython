@@ -1,0 +1,35 @@
+{% load i18n %}
+<section class="card workspace-panel">
+    <header class="card-heading">
+        <h2 id="month">{{ month|date:"YEAR_MONTH_FORMAT"|capfirst }}</h2>
+        <nav class="actions" aria-labelledby="month">
+            {% if previous %}<a class="secondary-button" rel="prev" href="{% querystring month=previous page=None %}">{% trans "Previous month" %}</a>{% endif %}
+            <a href="{% querystring month=None page=None %}">{% trans "Today" %}</a>
+            {% if following %}<a class="secondary-button" rel="next" href="{% querystring month=following page=None %}">{% trans "Next month" %}</a>{% endif %}
+        </nav>
+    </header>
+    <table class="billing-month" aria-labelledby="month">
+        <thead><tr>{% for day in weekdays %}<th scope="col" abbr="{{ day|date:'l' }}">{{ day|date:"D" }}</th>{% endfor %}</tr></thead>
+        <tbody>
+        {% for week in weeks %}
+            <tr>
+            {% for day, count in week %}
+                <td{% if day == today and day.month == month.month %} aria-current="date"{% endif %}>
+                    {% if day.month == month.month %}
+                        {% if count %}
+                            {% with iso=day|date:"Y-m-d" %}
+                            <a href="{% url 'payments' %}{% querystring month=None start=iso end=iso page=None %}">
+                                <span class="sr-only">{{ day|date:"DATE_FORMAT" }} · {% trans "Payments" %}</span>
+                                <span aria-hidden="true">{{ day.day }}</span><strong>{{ count }}</strong>
+                            </a>
+                            {% endwith %}
+                        {% else %}{{ day.day }}{% endif %}
+                    {% endif %}
+                </td>
+            {% endfor %}
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <p>{% trans "Numbers below dates show payment counts. Schedule available through" %} {{ horizon|date:"SHORT_DATE_FORMAT" }}.</p>
+</section>

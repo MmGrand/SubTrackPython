@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Payments" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>{% if form %}{% trans "Confirm payment" %}{% else %}{% trans "Confirm skip" %}{% endif %}</h1>
+</header>
+<section class="card form-card workspace-panel compact">
+    <div class="payment-row">{% include "payments/event.html" %}</div>
+    {% if unavailable %}
+        <p role="alert">{% trans "This payment is no longer pending." %}</p>
+    {% else %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form %}
+                {{ form.as_div }}
+                <button class="button" type="submit">{% trans "Confirm payment" %}</button>
+            {% else %}
+                <p>{% trans "Skipping closes this event without recording an expense." %}</p>
+                <button class="button" type="submit">{% trans "Skip payment" %}</button>
+            {% endif %}
+        </form>
+    {% endif %}
+    <a href="{{ back }}">{% trans "Back" %}</a>
+</section>
+{% if form and not unavailable %}{% include "ui/date_picker.html" %}{% endif %}
+{% endblock %}
