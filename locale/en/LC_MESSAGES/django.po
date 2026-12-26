@@ -774,3 +774,18 @@ msgstr "Clear date"
 
 msgid "Today"
 msgstr "Today"
+
+msgid "Provide a payment time with a time zone up to now."
+msgstr "Provide a payment time with a time zone up to now."
+
+msgid "Only pending payments can be confirmed."
+msgstr "Only pending payments can be confirmed."
+
+msgid "Only pending payments can be skipped."
+msgstr "Only pending payments can be skipped."
+
+msgid "Confirm the correction of a recorded payment."
+msgstr "Confirm the correction of a recorded payment."
+
+msgid "Choose a past due date."
+msgstr "Choose a past due date."

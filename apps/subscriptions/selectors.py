@@ -1,5 +1,6 @@
-from datetime import date
+from datetime import UTC, date, datetime, time
 from uuid import UUID
+from zoneinfo import ZoneInfo
 
 from django.db.models import OuterRef, Prefetch, QuerySet
 from django.db.models.functions import Coalesce
@@ -10,6 +11,7 @@ from apps.subscriptions.models import (
     BillingOccurrence,
     CatalogService,
     Category,
+    OccurrenceStatus,
     ScheduleRevision,
     Subscription,
 )
@@ -91,3 +93,21 @@ def get_revision(owner: User, subscription_id: UUID, revision_id: UUID) -> Sched
 
 def get_occurrence(owner: User, subscription_id: UUID, occurrence_id: UUID) -> BillingOccurrence:
     return get_object_or_404(occurrences(owner, subscription_id), pk=occurrence_id)
+
+
+def payment_history(
+    owner: User, start: date, end: date, *, status: str | None = None, by_payment: bool = False
+) -> QuerySet[BillingOccurrence]:
+    events = BillingOccurrence.objects.filter(subscription__owner=owner).select_related(
+        "subscription__owner__profile"
+    )
+    if status:
+        events = events.filter(status=status)
+    if by_payment:
+        zone = ZoneInfo(owner.profile.timezone)
+        return events.filter(
+            status=OccurrenceStatus.PAID,
+            paid_at__gte=datetime.combine(start, time.min, zone).astimezone(UTC),
+            paid_at__lt=datetime.combine(end, time.min, zone).astimezone(UTC),
+        ).order_by("-paid_at", "pk")
+    return events.filter(due_date__gte=start, due_date__lt=end).order_by("-due_date", "pk")
