@@ -11,7 +11,7 @@
 | ST-02-UI | Единый дизайн текущих страниц и элементов управления | ST-02 | P0 | DONE |
 | ST-03 | Модели подписок и справочники | ST-02 | P0 | DONE |
 | ST-04 | CRUD и жизненный цикл | ST-03 | P0 | DONE |
-| ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | TODO |
+| ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | DONE |
 | ST-06 | Календарь и платежный интерфейс | ST-05 | P0 | TODO |
 | ST-07 | Мультивалютность | ST-05 | P0 | TODO |
 | ST-08 | Dashboard, аналитика и прогноз | ST-05, ST-06, ST-07 | P0 | TODO |
@@ -39,6 +39,8 @@ Models Category/CatalogService/Subscription/ScheduleRevision/Occurrence, constra
 Создать/редактировать собственную подписку в личном кабинете, поиск/фильтры/пагинация, категории, pause/resume/cancel/archive; ревизии для изменений и история цен; integration tests HTTP/permissions. Проверки: create->edit->pause->resume->cancel->archive; старые ревизии сохранены, чужие UUID отклоняются, invalid form не меняет БД. До ST-05 кнопки связанных платежей не показывать.
 
 ### ST-05 — Расписание и учёт платежей (P0; ST-03,04)
+ST-03 и ST-04 DONE. Цель — формировать расписание и вести историю платежей без дублей. План — календарные функции, синхронизация при изменениях и в run_jobs, операции с фактами, проверка T03/T04 на PostgreSQL и полный набор проверок.
+
 Чистые функции календарной арифметики, materialize idempotent (worker + при изменении), paid/skip/correct/overdue/void, ручной прошлый факт, history. Блокировки, уникальность. Проверки: даты/Leap/DST/месяц 31-го/год/неделя; будущий тариф, пауза, отмена, оплаченный не перезаписывается; повтор и параллельный run, пропуск запуска, сумма Decimal. Два пользователя в timezone UTC+/-; неизменяемые факты.
 
 ### ST-06 — Календарь и платежный интерфейс (P0; ST-05)
@@ -222,3 +224,27 @@ ST-04 · DONE. Правки по четырём замечаниям владе�
 ST-04 · DONE. Маска ручного ввода дат, ST-03 и ST-02-UI DONE. Этапы IN_PROGRESS → REVIEW → DONE. В `static/js/date-picker.js` цифры разделяются автоматически для RU и EN, поддерживаются вставка ISO, редактирование частей даты, удаление и цифровая клавиатура. В `apps/subscriptions/forms.py` даты требуют полный год. Обновлены `tests/integration/test_subscription_views.py` и README. Миграций нет.
 
 Код 0 у всех итоговых проверок. Целевой pytest — 28 тестов. Полный `pytest --cov --cov-report=term-missing -q --tb=short` на PostgreSQL в Windows и Linux Compose — 99 тестов в каждой среде, покрытие 94%. Chrome CDP RU/EN на 360/768/1440 px — проверены посимвольный ввод, разделители, вставка, Backspace/Delete, правка в середине, очистка, выбор в календаре и сохранение 29 февраля. Проверены Ruff check и format --check, mypy, Django check, makemigrations --check --dry-run, migrate --check, node --check static/js/date-picker.js, git diff --check, docker compose up --build --wait и команда worker run_jobs. Удалённый CI — PENDING. ST-05 TODO.
+
+## Отчёт ST-05
+
+**DONE** · ST-03 и ST-04 DONE · IN_PROGRESS → REVIEW → DONE · ветка `feature/ST-05`.
+
+В `apps/subscriptions/schedule.py` реализована календарная арифметика от исходной даты. В `apps/subscriptions/services.py` и `apps/core/management/commands/run_jobs.py` добавлены генерация по ревизиям, восстановление после простоя и синхронизация при изменении подписки. Горизонт включает локальное сегодня + 366 дней. Пауза, отмена и архив сохраняют прошлые планы и подтверждённые операции. Конкурентные вызовы используют транзакции и блокировку подписки PostgreSQL.
+
+В `apps/subscriptions/payments.py` реализованы подтверждение, пропуск, явное исправление и ввод прошлого факта. В `apps/subscriptions/selectors.py` добавлена история по плановым и фактическим датам. По согласованию хранится текущий факт без журнала исправлений. До первой ревизии для ручного платежа используется начальный тариф. Схема, миграции и зависимости прежние. Обновлены README, ADR, каталоги RU/EN (`django.po` и `django.mo`), тесты `tests/unit/test_schedule.py`, `tests/integration/test_billing.py`, `test_subscription_views.py` и `test_worker.py`.
+
+Проверки T03/T04 включают 31 января, 29 февраля, интервалы N, DST, UTC+/UTC−, горизонт, смену условий, пробный период, длительную паузу, простой 400 дней, права двух владельцев, сохранение оплаченных и пропущенных дат, Decimal/JPY и параллельный запуск двух worker с двумя подтверждениями. Интеграционные тесты используют отдельную тестовую базу PostgreSQL с применением миграций.
+
+| Команда | Код выхода и результат |
+|---|---|
+| `uv sync --locked` | 0 |
+| `uv run --locked ruff check .`, `uv run --locked ruff format --check .`, `uv run --locked mypy` | 0 у каждой после форматирования и исправления типов в тестах |
+| `uv run --locked --env-file .env python manage.py` с `check`, `makemigrations --check --dry-run`, `migrate --check`, `compilemessages` | 0 у каждой, изменений схемы нет |
+| `uv run --locked --env-file .env pytest tests/unit/test_schedule.py tests/integration/test_billing.py tests/integration/test_worker.py tests/integration/test_subscription_views.py -q --tb=short -x` | 0, 71 тест |
+| `uv run --locked --env-file .env pytest --cov --cov-report=term-missing -q --tb=short` | 0, 140 тестов, 95% |
+| `docker compose up --wait db`, `docker compose up --build --wait` | 0 у каждой, PostgreSQL 17 и все четыре сервиса доступны |
+| `docker compose exec -T web python manage.py migrate --check`, `docker compose exec -T worker python manage.py run_jobs` | 0 у каждой, обработана одна активная подписка |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short` | 0, 140 тестов, 95% |
+| `git diff --check` | 0 |
+
+Удалённый CI — PENDING. Следующий ID ST-06, статус TODO. Платёжный интерфейс требует отдельного поручения владельца.

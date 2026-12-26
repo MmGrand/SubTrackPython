@@ -7,10 +7,10 @@ from django.db import OperationalError
 
 
 @pytest.mark.django_db
-def test_run_jobs_noop() -> None:
+def test_run_jobs_empty() -> None:
     output = StringIO()
     call_command("run_jobs", stdout=output)
-    assert "database reachable; jobs not configured" in output.getvalue()
+    assert "Subscriptions processed: 0" in output.getvalue()
 
 
 def test_worker_retries_database_error(caplog: pytest.LogCaptureFixture) -> None:

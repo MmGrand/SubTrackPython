@@ -774,3 +774,18 @@ msgstr "Очистить дату"
 
 msgid "Today"
 msgstr "Сегодня"
+
+msgid "Provide a payment time with a time zone up to now."
+msgstr "Укажите время платежа с часовым поясом. Оно не может быть в будущем."
+
+msgid "Only pending payments can be confirmed."
+msgstr "Подтвердить можно только запланированный платёж."
+
+msgid "Only pending payments can be skipped."
+msgstr "Пропустить можно только запланированный платёж."
+
+msgid "Confirm the correction of a recorded payment."
+msgstr "Подтвердите исправление записанного платежа."
+
+msgid "Choose a past due date."
+msgstr "Выберите прошедшую дату списания."

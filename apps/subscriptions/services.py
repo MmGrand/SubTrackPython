@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from typing import Final
 from uuid import UUID
 from zoneinfo import ZoneInfo
@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 from apps.accounts.models import User
 from apps.subscriptions import selectors
 from apps.subscriptions.models import (
+    BillingOccurrence,
     OccurrenceStatus,
     ReplacedRevision,
     ScheduleRevision,
@@ -19,6 +20,7 @@ from apps.subscriptions.models import (
     Subscription,
     SubscriptionStatus,
 )
+from apps.subscriptions.schedule import due_dates
 
 TERM_FIELDS: Final = (
     "amount",
@@ -89,6 +91,7 @@ def save_subscription(owner: User, draft: Subscription, effective_date: date) ->
     if creating:
         item.save()
         record_terms(item, today, item)
+        _sync_schedule(item, today, today)
         return item
 
     schedule = selectors.revisions(owner, item.pk)
@@ -103,6 +106,7 @@ def save_subscription(owner: User, draft: Subscription, effective_date: date) ->
     previous = schedule.filter(effective_date__lte=effective_date).last()
     if previous is None or any(getattr(previous, f) != getattr(draft, f) for f in TERM_FIELDS):
         record_terms(item, effective_date, draft)
+    _sync_schedule(item, today, _recovery_start(item, today))
     return item
 
 
@@ -126,6 +130,8 @@ def transition(
     if action not in actions_for(item):
         raise ValidationError(_("This action is unavailable. Reload the subscription."))
     today = timezone.localdate(timezone=ZoneInfo(owner.profile.timezone))
+    if action != "resume" and item.status == SubscriptionStatus.ACTIVE:
+        _sync_schedule(item, today, _recovery_start(item, today), end=today)
     if action == "resume":
         if anchor_date is None or anchor_date < today:
             raise ValidationError(_("Choose today or a later date."))
@@ -159,3 +165,108 @@ def transition(
             status=OccurrenceStatus.PENDING, due_date__gte=today
         ).update(status=OccurrenceStatus.VOID)
     item.save()
+    if action == "resume":
+        _sync_schedule(item, today, today)
+
+
+def _sync_schedule(
+    item: Subscription, today: date, start: date, *, end: date | None = None
+) -> None:
+    """Reconcile a locked subscription, preserving confirmed and historical rows."""
+    if item.archived_at or item.status != SubscriptionStatus.ACTIVE:
+        return
+    if end is None:
+        end = today + timedelta(days=367)
+    if start >= end:
+        return
+    revisions = list(selectors.revisions(item.owner, item.pk).filter(effective_date__lt=end))
+    expected: dict[date, ScheduleRevision] = {}
+    for index, terms in enumerate(revisions):
+        stop = revisions[index + 1].effective_date if index + 1 < len(revisions) else end
+        for due in due_dates(
+            terms.anchor_date,
+            terms.interval_unit,
+            terms.interval_n,
+            max(start, terms.effective_date),
+            stop,
+        ):
+            expected[due] = terms
+
+    existing = (
+        selectors.occurrences(item.owner, item.pk)
+        .filter(due_date__gte=start, due_date__lt=end)
+        .select_related(None)
+    )
+    changed: list[BillingOccurrence] = []
+    for event in existing:
+        revision = expected.pop(event.due_date, None)
+        if event.status in (OccurrenceStatus.PAID, OccurrenceStatus.SKIPPED):
+            continue
+        if revision is None:
+            if event.status == OccurrenceStatus.PENDING and event.due_date >= today:
+                event.status = OccurrenceStatus.VOID
+                changed.append(event)
+        elif event.due_date >= today and (
+            event.status == OccurrenceStatus.VOID
+            or event.planned_amount != revision.amount
+            or event.currency != revision.currency
+        ):
+            event.status = OccurrenceStatus.PENDING
+            event.planned_amount = revision.amount
+            event.currency = revision.currency
+            changed.append(event)
+    if changed:
+        BillingOccurrence.objects.bulk_update(changed, ["status", "planned_amount", "currency"])
+    if expected:
+        BillingOccurrence.objects.bulk_create(
+            [
+                BillingOccurrence(
+                    subscription=item,
+                    due_date=due,
+                    planned_amount=terms.amount,
+                    currency=terms.currency,
+                )
+                for due, terms in expected.items()
+            ],
+            batch_size=500,
+        )
+
+
+def _recovery_start(item: Subscription, today: date) -> date:
+    """Find the uncovered part of the active cycle under the subscription lock."""
+    revisions = selectors.revisions(item.owner, item.pk)
+    initial = revisions.first()
+    if initial is None:
+        record_terms(item, today, item)
+        return today
+    # A manual fact can predate registration. Only a forecast proves coverage.
+    events = selectors.occurrences(item.owner, item.pk)
+    last_plan = (
+        events.filter(status=OccurrenceStatus.PENDING).values_list("due_date", flat=True).last()
+    )
+    if last_plan is not None and last_plan >= today:
+        return today
+    start = initial.effective_date
+    if last_plan is not None:
+        start = max(start, last_plan + timedelta(days=1))
+    # A resume resets the anchor. Exclude an earlier voided forecast across the pause.
+    for revision in revisions.filter(effective_date__gt=start, effective_date__lte=today):
+        if (
+            revision.anchor_date >= revision.effective_date
+            and events.filter(
+                status=OccurrenceStatus.VOID,
+                due_date__gte=start,
+                due_date__lt=revision.effective_date,
+            ).exists()
+        ):
+            start = revision.effective_date
+    return start
+
+
+@transaction.atomic
+def materialize(owner: User, subscription_id: UUID) -> None:
+    item = lock_subscription(owner, subscription_id)
+    if item.archived_at or item.status != SubscriptionStatus.ACTIVE:
+        return
+    today = timezone.localdate(timezone=ZoneInfo(owner.profile.timezone))
+    _sync_schedule(item, today, _recovery_start(item, today))

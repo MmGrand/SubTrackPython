@@ -162,17 +162,23 @@ def test_only_void_unpaid_from_today(client: Client, item: Subscription, action:
         (2, "skipped"),
         (3, "pending"),
     ]:
-        BillingOccurrence.objects.create(
+        BillingOccurrence.objects.update_or_create(
             subscription=item,
             due_date=today + timedelta(days=offset),
-            planned_amount=item.amount,
-            currency=item.currency,
-            status=state,
-            paid_at=timezone.now() if state == "paid" else None,
-            paid_amount=item.amount if state == "paid" else None,
+            defaults={
+                "planned_amount": item.amount,
+                "currency": item.currency,
+                "status": state,
+                "paid_at": timezone.now() if state == "paid" else None,
+                "paid_amount": item.amount if state == "paid" else None,
+            },
         )
     assert client.post(f"{LIST}{item.pk}/{action}/").status_code == 302
-    assert list(selectors.occurrences(item.owner, item.pk).values_list("status", flat=True)) == [
+    events = selectors.occurrences(item.owner, item.pk)
+    assert not events.filter(status="pending", due_date__gte=today).exists()
+    assert list(
+        events.filter(due_date__lte=today + timedelta(days=3)).values_list("status", flat=True)
+    ) == [
         "pending",
         "void",
         "paid",
