@@ -1,6 +1,6 @@
 {% load i18n %}
 <div class="term-values">
-    {% include "subscriptions/price.html" %}
+    {% include "subscriptions/price.html" with amount=terms.amount %}
     <span>{{ terms.interval_n }} × {{ terms.get_interval_unit_display }}</span>
     <span>{% trans "First paid date" %} · {{ terms.anchor_date|date:"SHORT_DATE_FORMAT" }}</span>
     {% if terms.trial_end %}<span>{% trans "Trial ends" %} · {{ terms.trial_end|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}

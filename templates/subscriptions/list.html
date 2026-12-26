@@ -33,7 +33,7 @@
                     {% if item.catalog_service %}{% include "ui/service.html" with item=item.catalog_service %}
                     {% else %}<span class="service" aria-hidden="true">{{ item.name|first|upper }}</span>{% endif %}
                     <span class="service-name"><strong>{{ item.name }}</strong><small>{{ item.category.name }} · {% if item.archived_at %}{% trans "Archived" %}{% else %}{{ item.get_status_display }}{% endif %}</small></span>
-                    <span class="price">{% include "subscriptions/price.html" %}<small>{% trans "First paid date" %} · {{ terms.anchor_date|date:"SHORT_DATE_FORMAT" }}</small></span>
+                    <span class="price">{% include "subscriptions/price.html" with amount=terms.amount %}<small>{% trans "First paid date" %} · {{ terms.anchor_date|date:"SHORT_DATE_FORMAT" }}</small></span>
                     {% include "ui/icon.html" with name="arrow" %}
                 </a>
             </li>

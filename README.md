@@ -1,6 +1,6 @@
 # SubTrack
 
-SubTrack — веб-приложение для персонального учёта регулярных платежей. Реализованы каркас проекта (ST-01), аккаунты с персональными настройками (ST-02), модели подписок и справочники (ST-03), управление подписками и категориями (ST-04), расписание и учёт платежей (ST-05). Результаты проверок и статус задач приведены в [backlog](docs/backlog.md).
+SubTrack — веб-приложение для персонального учёта регулярных платежей. Реализованы каркас проекта (ST-01), аккаунты с персональными настройками (ST-02), модели подписок и справочники (ST-03), управление подписками и категориями (ST-04), расписание и учёт платежей (ST-05), календарь и история оплат (ST-06). Результаты проверок и статус задач приведены в [backlog](docs/backlog.md).
 
 Требования: [ТЗ](docs/spec.md), [backlog](docs/backlog.md), [ADR](docs/adr.md).
 
@@ -102,9 +102,19 @@ uv run --locked --env-file .env python manage.py loaddata catalog_services
 
 Для разового продления расписаний запустите `docker compose exec -T worker python manage.py run_jobs`. Команда выводит количество обработанных подписок. Повторный запуск сохраняет идентификаторы событий. При остановке worker свыше горизонта следующий запуск восполнит пропущенные даты активного цикла. Просроченный план требует явного действия пользователя.
 
-Сервисы `apps.subscriptions.payments` принимают владельца и UUID подписки. Для `mark_paid`, `skip` и `correct_payment` передайте UUID события. Для исправления требуется `confirmed=True`. Для `record_past_payment` укажите прошедшую плановую дату. Сумма оплаты передаётся как `Decimal` в валюте события, время — с часовым поясом. Историю выбирает `selectors.payment_history` по плановой дате или по времени оплаты (`by_payment=True`) в локальном интервале `[start, end)`. Интерфейс платежей относится к ST-06.
+Сервисы `apps.subscriptions.payments` принимают владельца и UUID подписки. Для `mark_paid`, `skip` и `correct_payment` передайте UUID события. Для исправления требуется `confirmed=True`. Для `record_past_payment` укажите прошедшую плановую дату. Сумма оплаты передаётся как `Decimal` в валюте события, время — с часовым поясом. Историю выбирает `selectors.payment_history` по плановой дате или по времени оплаты (`by_payment=True`) в локальном интервале `[start, end)`.
 
 Проверка на PostgreSQL — `uv run --locked --env-file .env pytest tests/unit/test_schedule.py tests/integration/test_billing.py tests/integration/test_worker.py`.
+
+## Календарь и платежи (ST-06)
+
+Откройте [календарь](http://127.0.0.1:8000/calendar/) и выберите месяц стрелками или параметром `?month=YYYY-MM`. Число под датой показывает количество событий с учётом фильтров. Нажмите дату, чтобы открыть все платежи за этот день. В карточке подписки ссылка «Платежи» открывает её расписание и историю.
+
+Для запланированного или просроченного события выберите «Отметить оплату», проверьте фактическую сумму в валюте события, дату и время по часовому поясу профиля. Подтвердите оплату. Чтобы закрыть событие без расхода, отдельно подтвердите пропуск. Плановая сумма и дата сохраняются. Повторная отправка формы сохраняет первый результат.
+
+На [странице платежей](http://127.0.0.1:8000/payments/) фильтры по умолчанию используют плановую дату. «История оплат» показывает только оплаченные события по времени оплаты, включая обе выбранные локальные даты. В списке 25 записей на страницу. Фильтры и подтверждения работают без JavaScript.
+
+Проверка — `uv run --locked --env-file .env pytest tests/integration/test_payment_views.py`. Для проверки в браузере создайте ежемесячную подписку на ближайшее 31 января в пределах расписания. Проверьте переход на 28 или 29 февраля и 31 марта, отметьте оплату, откройте историю и найдите запись по фактической дате.
 
 ## Разработка через uv
 
@@ -170,7 +180,9 @@ ST-04 adds personal subscriptions at `/subscriptions/` and categories at `/setti
 
 Type eight digits (e.g. `02292028` for `02/29/2028`) or paste an ISO date such as `2028-02-29`. Use a four-digit year. Open the calendar with its button or Alt+Down. Use the arrow keys to navigate, Page Up/Down to change month, Shift+Page Up/Down to change year, Enter to select and Escape to dismiss. Today follows your profile time zone. Native date inputs work without JavaScript.
 
-ST-05 generates due dates through the owner's local today + 366 days inclusive. The worker runs every 60 seconds. Run `docker compose exec -T worker python manage.py run_jobs` to catch up manually. Past pending charges remain overdue until explicitly paid or skipped. The services in `apps.subscriptions.payments` record actual amounts as Decimal and timestamps in UTC. Corrections require explicit confirmation. Use `selectors.payment_history` with local date boundaries and an exclusive end date. The payment interface belongs to ST-06.
+ST-05 generates due dates through the owner's local today + 366 days inclusive. The worker runs every 60 seconds. Run `docker compose exec -T worker python manage.py run_jobs` to catch up manually. Past pending charges remain overdue until explicitly paid or skipped. The services in `apps.subscriptions.payments` record actual amounts as Decimal and timestamps in UTC. Corrections require explicit confirmation. Use `selectors.payment_history` with local date boundaries and an exclusive end date.
+
+ST-06 adds a monthly calendar at `/calendar/?month=YYYY-MM`. Choose a date with a payment count to see the day's events. Open `/payments/` to filter by subscription, status and inclusive dates. The schedule uses due dates. Payment history uses the time paid in your profile time zone. To mark a pending or overdue payment as paid, confirm the actual amount in its original currency and the local date and time. Confirm a skip to close the event without recording an expense. Both flows work with JavaScript disabled.
 
 ## Лицензия
 

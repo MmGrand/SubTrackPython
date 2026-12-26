@@ -12,7 +12,7 @@
 | ST-03 | Модели подписок и справочники | ST-02 | P0 | DONE |
 | ST-04 | CRUD и жизненный цикл | ST-03 | P0 | DONE |
 | ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | DONE |
-| ST-06 | Календарь и платежный интерфейс | ST-05 | P0 | TODO |
+| ST-06 | Календарь и платежный интерфейс | ST-05 | P0 | DONE |
 | ST-07 | Мультивалютность | ST-05 | P0 | TODO |
 | ST-08 | Dashboard, аналитика и прогноз | ST-05, ST-06, ST-07 | P0 | TODO |
 | ST-09 | Уведомления/worker | ST-05, ST-02 | P0 | TODO |
@@ -44,6 +44,8 @@ ST-03 и ST-04 DONE. Цель — формировать расписание и
 Чистые функции календарной арифметики, materialize idempotent (worker + при изменении), paid/skip/correct/overdue/void, ручной прошлый факт, history. Блокировки, уникальность. Проверки: даты/Leap/DST/месяц 31-го/год/неделя; будущий тариф, пауза, отмена, оплаченный не перезаписывается; повтор и параллельный run, пропуск запуска, сумма Decimal. Два пользователя в timezone UTC+/-; неизменяемые факты.
 
 ### ST-06 — Календарь и платежный интерфейс (P0; ST-05)
+ST-05 DONE. Цель — просматривать планы в календаре, подтверждать оплату или пропуск и находить факты в истории. План — выборки и формы поверх ST-05, страницы RU/EN, проверки PostgreSQL и браузера, полный набор проверок и отчёт.
+
 Календарь месяца и список, смена месяцев, фильтры, read-only данные, подтверждения оплаты/пропуска, history и empty/error. Проверки E2E: подписка с 31 января -> февраль -> март, paid -> история, mobile/desktop, неполные данные не ломают страницу.
 
 ### ST-07 — Мультивалютность (P0; ST-05)
@@ -248,3 +250,32 @@ ST-04 · DONE. Маска ручного ввода дат, ST-03 и ST-02-UI DO
 | `git diff --check` | 0 |
 
 Удалённый CI — PENDING. Следующий ID ST-06, статус TODO. Платёжный интерфейс требует отдельного поручения владельца.
+
+## Отчёт ST-06
+
+ST-06 DONE · зависимость ST-05 DONE · IN_PROGRESS → REVIEW → DONE · ветка `feature/ST-06`.
+
+В календаре по плановым датам доступны переходы между месяцами и выбор дня. Список и история поддерживают фильтры по периоду, подписке и статусу, включая просрочку. История фактических оплат учитывает обе границы периода в часовом поясе профиля. У каждого события видны статус, план и доступные фактические данные. Подтверждение оплаты и пропуска использует транзакционные сервисы ST-05 и возвращает к исходным фильтрам.
+
+Файлы — `apps/subscriptions/{payment_forms,payment_views,selectors}.py`, `config/urls.py`, шаблоны `payments/` (index, month, event, confirm), навигация `templates/base.html`, шаблоны подписок (detail, list, price, terms), `static/css/base.css`, RU/EN `django.po` и `django.mo`, `tests/integration/test_payment_views.py`, README и backlog. Изменений схемы, миграций и зависимостей нет.
+
+Тесты на PostgreSQL проверяют календарь, период оплаты и дату плана, границы часовых поясов, DST, точность EUR и JPY, архив, два аккаунта и вложенные UUID, CSRF, повторный POST, смену статуса между запросами, пустой результат и ошибки. Число запросов календаря совпадает для одной и шести подписок.
+
+В таблице для Windows `uv` обозначает `.tools/uv.exe`, команды Django и pytest выполняются через `uv run --locked --env-file .env`.
+
+| Команды | Код выхода и результат |
+|---|---|
+| `uv sync --locked` | 0 |
+| `uv run --locked ruff check .`, `uv run --locked ruff format --check .`, `uv run --locked mypy` | 0 у каждой |
+| `python manage.py check`, `makemigrations --check --dry-run`, `migrate --check`, `compilemessages -i .venv -i .tools` | 0 у каждой |
+| `pytest tests/integration/test_payment_views.py -q --tb=short --disable-warnings --show-capture=no` | 0, 25 тестов |
+| `pytest --cov --cov-report=term-missing -q --tb=short` | 0, Windows, 165 тестов, 95% |
+| `node --check static/js/ui.js`, `node --check static/js/date-picker.js` | 0 у каждой |
+| `pytest .tools/test_browser06.py -s -q --tb=short --show-capture=no` | 0, локальный Chrome CDP на временной PostgreSQL. RU/EN, 360/768/1440 px, 31.01 → 29.02 → 31.03, оплата → история, клавиатура и открытый список, без горизонтального скролла. С отключённым JS проверены оплата, пропуск и пустая выборка на 360 px. Вспомогательные файлы в игнорируемом каталоге .tools |
+| `docker compose up --wait db`, `docker compose up --build --wait` | 0 у каждой, четыре healthy-сервиса |
+| `docker compose exec -T web python manage.py migrate --check`, `docker compose exec -T worker python manage.py run_jobs` | 0 у каждой, обработаны две подписки |
+| `curl.exe -fsS` для локальных `/health/live`, `/health/ready` | 0 у каждой, status ok |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short` | 1 при одновременном запуске с Windows из-за занятой тестовой БД (DuplicateDatabase). После завершения Windows повтор с кодом 0, Linux, 165 тестов, 95% |
+| `git diff --check` | 0 |
+
+При промежуточных проверках исправлены ошибка шаблона суммы, форматирование, типы и лишний импорт. Локальные прогоны Windows и Compose используют одно имя временной БД, их следует запускать последовательно. Удалённый CI — PENDING. Следующий ID ST-07, статус TODO.

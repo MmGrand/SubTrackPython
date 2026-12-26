@@ -8,7 +8,10 @@
         <a href="{% url 'subscriptions:list' %}{% if item.archived_at %}?status=archived{% endif %}">{% trans "Subscriptions" %}</a>
         <h1>{{ item.name }}</h1>
     </div>
-    {% if not item.archived_at %}<a class="button" href="{% url 'subscriptions:edit' item.pk %}">{% trans "Edit subscription" %}</a>{% endif %}
+    <div class="actions">
+        <a class="secondary-button" href="{% url 'payments' %}?subscription={{ item.pk }}">{% trans "Payments" %}</a>
+        {% if not item.archived_at %}<a class="button" href="{% url 'subscriptions:edit' item.pk %}">{% trans "Edit subscription" %}</a>{% endif %}
+    </div>
 </header>
 <div class="settings-grid">
     <section class="card workspace-panel">

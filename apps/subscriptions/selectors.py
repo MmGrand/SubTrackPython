@@ -2,9 +2,10 @@ from datetime import UTC, date, datetime, time
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from django.db.models import OuterRef, Prefetch, QuerySet
+from django.db.models import Count, OuterRef, Prefetch, QuerySet
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 
 from apps.accounts.models import User
 from apps.subscriptions.models import (
@@ -39,6 +40,11 @@ def subscriptions(owner: User) -> QuerySet[Subscription]:
 
 def get_subscription(owner: User, subscription_id: UUID) -> Subscription:
     return get_object_or_404(subscriptions(owner), pk=subscription_id)
+
+
+def payment_subscriptions(owner: User) -> QuerySet[Subscription]:
+    """Include archived subscriptions, which may still have payments."""
+    return subscriptions(owner).select_related(None).only("name").order_by("name", "pk")
 
 
 def subscription_list(
@@ -96,18 +102,42 @@ def get_occurrence(owner: User, subscription_id: UUID, occurrence_id: UUID) -> B
 
 
 def payment_history(
-    owner: User, start: date, end: date, *, status: str | None = None, by_payment: bool = False
+    owner: User,
+    start: date | None = None,
+    end: date | None = None,
+    *,
+    status: str | None = None,
+    by_payment: bool = False,
+    subscription: Subscription | None = None,
 ) -> QuerySet[BillingOccurrence]:
     events = BillingOccurrence.objects.filter(subscription__owner=owner).select_related(
         "subscription__owner__profile"
     )
-    if status:
+    if subscription:
+        events = events.filter(subscription=subscription)
+    if status == "overdue":
+        today = timezone.localdate(timezone=ZoneInfo(owner.profile.timezone))
+        events = events.filter(status=OccurrenceStatus.PENDING, due_date__lt=today)
+    elif status:
         events = events.filter(status=status)
     if by_payment:
         zone = ZoneInfo(owner.profile.timezone)
-        return events.filter(
-            status=OccurrenceStatus.PAID,
-            paid_at__gte=datetime.combine(start, time.min, zone).astimezone(UTC),
-            paid_at__lt=datetime.combine(end, time.min, zone).astimezone(UTC),
-        ).order_by("-paid_at", "pk")
-    return events.filter(due_date__gte=start, due_date__lt=end).order_by("-due_date", "pk")
+        events = events.filter(status=OccurrenceStatus.PAID)
+        if start:
+            events = events.filter(
+                paid_at__gte=datetime.combine(start, time.min, zone).astimezone(UTC)
+            )
+        if end:
+            events = events.filter(
+                paid_at__lt=datetime.combine(end, time.min, zone).astimezone(UTC)
+            )
+        return events.order_by("-paid_at", "pk")
+    if start:
+        events = events.filter(due_date__gte=start)
+    if end:
+        events = events.filter(due_date__lt=end)
+    return events.order_by("-due_date", "pk")
+
+
+def due_counts(events: QuerySet[BillingOccurrence]) -> dict[date, int]:
+    return dict(events.order_by().values_list("due_date").annotate(total=Count("pk")))

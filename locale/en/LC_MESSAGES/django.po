@@ -789,3 +789,99 @@ msgstr "Confirm the correction of a recorded payment."
 
 msgid "Choose a past due date."
 msgstr "Choose a past due date."
+
+msgid "Subscription"
+msgstr "Subscription"
+
+msgid "Overdue"
+msgstr "Overdue"
+
+msgid "Use YYYY-MM for the month."
+msgstr "Use YYYY-MM for the month."
+
+msgid "This month is beyond the schedule."
+msgstr "This month is beyond the schedule."
+
+msgid "From"
+msgstr "From"
+
+msgid "Through"
+msgstr "Through"
+
+msgid "Filter by"
+msgstr "Filter by"
+
+msgid "Due date"
+msgstr "Due date"
+
+msgid "Payment date (paid only)"
+msgstr "Payment date (paid only)"
+
+msgid "Choose an end date on or after the start date."
+msgstr "Choose an end date on or after the start date."
+
+msgid "Choose a year between 2 and 9998."
+msgstr "Choose a year between 2 and 9998."
+
+msgid "Payment date applies only to paid events."
+msgstr "Payment date applies only to paid events."
+
+msgid "Amount paid"
+msgstr "Amount paid"
+
+msgid "Payment date"
+msgstr "Payment date"
+
+msgid "Payment time"
+msgstr "Payment time"
+
+msgid "Choose an unambiguous local time that exists."
+msgstr "Choose an unambiguous local time that exists."
+
+msgid "Payment recorded."
+msgstr "Payment recorded."
+
+msgid "Payment skipped."
+msgstr "Payment skipped."
+
+msgid "Calendar"
+msgstr "Calendar"
+
+msgid "Payments"
+msgstr "Payments"
+
+msgid "Confirm payment"
+msgstr "Confirm payment"
+
+msgid "Confirm skip"
+msgstr "Confirm skip"
+
+msgid "Mark paid"
+msgstr "Mark paid"
+
+msgid "No matching payments"
+msgstr "No matching payments"
+
+msgid "Numbers below dates show payment counts. Schedule available through"
+msgstr "Numbers below dates show payment counts. Schedule available through"
+
+msgid "Payment history"
+msgstr "Payment history"
+
+msgid "Payment schedule"
+msgstr "Payment schedule"
+
+msgid "Planned amount"
+msgstr "Planned amount"
+
+msgid "Skip payment"
+msgstr "Skip payment"
+
+msgid "Skipping closes this event without recording an expense."
+msgstr "Skipping closes this event without recording an expense."
+
+msgid "This payment is no longer pending."
+msgstr "This payment is no longer pending."
+
+msgid "Try another period or change the filters."
+msgstr "Try another period or change the filters."
