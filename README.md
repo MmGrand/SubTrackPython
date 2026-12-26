@@ -1,6 +1,6 @@
 # SubTrack
 
-SubTrack — веб-приложение для персонального учёта регулярных платежей. Реализованы каркас проекта (ST-01), аккаунты с персональными настройками (ST-02), модели подписок и справочники (ST-03), управление подписками и категориями (ST-04). Результаты проверок и статус задач приведены в [backlog](docs/backlog.md).
+SubTrack — веб-приложение для персонального учёта регулярных платежей. Реализованы каркас проекта (ST-01), аккаунты с персональными настройками (ST-02), модели подписок и справочники (ST-03), управление подписками и категориями (ST-04), расписание и учёт платежей (ST-05). Результаты проверок и статус задач приведены в [backlog](docs/backlog.md).
 
 Требования: [ТЗ](docs/spec.md), [backlog](docs/backlog.md), [ADR](docs/adr.md).
 
@@ -42,7 +42,7 @@ docker compose up --build --wait
 - Readiness — http://localhost:8000/health/ready
 - Mailpit — http://localhost:8025/
 
-Web применяет миграции при старте. Worker вызывает `run_jobs` каждые 60 секунд и на этапе ST-01 проверяет доступность БД. SMTP направлен в Mailpit. Порты опубликованы только на loopback.
+Web применяет миграции при старте. Worker вызывает `run_jobs` каждые 60 секунд и продлевает расписания активных подписок. SMTP направлен в Mailpit. Порты опубликованы только на loopback.
 
 ## Аккаунты и настройки (ST-02)
 
@@ -94,7 +94,17 @@ uv run --locked --env-file .env python manage.py loaddata catalog_services
 
 Введите восемь цифр подряд: `29022028` превратится в `29.02.2028` в русском интерфейсе. При вставке принимается и дата в формате `2028-02-29`. Год указывайте четырьмя цифрами. Для выбора даты нажмите на значок календаря. Alt+↓ открывает календарь, стрелки перемещают фокус по дням и неделям, Page Up и Page Down меняют месяц, с Shift — год. Enter выбирает дату, Escape закрывает окно. «Сегодня» учитывает часовой пояс профиля. При отключённом JavaScript остаётся встроенный выбор даты браузера.
 
-Формы работают без JavaScript. Для проверки запустите `uv run --locked --env-file .env pytest tests/integration/test_subscription_views.py`. Расписание и учёт платежей запланированы в ST-05.
+Формы работают без JavaScript. Для проверки запустите `uv run --locked --env-file .env pytest tests/integration/test_subscription_views.py`.
+
+## Расписание и учёт платежей (ST-05)
+
+При создании подписки, изменении условий и возобновлении сервис формирует план до локального сегодня + 366 дней включительно. Для подписки с датой 31 января следующие списания приходятся на последний день февраля и 31 марта. До окончания пробного периода начислений нет. При первом запуске для существующих подписок без ревизий начальные условия фиксируются с локальной даты запуска.
+
+Для разового продления расписаний запустите `docker compose exec -T worker python manage.py run_jobs`. Команда выводит количество обработанных подписок. Повторный запуск сохраняет идентификаторы событий. При остановке worker свыше горизонта следующий запуск восполнит пропущенные даты активного цикла. Просроченный план требует явного действия пользователя.
+
+Сервисы `apps.subscriptions.payments` принимают владельца и UUID подписки. Для `mark_paid`, `skip` и `correct_payment` передайте UUID события. Для исправления требуется `confirmed=True`. Для `record_past_payment` укажите прошедшую плановую дату. Сумма оплаты передаётся как `Decimal` в валюте события, время — с часовым поясом. Историю выбирает `selectors.payment_history` по плановой дате или по времени оплаты (`by_payment=True`) в локальном интервале `[start, end)`. Интерфейс платежей относится к ST-06.
+
+Проверка на PostgreSQL — `uv run --locked --env-file .env pytest tests/unit/test_schedule.py tests/integration/test_billing.py tests/integration/test_worker.py`.
 
 ## Разработка через uv
 
@@ -148,7 +158,7 @@ Workflow `.github/workflows/ci.yml` запускает проверки и Compo
 
 ## English
 
-SubTrack is a personal recurring-payment tracker under development. ST-01 provides the Django foundation, PostgreSQL, a development Compose stack with Mailpit, a database-checking worker and CI. ST-02 adds email signup and verification, sign-in/sign-out, password recovery, a dashboard empty state and RU/EN profile settings with an IANA time zone and base currency.
+SubTrack is a personal recurring-payment tracker under development. ST-01 provides the Django foundation, PostgreSQL, a development Compose stack with Mailpit, a scheduling worker and CI. ST-02 adds email signup and verification, sign-in/sign-out, password recovery, a dashboard empty state and RU/EN profile settings with an IANA time zone and base currency.
 
 Create a local `.env` with unique generated values as shown above, then run `docker compose up --build --wait`. Open http://localhost:8000/ and http://localhost:8000/health/ready. Use `make checks` or the explicit uv commands above. Python 3.14.11 and dependencies are locked. Current scope and verification status are recorded in [the backlog](docs/backlog.md).
 
@@ -159,6 +169,8 @@ ST-03 adds categories, a shared service catalog, subscriptions, schedule revisio
 ST-04 adds personal subscriptions at `/subscriptions/` and categories at `/settings/categories/`. Apply migration `subscriptions.0003_replaced_revision` with `python manage.py migrate` in the configured environment. Create a category, add a subscription, then edit its price or schedule starting today or later in your profile time zone. The history includes pending changes and every replacement for the same date. Use the status filter to view the read-only archive. Paused and canceled subscriptions can resume with a new first paid date. The forms work without JavaScript.
 
 Type eight digits (e.g. `02292028` for `02/29/2028`) or paste an ISO date such as `2028-02-29`. Use a four-digit year. Open the calendar with its button or Alt+Down. Use the arrow keys to navigate, Page Up/Down to change month, Shift+Page Up/Down to change year, Enter to select and Escape to dismiss. Today follows your profile time zone. Native date inputs work without JavaScript.
+
+ST-05 generates due dates through the owner's local today + 366 days inclusive. The worker runs every 60 seconds. Run `docker compose exec -T worker python manage.py run_jobs` to catch up manually. Past pending charges remain overdue until explicitly paid or skipped. The services in `apps.subscriptions.payments` record actual amounts as Decimal and timestamps in UTC. Corrections require explicit confirmation. Use `selectors.payment_history` with local date boundaries and an exclusive end date. The payment interface belongs to ST-06.
 
 ## Лицензия
 
