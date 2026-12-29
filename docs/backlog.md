@@ -14,7 +14,7 @@
 | ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | DONE |
 | ST-06 | Календарь и платежный интерфейс | ST-05 | P0 | DONE |
 | ST-07 | Мультивалютность | ST-05 | P0 | DONE |
-| ST-08 | Dashboard, аналитика и прогноз | ST-05, ST-06, ST-07 | P0 | TODO |
+| ST-08 | Dashboard, аналитика и прогноз | ST-05, ST-06, ST-07 | P0 | DONE |
 | ST-09 | Уведомления/worker | ST-05, ST-02 | P0 | TODO |
 | ST-10 | CSV preview/import | ST-02, ST-03 | P0 | TODO |
 | ST-11 | Выявление регулярности | ST-10, ST-04, ST-05 | P0 | TODO |
@@ -54,6 +54,8 @@ ST-05 DONE. Цель — оценивать суммы платежей в ба�
 FXRate model/form, Decimal conversion service, редактируемый rate + дата, валидные currencies, отображение оригинала и known/unknown group; смена base. Проверки: JPY precision, отсутствующий курс, отрицательный курс, same currency=1, base change, rounding; aggregates round after sum. Не добавлять API FX до v1.0.
 
 ### ST-08 — Dashboard, аналитика и прогноз (P0; ST-05,06,07)
+ST-05, ST-06 и ST-07 DONE. Цель — видеть факт, прогноз и среднюю месячную стоимость. План — выборки и расчёты, обзор и аналитика RU/EN, T06, браузер и полный прогон на PostgreSQL, отчёт.
+
 Implement агрегаты, графики и доступные таблицы, upcoming/trial/overdue, факт/план/модель, нормализованная стоимость, фильтр периода/категории. Проверки на fixture 2 подписки 10 USD ежемесячно и 120 USD ежегодно, точный прогноз по датам, отмена, paid не дублирует план, FX missing label, performance select_related. Нет неподтверждённых экономий.
 
 ### ST-09 — Уведомления/worker (P0; ST-05,02)
@@ -310,3 +312,34 @@ T05 покрывает курс 1, JPY, HALF_UP после суммирован�
 | `git diff --check` | 0 |
 
 Удалённый CI — PENDING. Следующий ID ST-08, статус TODO. Требуется отдельное поручение владельца.
+
+## Отчёт ST-08
+
+**ST-08 DONE** · ST-05, ST-06, ST-07 DONE · IN_PROGRESS → REVIEW → DONE · локальная ветка `feature/ST-08` от `117cc32`.
+
+На обзоре видны факт с начала месяца, прогноз на 30 дней, средняя месячная стоимость, активные подписки, пробные периоды с будущей стоимостью, ближайшие платежи и просрочка. В аналитике доступны период оплат, категория, история по месяцам и категориям, прогнозы на 30 дней и 12 календарных месяцев. Источник прогноза — ожидаемые события ST-05. Оплата учитывается по локальной дате факта. Для нормализации используются действующие ревизии. Исходные валюты, ручные курсы, время обновления и частичные итоги следуют ST-07. Графики строятся по доступным HTML-таблицам с полными курсами.
+
+Изменены представления и маршруты в `apps/core/views.py`, `config/urls.py`, расчёты, выборки и формы в `apps/subscriptions/{analytics,selectors,payment_forms}.py`, шаблоны base, dashboard, analytics и компоненты `templates/ui/`, общий CSS, локальный JS аналитики, каталоги RU/EN (.po и .mo), README, документация лицензий и backlog. Добавлен `tests/integration/test_analytics.py`. Схема БД прежняя, миграций нет. Локальная Chart.js 4.5.1 из npm с лицензией MIT в `static/vendor/`. SHA-512 архива проверен по npm. Python-зависимости и uv.lock прежние.
+
+T06 на 10 USD каждый месяц и 120 USD каждый год с 31.01.2024 даёт 20 USD/мес., прогнозы 140 и 240 USD. После оплаты первого события на 9,50 USD факт равен 9,50 USD, прогнозы 130 и 230 USD. Тесты охватывают границы интервалов, 29 февраля, DST, все единицы и N, цену после trial, новые ревизии, отмену, паузу, архив, пропуск, просрочку, изоляцию, фильтры, округление и отсутствие курсов. Число запросов на каждой странице одинаково для одной и девяти подписок.
+
+В Windows использован `.tools/uv.exe`, команды Django и pytest запускались через `uv run --locked --env-file .env`. Полные прогоны выполнены последовательно на отдельных тестовых БД PostgreSQL с применением миграций.
+
+| Команда | Код выхода и результат |
+|---|---|
+| `uv sync --locked` | 0 с доступом к кэшу uv. Первый запуск в песочнице — 2, отказ в доступе к кэшу |
+| `uv run --locked ruff check .`, `ruff format --check .`, `mypy` | 0 каждая |
+| `python manage.py` с `check`, `makemigrations --check --dry-run`, `migrate --check`, `showmigrations subscriptions`, `compilemessages -i .venv -i .tools`, `findstatic vendor/chart.js-4.5.1/dist/chart.umd.min.js --first` | 0 каждая, применены 0001–0004, сборка доступна локально |
+| `pytest tests/integration/test_analytics.py -q --tb=short --show-capture=no` | 0, 15 тестов |
+| `pytest --cov --cov-report=term-missing -q --tb=short` | 0, Windows, 206 тестов, 96% |
+| `pytest .tools/test_browser08.py -q -s --tb=short --show-capture=no` | 1 в песочнице (Chrome CDP Page.enable, Node 13). Повтор с доступом к Chrome — 0. RU/EN, 360/768/1440 px, графики, открытый список, Tab, стрелки, Enter, Escape, таблицы и фильтры без JS, без горизонтального скролла. Синтетические данные временной БД. Сценарий в игнорируемом .tools. При повторе — предупреждение о кэше pytest и Broken pipe при переходах |
+| `node --check` для ui.js, date-picker.js и analytics.js | 0 каждая |
+| `docker compose up --wait db`, `docker compose up --build --wait` | 0 каждая, четыре healthy-сервиса |
+| `docker compose exec -T web python manage.py migrate --check`, `docker compose exec -T worker python manage.py run_jobs` | 0 каждая |
+| `curl.exe -fsS` для /health/live и /health/ready | 0 каждая, status ok |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short` | 0, Linux, 206 тестов, 96% |
+| `git diff --check` | 0 |
+
+При разработке устранены ошибка синтаксиса, замечания типов и Ruff, конфликт метода items с ключами, ошибка начала периода в декабре. Уточнены проверки HTML с учётом календаря формы и локального форматирования курса.
+
+Удалённый CI — PENDING. Следующий ID ST-09, статус TODO. Требуется отдельное поручение владельца.

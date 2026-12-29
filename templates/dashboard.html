@@ -1,35 +1,23 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% block title %}{% trans "Dashboard" %} · SubTrack{% endblock %}
-{% block layout %}overview{% endblock %}
+{% block layout %}overview workspace{% endblock %}
 {% block content %}
 <header class="page-heading">
     <div>
         <h1>{% trans "Overview" %}</h1>
-        <p>{% trans "Welcome to SubTrack. Your account is ready." %}</p>
+        <p>{{ user.profile.base_currency }} &middot; {{ user.profile.timezone }}</p>
     </div>
-    <a class="button" href="{% url 'settings' %}">{% include "ui/icon.html" with name="settings" %}{% trans "Open settings" %}</a>
+    <a class="button" href="{% url 'analytics' %}">{% include "ui/icon.html" with name="spark" %}{% trans "Analytics" %}</a>
 </header>
-<section class="metrics" aria-label="{% trans 'Settings' %}">
-    <article class="card metric">
-        <h2>{% include "ui/icon.html" with name="money" %}{% trans "Base currency" %}</h2>
-        <strong class="metric-value">{{ user.profile.base_currency }}</strong>
-    </article>
-    <article class="card metric">
-        <h2>{% include "ui/icon.html" with name="language" %}{% trans "Language" %}</h2>
-        <strong class="metric-value">{{ user.profile.get_locale_display }}</strong>
-    </article>
-    <article class="card metric">
-        <h2>{% include "ui/icon.html" with name="clock" %}{% trans "Time zone" %}</h2>
-        <strong class="metric-value zone-name">{{ user.profile.timezone }}</strong>
-    </article>
-    <aside class="promo">
-        <div class="mini-brand">{% include "ui/icon.html" with name="spark" %}SubTrack</div>
-        <h2>{% trans "My profile" %}</h2>
-        <span>{{ user.email }}</span>
-    </aside>
-</section>
 {% if has_subscriptions %}
+{% include "ui/report_metrics.html" %}
+<div class="report-grid">
+    {% include "ui/pending_list.html" with events=upcoming late=False %}
+    {% if overdue %}{% include "ui/pending_list.html" with events=overdue late=True %}{% endif %}
+</div>
+{% include "ui/trials.html" %}
+{% include "ui/report_rates.html" %}
 <section class="card workspace-panel">
     <header class="card-heading">
         <h2>{% trans "Subscriptions" %}</h2>

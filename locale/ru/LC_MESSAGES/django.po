@@ -937,3 +937,60 @@ msgstr "Нет курсов для пересчёта"
 
 msgid "Missing rates"
 msgstr "Нет курса для валют"
+
+msgid "Analytics"
+msgstr "Аналитика"
+
+msgid "Paid from"
+msgstr "Дата оплаты с"
+
+msgid "Paid through"
+msgstr "Дата оплаты по"
+
+msgid "Paid in period"
+msgstr "Оплачено за период"
+
+msgid "Paid this month"
+msgstr "Оплачено за месяц"
+
+msgid "30-day forecast"
+msgstr "Прогноз на 30 дней"
+
+msgid "12-month forecast"
+msgstr "Прогноз на 12 месяцев"
+
+msgid "Monthly average"
+msgstr "В среднем за месяц"
+
+msgid "Current prices, excluding trials"
+msgstr "По текущим тарифам без пробных периодов"
+
+msgid "On trial"
+msgstr "Пробный период"
+
+msgid "Monthly average after trial"
+msgstr "В среднем за месяц после пробного периода"
+
+msgid "No upcoming payments"
+msgstr "Предстоящих платежей нет"
+
+msgid "Original amounts"
+msgstr "Исходные суммы"
+
+msgid "Dates filter paid amounts. The category applies to the whole report."
+msgstr "Даты задают период фактических оплат. Категория применяется ко всему отчёту."
+
+msgid "Forecasts include only pending charges from today. The monthly average spreads active prices over their billing cycles."
+msgstr "В прогноз входят ожидаемые списания начиная с сегодняшнего дня. Средняя стоимость учитывает цену и периодичность активных подписок."
+
+msgid "Charts show only groups with complete rates. Tables include all payments."
+msgstr "На графиках видны группы со всеми курсами. В таблицах учтены все оплаты."
+
+msgid "Paid by month"
+msgstr "Оплаты по месяцам"
+
+msgid "Paid by category"
+msgstr "Оплаты по категориям"
+
+msgid "No payments in this period"
+msgstr "За этот период оплат нет"

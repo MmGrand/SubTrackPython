@@ -969,3 +969,38 @@ option:checked { background: var(--accent-soft); color: var(--accent-ink); }
     .promo a, .mini-brand { color: LinkText; }
     .donut { display: none; }
 }
+
+/* Overview and spending reports */
+.report-grid, .workspace .report-filters {
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+.workspace .report-filters { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.report-grid, .report-metrics, .report-note { margin-block: var(--gap); }
+.report-metrics .metric { padding-bottom: var(--pad); }
+.report-metrics h2 { flex: 0 0 auto; align-items: flex-start; }
+.report-metrics .metric-value { padding: .8rem var(--pad) 0; }
+.report-amount { display: grid; gap: .3rem; font-variant-numeric: tabular-nums; min-width: 0; }
+.report-amount small, .breakdown small, .metric-note { color: var(--muted); font-size: .88rem; }
+.report-metrics .report-amount { padding: .8rem var(--pad) .4rem; }
+.report-metrics .report-amount > strong { font-size: clamp(1.25rem, 9cqi, 1.8rem); letter-spacing: -.03em; }
+.report-metrics .metric-note { padding: .5rem var(--pad) 0; margin-top: auto; }
+.workspace-panel > .report-amount { margin-top: 1rem; }
+.report-plot { position: relative; height: 13rem; margin-block: 1.2rem; }
+.breakdown table { width: 100%; table-layout: fixed; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.breakdown :is(th, td) { padding: .8rem .35rem; vertical-align: top; }
+.breakdown :is(th, td):last-child { text-align: end; }
+.breakdown td > * { display: block; }
+.breakdown tbody th { color: var(--ink); }
+.breakdown tbody tr:last-child > * { border-bottom: 0; }
+.breakdown tbody tr:hover { background: var(--soft); }
+@media (max-width: 680px) {
+    .report-metrics { grid-template-columns: minmax(0, 1fr); }
+    .report-metrics .metric { container-type: normal; }
+    .report-metrics .metric h2 { font-size: 1rem; }
+    .report-metrics .report-amount > strong { font-size: 1.35rem; }
+    .breakdown table { font-size: .825rem; }
+    .breakdown :is(th, td) { padding-inline: .2rem; }
+    .breakdown td strong { font-weight: 550; }
+}

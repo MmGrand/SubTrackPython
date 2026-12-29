@@ -937,3 +937,60 @@ msgstr "No rates available for conversion"
 
 msgid "Missing rates"
 msgstr "Missing rates"
+
+msgid "Analytics"
+msgstr "Analytics"
+
+msgid "Paid from"
+msgstr "Paid from"
+
+msgid "Paid through"
+msgstr "Paid through"
+
+msgid "Paid in period"
+msgstr "Paid in period"
+
+msgid "Paid this month"
+msgstr "Paid this month"
+
+msgid "30-day forecast"
+msgstr "30-day forecast"
+
+msgid "12-month forecast"
+msgstr "12-month forecast"
+
+msgid "Monthly average"
+msgstr "Monthly average"
+
+msgid "Current prices, excluding trials"
+msgstr "Current prices, excluding trials"
+
+msgid "On trial"
+msgstr "On trial"
+
+msgid "Monthly average after trial"
+msgstr "Monthly average after trial"
+
+msgid "No upcoming payments"
+msgstr "No upcoming payments"
+
+msgid "Original amounts"
+msgstr "Original amounts"
+
+msgid "Dates filter paid amounts. The category applies to the whole report."
+msgstr "Dates filter paid amounts. The category applies to the whole report."
+
+msgid "Forecasts include only pending charges from today. The monthly average spreads active prices over their billing cycles."
+msgstr "Forecasts include only pending charges from today. The monthly average spreads active prices over their billing cycles."
+
+msgid "Charts show only groups with complete rates. Tables include all payments."
+msgstr "Charts show only groups with complete rates. Tables include all payments."
+
+msgid "Paid by month"
+msgstr "Paid by month"
+
+msgid "Paid by category"
+msgstr "Paid by category"
+
+msgid "No payments in this period"
+msgstr "No payments in this period"

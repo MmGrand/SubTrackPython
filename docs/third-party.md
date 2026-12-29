@@ -16,5 +16,6 @@
 | django-stubs | [MIT](https://github.com/typeddjango/django-stubs/blob/master/LICENSE.txt) |
 | pytest, pytest-django, pytest-cov | [pytest](https://github.com/pytest-dev/pytest), [pytest-django](https://github.com/pytest-dev/pytest-django), [pytest-cov](https://github.com/pytest-dev/pytest-cov) |
 | coverage.py | [Apache-2.0](https://github.com/nedbat/coveragepy/blob/master/LICENSE.txt) |
+| Chart.js 4.5.1 | [MIT](../static/vendor/chart.js-4.5.1/LICENSE.md) · [npm 4.5.1](https://registry.npmjs.org/chart.js/-/chart.js-4.5.1.tgz), локальная сборка `dist/chart.umd.min.js` |
 
 Перед публичным релизом проверить полный список лицензий зависимостей и сохранить лицензионные уведомления поставляемых компонентов.

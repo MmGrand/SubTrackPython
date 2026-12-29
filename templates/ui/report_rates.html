@@ -1,0 +1,10 @@
+{% load i18n %}
+{% if report.rates %}
+<section class="card workspace-panel fx-summary">
+    <header class="card-heading"><h2>{% trans "Exchange rates" %}</h2><a href="{% url 'rates' %}">{% trans "Settings" %}</a></header>
+    <p>{% trans "Estimates use your latest manual rates, even for past payments." %}</p>
+    {% for rate in report.rates %}
+        <small>1 {{ rate.source_currency }} = {{ rate.rate|floatformat:"-8" }} {{ rate.base_currency }} · {{ rate.updated_at|date:"SHORT_DATETIME_FORMAT" }}</small>
+    {% endfor %}
+</section>
+{% endif %}

@@ -5,12 +5,14 @@ from django.db import DatabaseError, connection
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from apps.accounts.models import User
-from apps.subscriptions.selectors import subscriptions
+from apps.subscriptions import analytics
+from apps.subscriptions.payment_forms import AnalyticsFilters
 
 
 @require_safe
@@ -56,15 +58,24 @@ def home(request: HttpRequest) -> HttpResponse:
 @login_required
 @require_safe
 def dashboard(request: HttpRequest) -> HttpResponse:
-    items = subscriptions(cast(User, request.user))
-    return render(
-        request,
-        "dashboard.html",
-        {
-            "has_subscriptions": items.exists(),
-            "subscriptions": items.filter(archived_at__isnull=True).order_by("name", "pk")[:5],
-        },
-    )
+    context = analytics.overview(cast(User, request.user), timezone.localdate())
+    return render(request, "dashboard.html", context)
+
+
+@never_cache
+@login_required
+@require_safe
+def analysis(request: HttpRequest) -> HttpResponse:
+    owner = cast(User, request.user)
+    today = timezone.localdate()
+    params = request.GET.copy()
+    params.setdefault("start", analytics.history_start(today).isoformat())
+    params.setdefault("end", today.isoformat())
+    form = AnalyticsFilters(owner, params)
+    if not form.is_valid():
+        return render(request, "analytics.html", {"form": form}, status=400)
+    result = analytics.report(owner, today, **form.cleaned_data)
+    return render(request, "analytics.html", {"form": form, "report": result})
 
 
 def bad_request(request: HttpRequest, exception: Exception) -> HttpResponse:

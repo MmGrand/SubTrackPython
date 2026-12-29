@@ -1,0 +1,26 @@
+{% load i18n %}
+<section class="card workspace-panel">
+    <header class="card-heading">
+        {% if late %}
+            <h2>{% trans "Overdue" %}</h2>
+            <a href="{% url 'payments' %}?status=overdue">{% trans "Payments" %}</a>
+        {% else %}
+            <h2>{% trans "Upcoming payments" %}</h2>
+            <a href="{% url 'calendar' %}">{% trans "Calendar" %}</a>
+        {% endif %}
+    </header>
+    {% if late %}<div class="report-amount">{% include "ui/estimate.html" with result=report.overdue %}</div>{% endif %}
+    <ul class="workspace-list">
+        {% for event in events %}
+            <li>
+                <div>
+                    <a href="{% url 'subscriptions:detail' event.subscription_id %}">{{ event.subscription.name }}</a>
+                    <p>{{ event.due_date|date:"SHORT_DATE_FORMAT" }}</p>
+                </div>
+                <a href="{% url 'payments' %}?subscription={{ event.subscription_id }}&amp;start={{ event.due_date|date:'Y-m-d' }}&amp;end={{ event.due_date|date:'Y-m-d' }}">{% include "subscriptions/price.html" with terms=event amount=event.planned_amount %}</a>
+            </li>
+        {% empty %}
+            <li>{% trans "No upcoming payments" %}</li>
+        {% endfor %}
+    </ul>
+</section>

@@ -124,6 +124,16 @@ uv run --locked --env-file .env python manage.py loaddata catalog_services
 
 Проверка T05 — `uv run --locked --env-file .env pytest tests/unit/test_fx.py tests/integration/test_rates.py tests/integration/test_payment_views.py`.
 
+## Обзор и аналитика (ST-08)
+
+На [обзоре](http://127.0.0.1:8000/dashboard/) видны оплаты с начала месяца, прогноз на 30 дней, средняя месячная стоимость, активные подписки и пробные периоды. Из ближайших и просроченных платежей можно перейти в подписку или к событию. До первой платной даты пробный период показан отдельно с будущей ценой.
+
+В [аналитике](http://127.0.0.1:8000/analytics/) выберите даты фактической оплаты и категорию. По умолчанию период начинается с первого дня месяца 11 месяцев назад и заканчивается сегодня. Обе границы включены в часовом поясе профиля. Категория применяется ко всему отчёту, включая историю архивных записей. Расходы группируются по месяцу оплаты и текущей категории подписки. Таблицы и фильтры работают без JavaScript. Для графиков используются только группы с полным набором курсов.
+
+Прогноз суммирует ожидаемые списания с локального сегодня за 30 дней и 12 календарных месяцев. Верхняя граница исключена, 29 февраля переходит в 28 февраля. Оплаты учитываются по фактической сумме и времени. Пропущенные и аннулированные события исключены, просрочка показана отдельно. Средняя месячная стоимость учитывает действующий тариф и интервал N. Для дней и недель используется 365,2425 дня в году. Пересчёт в базовую валюту использует последние ручные курсы. Округление выполняется после суммирования.
+
+Пример T06 для 10 USD в месяц и 120 USD в год с первой датой 31.01.2024 даёт 20 USD в среднем за месяц, 140 USD за 30 дней с учётом 29 февраля и 240 USD за 12 месяцев. Проверка — `uv run --locked --env-file .env pytest tests/integration/test_analytics.py`. Миграций ST-08 нет.
+
 ## Разработка через uv
 
 Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) версии 0.14.0. Python 3.14.11 закреплён в `.python-version`. Создайте `.env` по инструкции выше.
@@ -193,6 +203,10 @@ ST-05 generates due dates through the owner's local today + 366 days inclusive. 
 ST-06 adds a monthly calendar at `/calendar/?month=YYYY-MM`. Choose a date with a payment count to see the day's events. Open `/payments/` to filter by subscription, status and inclusive dates. The schedule uses due dates. Payment history uses the time paid in your profile time zone. To mark a pending or overdue payment as paid, confirm the actual amount in its original currency and the local date and time. Confirm a skip to close the event without recording an expense. Both flows work with JavaScript disabled.
 
 ST-07 adds manual rates at Settings → Exchange rates (`/settings/rates/`). Apply `subscriptions.0004_fxrate` with `python manage.py migrate`. Enter the cost of one source unit in your base currency, with up to eight decimal places. Save each pair separately. The update time follows your profile time zone. Switching back to a previous base restores its rates. Payments and Calendar show original subtotals, missing currencies and estimates for all filtered rows across pages. Upcoming, overdue and paid amounts are separate. Past payments use the latest manual rates. A partial estimate covers only currencies with a known rate.
+
+ST-08 adds Overview (`/dashboard/`) and Analytics (`/analytics/`). The dashboard shows payments this month, upcoming and overdue charges, active subscriptions and trials. Dates filter actual payments by local payment time, including both endpoints. The default covers the current month to date and the preceding eleven months. The category filter applies to the whole report, using each subscription’s current category. Tables and filters work without JavaScript. Local Chart.js charts use only fully convertible groups.
+
+Forecasts sum pending charges from today for 30 local dates and 12 calendar months, excluding the end boundary and listing overdue amounts separately. The monthly average uses active prices, billing intervals and 365.2425 days per year. Trials show the upcoming price separately until the first paid date. Original amounts and missing rates remain visible. Estimates use the latest manual rates. No schema change is required. Run `uv run --locked --env-file .env pytest tests/integration/test_analytics.py` for T06.
 
 ## Лицензия
 

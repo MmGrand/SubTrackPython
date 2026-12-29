@@ -1,0 +1,32 @@
+{% load i18n %}
+<section class="metrics report-metrics" aria-label="{% trans 'Analytics' %}">
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="money" %}{% if form %}{% trans "Paid in period" %}{% else %}{% trans "Paid this month" %}{% endif %}</h2>
+        <div class="report-amount">{% include "ui/estimate.html" with result=report.paid %}</div>
+        <p class="metric-note">{{ report.start|date:"SHORT_DATE_FORMAT" }} – {{ report.end|date:"SHORT_DATE_FORMAT" }}</p>
+    </article>
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="calendar" %}{% trans "30-day forecast" %}</h2>
+        <div class="report-amount">{% include "ui/estimate.html" with result=report.forecast_30 %}</div>
+        <p class="metric-note">{{ report.today|date:"SHORT_DATE_FORMAT" }} – {{ report.through_30|date:"SHORT_DATE_FORMAT" }}</p>
+    </article>
+    {% if form %}
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="calendar" %}{% trans "12-month forecast" %}</h2>
+        <div class="report-amount">{% include "ui/estimate.html" with result=report.forecast_year %}</div>
+        <p class="metric-note">{{ report.today|date:"SHORT_DATE_FORMAT" }} – {{ report.through_year|date:"SHORT_DATE_FORMAT" }}</p>
+    </article>
+    {% endif %}
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="card" %}{% trans "Monthly average" %}</h2>
+        <div class="report-amount">{% include "ui/estimate.html" with result=report.monthly %}</div>
+        <p class="metric-note">{% trans "Current prices, excluding trials" %} · {{ report.today|date:"SHORT_DATE_FORMAT" }}</p>
+    </article>
+    {% if not form %}
+    <article class="card metric">
+        <h2>{% include "ui/icon.html" with name="grid" %}{% trans "Active subscriptions" %}</h2>
+        <strong class="metric-value">{{ report.active }}</strong>
+        <p class="metric-note">{% trans "On trial" %} · {{ report.trials|length }}</p>
+    </article>
+    {% endif %}
+</section>
