@@ -18,6 +18,7 @@ urlpatterns = [
         name="payment-action",
     ),
     path("settings/", profile, name="settings"),
+    path("settings/rates/", subscriptions.rates, name="rates"),
     path("subscriptions/", include("apps.subscriptions.urls")),
     path("settings/categories/", subscriptions.categories, name="categories"),
     path("settings/categories/new/", subscriptions.category_form, name="category-new"),

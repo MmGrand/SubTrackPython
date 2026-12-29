@@ -8,7 +8,10 @@
         <h1>{% trans "Settings" %}</h1>
         <p>{% trans "Choose your language, time zone and base currency to get started." %}</p>
     </div>
-    <a class="secondary-button" href="{% url 'categories' %}">{% include "ui/icon.html" with name="pie" %}{% trans "Manage categories" %}</a>
+    <div class="actions">
+        <a class="secondary-button" href="{% url 'rates' %}">{% trans "Exchange rates" %}</a>
+        <a class="secondary-button" href="{% url 'categories' %}">{% include "ui/icon.html" with name="pie" %}{% trans "Manage categories" %}</a>
+    </div>
 </header>
 <div class="settings-grid">
     <section class="card form-card preferences">

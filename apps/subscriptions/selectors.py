@@ -1,8 +1,9 @@
 from datetime import UTC, date, datetime, time
+from decimal import Decimal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
-from django.db.models import Count, OuterRef, Prefetch, QuerySet
+from django.db.models import Count, OuterRef, Prefetch, Q, QuerySet, Sum
 from django.db.models.functions import Coalesce
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -12,6 +13,7 @@ from apps.subscriptions.models import (
     BillingOccurrence,
     CatalogService,
     Category,
+    FXRate,
     OccurrenceStatus,
     ScheduleRevision,
     Subscription,
@@ -141,3 +143,29 @@ def payment_history(
 
 def due_counts(events: QuerySet[BillingOccurrence]) -> dict[date, int]:
     return dict(events.order_by().values_list("due_date").annotate(total=Count("pk")))
+
+
+def exchange_rates(owner: User) -> dict[str, FXRate]:
+    rates = FXRate.objects.filter(owner=owner, base_currency=owner.profile.base_currency)
+    return {entry.source_currency: entry for entry in rates}
+
+
+def payment_totals(
+    events: QuerySet[BillingOccurrence], today: date
+) -> dict[str, dict[str, Decimal]]:
+    pending = Q(status=OccurrenceStatus.PENDING)
+    sums = (
+        events.order_by()
+        .filter(status__in=[OccurrenceStatus.PENDING, OccurrenceStatus.PAID])
+        .values("currency")
+        .annotate(
+            upcoming=Sum("planned_amount", filter=pending & Q(due_date__gte=today)),
+            past_due=Sum("planned_amount", filter=pending & Q(due_date__lt=today)),
+            paid=Sum("paid_amount", filter=Q(status=OccurrenceStatus.PAID)),
+        )
+        .order_by("currency")
+    )
+    return {
+        group: {row["currency"]: row[group] for row in sums if row[group] is not None}
+        for group in ("upcoming", "past_due", "paid")
+    }

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Exchange rates" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div>
+        <h1>{% trans "Exchange rates" %}</h1>
+        <p>{% trans "Enter the value of one unit of each currency in" %} {{ base }}. {% trans "Each base currency has its own rates." %}</p>
+    </div>
+    <a class="secondary-button" href="{% url 'settings' %}">{% trans "Settings" %}</a>
+</header>
+<section class="card workspace-panel form-card rate-list">
+    <h2>{% trans "Manual rates" %} · {{ base }}</h2>
+    {% for source, entry, form in rows %}
+        <form method="post" id="pair-{{ source }}" action="#pair-{{ source }}" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="base_currency" value="{{ base }}">
+            <input type="hidden" name="source_currency" value="{{ source }}">
+            <div>
+                <label for="{{ form.rate.id_for_label }}">1 {{ source }} → {{ base }}</label>
+                <small>{% if entry %}{% trans "Updated" %} {{ entry.updated_at|date:"SHORT_DATETIME_FORMAT" }}{% else %}{% trans "Rate missing" %}{% endif %}</small>
+            </div>
+            <div>
+                {{ form.rate }}
+                {{ form.rate.errors }}
+                {{ form.non_field_errors }}
+                {{ form.base_currency.errors }}
+            </div>
+            <button type="submit" class="secondary-button" aria-label="{% trans 'Save rate' %} {{ source }} → {{ base }}">{% trans "Save rate" %}</button>
+        </form>
+    {% endfor %}
+</section>
+{% endblock %}

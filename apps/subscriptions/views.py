@@ -10,14 +10,21 @@ from django.db.models import Prefetch
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
-from apps.accounts.models import User
-from apps.subscriptions import selectors, services
-from apps.subscriptions.forms import CategoryForm, FilterForm, ResumeForm, SubscriptionForm
+from apps.accounts.models import Currency, User
+from apps.subscriptions import fx, selectors, services
+from apps.subscriptions.forms import (
+    CategoryForm,
+    FilterForm,
+    RateForm,
+    ResumeForm,
+    SubscriptionForm,
+)
 from apps.subscriptions.models import Category, ReplacedRevision, ScheduleRevision, Subscription
 
 ACTIONS = {
@@ -26,6 +33,51 @@ ACTIONS = {
     "cancel": gettext_lazy("Cancel subscription"),
     "archive": gettext_lazy("Archive subscription"),
 }
+
+
+@never_cache
+@login_required
+@require_http_methods(["GET", "POST"])
+def rates(request: HttpRequest) -> HttpResponse:
+    owner = cast(User, request.user)
+    base = owner.profile.base_currency
+    posting = request.method == "POST"
+    selected = request.POST.get("source_currency")
+    if posting and (selected not in Currency.values or selected == base):
+        messages.error(request, _("Check the currency pair and reload the page."))
+    entries = selectors.exchange_rates(owner)
+    rows = []
+    for source in Currency.values:
+        if source == base:
+            continue
+        entry = entries.get(source)
+        form = RateForm(
+            request.POST if selected == source else None,
+            auto_id=f"id_{source}_%s",
+            initial={
+                "source_currency": source,
+                "base_currency": base,
+                "rate": number_format(entry.rate.normalize())
+                if entry and entry.rate is not None
+                else None,
+            },
+        )
+        if form.is_bound and form.is_valid():
+            data = form.cleaned_data
+            try:
+                fx.save_rate(owner, data["base_currency"], source, data["rate"])
+            except ValidationError as error:
+                form.add_error(None, error)
+            else:
+                messages.success(request, _("Exchange rate saved."))
+                return redirect("rates")
+        rows.append((source, entry, form))
+    return render(
+        request,
+        "subscriptions/rates.html",
+        {"base": base, "rows": rows},
+        status=400 if posting else 200,
+    )
 
 
 @never_cache
