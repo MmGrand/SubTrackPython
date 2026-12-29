@@ -1,0 +1,32 @@
+{% load i18n %}
+<section class="card workspace-panel fx-summary">
+    <header class="card-heading">
+        <h2>{% trans "Totals for all matching payments" %}</h2>
+        <a href="{% url 'rates' %}">{% trans "Exchange rates" %}</a>
+    </header>
+    <p>{% trans "Estimates use your latest manual rates, even for past payments." %}</p>
+    <div class="fx-groups">
+        {% for group, result in estimates.items %}
+            <section>
+                <h3>{% if group == "paid" %}{% trans "Paid" %}{% elif group == "past_due" %}{% trans "Overdue" %}{% else %}{% trans "Upcoming payments" %}{% endif %}</h3>
+                {% if result.total != None %}
+                    <div class="fx-total">
+                        {% if result.missing %}{% trans "Known portion" %}{% else %}{% trans "Estimate" %}{% endif %}
+                        {% include "subscriptions/price.html" with terms=result amount=result.total %}
+                    </div>
+                {% else %}
+                    <p>{% trans "No rates available for conversion" %}</p>
+                {% endif %}
+                {% if result.missing %}<a href="{% url 'rates' %}#pair-{{ result.missing.0 }}">{% trans "Missing rates" %} · {{ result.missing|join:", " }}</a>{% endif %}
+                <ul>
+                    {% for code, original in result.originals.items %}
+                        <li>{% include "subscriptions/price.html" with currency=code amount=original terms=result %}</li>
+                    {% endfor %}
+                </ul>
+                {% for entry in result.applied %}
+                    <small>1 {{ entry.source_currency }} = {{ entry.rate|floatformat:"-8" }} {{ result.currency }} · {{ entry.updated_at|date:"SHORT_DATETIME_FORMAT" }}</small>
+                {% endfor %}
+            </section>
+        {% endfor %}
+    </div>
+</section>

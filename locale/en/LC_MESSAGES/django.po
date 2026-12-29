@@ -885,3 +885,55 @@ msgstr "This payment is no longer pending."
 
 msgid "Try another period or change the filters."
 msgstr "Try another period or change the filters."
+
+
+msgid "Check the currency pair and reload the page."
+msgstr "Check the currency pair and reload the page."
+
+msgid "Exchange rate saved."
+msgstr "Exchange rate saved."
+
+msgid "Choose two different currencies."
+msgstr "Choose two different currencies."
+
+msgid "Your base currency changed. Reload the page and try again."
+msgstr "Your base currency changed. Reload the page and try again."
+
+msgid "Exchange rates"
+msgstr "Exchange rates"
+
+msgid "Enter the value of one unit of each currency in"
+msgstr "Enter the value of one unit of each currency in"
+
+msgid "Each base currency has its own rates."
+msgstr "Each base currency has its own rates."
+
+msgid "Manual rates"
+msgstr "Manual rates"
+
+msgid "Updated"
+msgstr "Updated"
+
+msgid "Rate missing"
+msgstr "Rate missing"
+
+msgid "Save rate"
+msgstr "Save rate"
+
+msgid "Totals for all matching payments"
+msgstr "Totals for all matching payments"
+
+msgid "Estimates use your latest manual rates, even for past payments."
+msgstr "Estimates use your latest manual rates, even for past payments."
+
+msgid "Known portion"
+msgstr "Known portion"
+
+msgid "Estimate"
+msgstr "Estimate"
+
+msgid "No rates available for conversion"
+msgstr "No rates available for conversion"
+
+msgid "Missing rates"
+msgstr "Missing rates"

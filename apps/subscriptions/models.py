@@ -82,7 +82,9 @@ class IntervalCountField(SmallIntegerField):
         return self.to_python(value)
 
 
-class MoneyField(DecimalField):
+class PreciseDecimalField(DecimalField):
+    minor_places: int | None = None
+
     def to_python(self, value: Any) -> Decimal | None:
         if isinstance(value, float):
             raise ValidationError(_("Use a decimal amount."))
@@ -96,9 +98,13 @@ class MoneyField(DecimalField):
         amount = self.to_python(value)
         if amount is not None:
             DecimalValidator(self.max_digits, self.decimal_places)(amount)
-            if amount != round(amount, 2):
+            if self.minor_places is not None and amount != round(amount, self.minor_places):
                 raise ValidationError(_("Too many decimal places."))
         return super().get_db_prep_save(value, connection)
+
+
+class MoneyField(PreciseDecimalField):
+    minor_places = 2
 
 
 class Entity(models.Model):
@@ -109,6 +115,32 @@ class Entity(models.Model):
 
     def __str__(self) -> str:
         return str(self.pk)
+
+
+class FXRate(Entity):
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    base_currency = models.CharField(max_length=3, choices=Currency.choices)
+    source_currency = models.CharField(max_length=3, choices=Currency.choices)
+    rate = PreciseDecimalField(
+        max_digits=18, decimal_places=8, validators=[MinValueValidator(Decimal("0.00000001"))]
+    )
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "base_currency", "source_currency"], name="fx_owner_pair"
+            ),
+            models.CheckConstraint(
+                condition=Q(base_currency__in=Currency.values, source_currency__in=Currency.values)
+                & ~Q(base_currency=F("source_currency")),
+                name="fx_valid_pair",
+            ),
+            models.CheckConstraint(
+                condition=Q(rate__gt=0, rate__lte=Decimal("9999999999.99999999")),
+                name="fx_positive_finite",
+            ),
+        ]
 
 
 class Category(Entity):

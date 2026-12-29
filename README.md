@@ -116,6 +116,14 @@ uv run --locked --env-file .env python manage.py loaddata catalog_services
 
 Проверка — `uv run --locked --env-file .env pytest tests/integration/test_payment_views.py`. Для проверки в браузере создайте ежемесячную подписку на ближайшее 31 января в пределах расписания. Проверьте переход на 28 или 29 февраля и 31 марта, отметьте оплату, откройте историю и найдите запись по фактической дате.
 
+## Курсы валют (ST-07)
+
+После обновления примените миграцию `subscriptions.0004_fxrate` командой `uv run --locked --env-file .env python manage.py migrate` или запустите `docker compose up --build --wait`. Откройте «Настройки» → «Курсы валют» (`/settings/rates/`). При базе RUB в строке EUR укажите, сколько рублей стоит один евро, и сохраните курс. Допустимо до восьми знаков после запятой. Дата обновления выставляется автоматически и отображается в часовом поясе профиля. У каждой базовой валюты свой набор курсов. После возврата к прежней базе снова доступны сохранённые для неё значения.
+
+Календарь и платежи показывают итоги по всей отфильтрованной выборке. Предстоящие планы, просроченные планы и фактические оплаты считаются отдельно. Видны исходные суммы по валютам, применённые курсы и даты. Если курса нет, ссылка ведёт к первой недостающей паре. При наличии только части курсов показана известная часть. Для истории применяется последний ручной курс. Изменение курса пересчитывает оценку и сохраняет исходные данные платежей.
+
+Проверка T05 — `uv run --locked --env-file .env pytest tests/unit/test_fx.py tests/integration/test_rates.py tests/integration/test_payment_views.py`.
+
 ## Разработка через uv
 
 Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) версии 0.14.0. Python 3.14.11 закреплён в `.python-version`. Создайте `.env` по инструкции выше.
@@ -183,6 +191,8 @@ Type eight digits (e.g. `02292028` for `02/29/2028`) or paste an ISO date such a
 ST-05 generates due dates through the owner's local today + 366 days inclusive. The worker runs every 60 seconds. Run `docker compose exec -T worker python manage.py run_jobs` to catch up manually. Past pending charges remain overdue until explicitly paid or skipped. The services in `apps.subscriptions.payments` record actual amounts as Decimal and timestamps in UTC. Corrections require explicit confirmation. Use `selectors.payment_history` with local date boundaries and an exclusive end date.
 
 ST-06 adds a monthly calendar at `/calendar/?month=YYYY-MM`. Choose a date with a payment count to see the day's events. Open `/payments/` to filter by subscription, status and inclusive dates. The schedule uses due dates. Payment history uses the time paid in your profile time zone. To mark a pending or overdue payment as paid, confirm the actual amount in its original currency and the local date and time. Confirm a skip to close the event without recording an expense. Both flows work with JavaScript disabled.
+
+ST-07 adds manual rates at Settings → Exchange rates (`/settings/rates/`). Apply `subscriptions.0004_fxrate` with `python manage.py migrate`. Enter the cost of one source unit in your base currency, with up to eight decimal places. Save each pair separately. The update time follows your profile time zone. Switching back to a previous base restores its rates. Payments and Calendar show original subtotals, missing currencies and estimates for all filtered rows across pages. Upcoming, overdue and paid amounts are separate. Past payments use the latest manual rates. A partial estimate covers only currencies with a known rate.
 
 ## Лицензия
 

@@ -885,3 +885,55 @@ msgstr "Статус платежа изменился. Вернитесь к с
 
 msgid "Try another period or change the filters."
 msgstr "Выберите другой период или измените фильтры."
+
+
+msgid "Check the currency pair and reload the page."
+msgstr "Проверьте валютную пару и обновите страницу."
+
+msgid "Exchange rate saved."
+msgstr "Курс сохранён."
+
+msgid "Choose two different currencies."
+msgstr "Выберите две разные валюты."
+
+msgid "Your base currency changed. Reload the page and try again."
+msgstr "Базовая валюта изменилась. Обновите страницу и повторите попытку."
+
+msgid "Exchange rates"
+msgstr "Курсы валют"
+
+msgid "Enter the value of one unit of each currency in"
+msgstr "Укажите стоимость единицы каждой валюты в"
+
+msgid "Each base currency has its own rates."
+msgstr "У каждой базовой валюты свой набор курсов."
+
+msgid "Manual rates"
+msgstr "Ручные курсы"
+
+msgid "Updated"
+msgstr "Обновлено"
+
+msgid "Rate missing"
+msgstr "Курс не задан"
+
+msgid "Save rate"
+msgstr "Сохранить курс"
+
+msgid "Totals for all matching payments"
+msgstr "Итоги по всем выбранным платежам"
+
+msgid "Estimates use your latest manual rates, even for past payments."
+msgstr "Для оценки используем последние введённые курсы, в том числе для прошлых платежей."
+
+msgid "Known portion"
+msgstr "Известная часть"
+
+msgid "Estimate"
+msgstr "Оценка"
+
+msgid "No rates available for conversion"
+msgstr "Нет курсов для пересчёта"
+
+msgid "Missing rates"
+msgstr "Нет курса для валют"

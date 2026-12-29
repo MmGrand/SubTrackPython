@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
@@ -9,7 +10,7 @@ from django.db.models.functions import Lower, Trim
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.accounts.models import User
+from apps.accounts.models import Currency, User
 from apps.subscriptions import selectors
 from apps.subscriptions.models import (
     CatalogService,
@@ -37,6 +38,24 @@ class CalendarDateField(forms.DateField):
         super().__init__(
             widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}), **kwargs
         )
+
+
+class RateForm(forms.Form):
+    base_currency = forms.ChoiceField(choices=Currency.choices, widget=forms.HiddenInput)
+    source_currency = forms.ChoiceField(choices=Currency.choices, widget=forms.HiddenInput)
+    rate = forms.DecimalField(
+        min_value=Decimal("0.00000001"),
+        max_digits=18,
+        decimal_places=8,
+        localize=True,
+        widget=forms.TextInput(attrs={"inputmode": "decimal"}),
+    )
+
+    def clean(self) -> dict[str, Any]:
+        data = super().clean() or {}
+        if "base_currency" in data and data["base_currency"] == data.get("source_currency"):
+            raise ValidationError(_("Choose two different currencies."))
+        return data
 
 
 class CategoryForm(CategoryModelForm):

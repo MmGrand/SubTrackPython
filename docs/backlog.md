@@ -13,7 +13,7 @@
 | ST-04 | CRUD и жизненный цикл | ST-03 | P0 | DONE |
 | ST-05 | Расписание и учёт платежей | ST-03, ST-04 | P0 | DONE |
 | ST-06 | Календарь и платежный интерфейс | ST-05 | P0 | DONE |
-| ST-07 | Мультивалютность | ST-05 | P0 | TODO |
+| ST-07 | Мультивалютность | ST-05 | P0 | DONE |
 | ST-08 | Dashboard, аналитика и прогноз | ST-05, ST-06, ST-07 | P0 | TODO |
 | ST-09 | Уведомления/worker | ST-05, ST-02 | P0 | TODO |
 | ST-10 | CSV preview/import | ST-02, ST-03 | P0 | TODO |
@@ -49,6 +49,8 @@ ST-05 DONE. Цель — просматривать планы в календа
 Календарь месяца и список, смена месяцев, фильтры, read-only данные, подтверждения оплаты/пропуска, history и empty/error. Проверки E2E: подписка с 31 января -> февраль -> март, paid -> история, mobile/desktop, неполные данные не ломают страницу.
 
 ### ST-07 — Мультивалютность (P0; ST-05)
+ST-05 DONE. Цель — оценивать суммы платежей в базовой валюте с явным указанием недостающих курсов. План — ручные курсы в настройках, пересчёт Decimal в платежах и календаре, T05, проверки PostgreSQL и браузера, полный прогон и отчёт.
+
 FXRate model/form, Decimal conversion service, редактируемый rate + дата, валидные currencies, отображение оригинала и known/unknown group; смена base. Проверки: JPY precision, отсутствующий курс, отрицательный курс, same currency=1, base change, rounding; aggregates round after sum. Не добавлять API FX до v1.0.
 
 ### ST-08 — Dashboard, аналитика и прогноз (P0; ST-05,06,07)
@@ -279,3 +281,32 @@ ST-06 DONE · зависимость ST-05 DONE · IN_PROGRESS → REVIEW → DO
 | `git diff --check` | 0 |
 
 При промежуточных проверках исправлены ошибка шаблона суммы, форматирование, типы и лишний импорт. Локальные прогоны Windows и Compose используют одно имя временной БД, их следует запускать последовательно. Удалённый CI — PENDING. Следующий ID ST-07, статус TODO.
+
+
+## Отчёт ST-07
+
+ST-07 DONE · зависимость ST-05 DONE · IN_PROGRESS → REVIEW → DONE · ветка `feature/ST-07`.
+
+В настройках можно задать ручной курс к базовой валюте и увидеть время его сохранения в часовом поясе профиля. При смене базы открывается отдельный набор курсов. Платежи и календарь показывают исходные суммы по валютам, дату и направление пересчёта, частичную оценку и недостающие валюты. Итоги включают все страницы по выбранным фильтрам. Предстоящие и просроченные планы, факт по сумме оплаты считаются отдельно. История оценивается по последним введённым курсам. Внешних запросов и новых зависимостей нет.
+
+Изменения — `apps/subscriptions/{models,forms,fx,selectors,views,payment_views}.py`, миграция `apps/subscriptions/migrations/0004_fxrate.py`, `config/urls.py`, шаблоны `accounts/profile.html`, `subscriptions/{rates,price}.html`, `payments/{index,estimates}.html`, `static/css/base.css`, RU/EN `django.po` и `django.mo`, `tests/unit/test_fx.py`, `tests/integration/test_rates.py`, README, ADR и backlog.
+
+T05 покрывает курс 1, JPY, HALF_UP после суммирования, крайние значения, полное и частичное отсутствие курсов, смену базы, пересчёт истории с сохранением фактов. Интеграционные тесты на PostgreSQL проверяют уникальность и ограничения пар, доступ двух владельцев, CSRF, локальный ввод, устаревшие формы, фильтры, пагинацию и число запросов.
+
+В Windows `uv` обозначает `.tools/uv.exe`. Команды Django и pytest выполнялись через `uv run --locked --env-file .env`. Полные прогоны на общей PostgreSQL выполнены последовательно.
+
+| Проверка | Код выхода и результат |
+|---|---|
+| `uv sync --locked`, `uv run --locked ruff check .`, `uv run --locked ruff format --check .`, `uv run --locked mypy` | 0 у каждой |
+| `python manage.py` с `check`, `makemigrations --check --dry-run`, `compilemessages -i .venv -i .tools`, `migrate --noinput`, `migrate --check`, `showmigrations subscriptions` | 0 у каждой, добавлена таблица FXRate, обновление 0003 → 0004 и чистая установка на тестовой БД |
+| `pytest tests/unit/test_fx.py tests/integration/test_rates.py tests/integration/test_payment_views.py -q --tb=short` | 0, 51 тест |
+| `pytest --cov --cov-report=term-missing -q --tb=short` | 0, Windows, 191 тест, покрытие 96%, модуль fx 100% |
+| `pytest .tools/test_browser07.py -s -q --tb=short --show-capture=no` | 1 в песочнице, Chrome оборвал CDP при Page.enable. Повтор с доступом к Chrome — 0. RU/EN, 360/768/1440 px, переход из настроек, Tab, отклонение отрицательного значения, сохранение, расчёт на обеих страницах, без горизонтального скролла. На 360 px сохранение и просмотр проверены с отключённым JS. Временная тестовая БД и вспомогательные файлы в игнорируемом каталоге .tools. При повторе предупреждение о кэше pytest |
+| `node --check static/js/ui.js`, `node --check static/js/date-picker.js` | 0 у каждой |
+| `docker compose up --wait db`, `docker compose up --build --wait` | 0 у каждой, четыре healthy-сервиса. Для доступа к Docker потребовалось разрешение вне песочницы |
+| `docker compose exec -T web python manage.py migrate --check`, `docker compose exec -T worker python manage.py run_jobs` | 0 у каждой, обработаны две подписки |
+| `curl.exe -fsS` для локальных `/health/live`, `/health/ready` | 0 у каждой, status ok |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short` | 0, Linux, 191 тест, покрытие 96% |
+| `git diff --check` | 0 |
+
+Удалённый CI — PENDING. Следующий ID ST-08, статус TODO. Требуется отдельное поручение владельца.

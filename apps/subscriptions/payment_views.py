@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
+from django.db.models import QuerySet
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -17,8 +18,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from apps.accounts.models import User
-from apps.subscriptions import payments, selectors
-from apps.subscriptions.models import OccurrenceStatus
+from apps.subscriptions import fx, payments, selectors
+from apps.subscriptions.models import BillingOccurrence, OccurrenceStatus
 from apps.subscriptions.payment_forms import HistoryFilters, MonthFilters, PaymentForm
 
 
@@ -39,6 +40,16 @@ def month_context(start: date, end: date, today: date, counts: dict[date, int]) 
     }
 
 
+def estimates(owner: User, events: QuerySet[BillingOccurrence]) -> dict[str, fx.Estimate]:
+    totals = selectors.payment_totals(events, timezone.localdate())
+    rates = selectors.exchange_rates(owner)
+    return {
+        group: fx.estimate(amounts, owner.profile.base_currency, rates)
+        for group, amounts in totals.items()
+        if amounts
+    }
+
+
 @never_cache
 @login_required
 @require_safe
@@ -55,6 +66,7 @@ def calendar(request: HttpRequest) -> HttpResponse:
         owner, month, end, status=filters["status"], subscription=filters["subscription"]
     )
     context = month_context(month, end, timezone.localdate(), selectors.due_counts(events))
+    context["estimates"] = estimates(owner, events)
     page = Paginator(events.order_by("due_date", "pk"), 25).get_page(request.GET.get("page"))
     return render(request, template, {**context, "calendar": True, "form": form, "page": page})
 
@@ -79,7 +91,9 @@ def index(request: HttpRequest) -> HttpResponse:
         subscription=filters["subscription"],
     )
     page = Paginator(events, 25).get_page(request.GET.get("page"))
-    return render(request, template, {"form": form, "page": page})
+    return render(
+        request, template, {"form": form, "page": page, "estimates": estimates(owner, events)}
+    )
 
 
 @never_cache

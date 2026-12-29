@@ -1,1 +1,1 @@
-<strong>{% if terms.currency == "JPY" %}{{ amount|floatformat:"0g" }}{% else %}{{ amount|floatformat:"2g" }}{% endif %} {{ terms.currency }}</strong>
+{% with code=currency|default:terms.currency %}<strong>{% if code == "JPY" %}{{ amount|floatformat:"0g" }}{% else %}{{ amount|floatformat:"2g" }}{% endif %} {{ code }}</strong>{% endwith %}
