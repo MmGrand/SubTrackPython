@@ -787,6 +787,29 @@ option:checked { background: var(--accent-soft); color: var(--accent-ink); }
 .subscription-row .service:has(svg) { color: white; }
 .subscription-row .icon { color: var(--muted); }
 .subscription-row .price { min-width: 0; flex-shrink: 1; }
+.reminder-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1rem;
+    overflow-wrap: anywhere;
+}
+.reminder-row > div { min-width: 0; }
+.reminder-row a { color: var(--accent-ink); }
+.reminder-row p { margin: .35rem 0; }
+.reminder-row small { color: var(--muted); }
+.workspace-panel .actions a[aria-current=page] {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+}
+.reminders label { display: flex; align-items: center; gap: .6rem; cursor: pointer; }
+.reminders input { flex: none; }
+.reminders legend { font-weight: 600; margin-bottom: .6rem; }
+.reminders input:hover { border-color: var(--accent); }
+.reminders [aria-invalid=true] { outline: 1px solid var(--danger); }
 .pagination { margin-top: var(--pad); justify-content: center; }
 .status-chip {
     display: inline-flex;

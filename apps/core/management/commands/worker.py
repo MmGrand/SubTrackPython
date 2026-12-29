@@ -3,7 +3,7 @@ import time
 from typing import Any
 
 from django.core.management import call_command
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import DatabaseError, close_old_connections
 
 logger = logging.getLogger(__name__)
@@ -19,7 +19,9 @@ class Command(BaseCommand):
                 try:
                     call_command("run_jobs")
                 except DatabaseError:
-                    logger.error("ST-01 worker: database unavailable")
+                    logger.error("worker: database unavailable")
+                except CommandError:
+                    logger.error("worker: job failed")
                 finally:
                     close_old_connections()
                 time.sleep(60)

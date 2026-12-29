@@ -9,6 +9,7 @@
         <p>{% trans "Choose your language, time zone and base currency to get started." %}</p>
     </div>
     <div class="actions">
+        <a class="secondary-button" href="{% url 'notifications:preferences' %}">{% include "ui/icon.html" with name="clock" %}{% trans "Reminders" %}</a>
         <a class="secondary-button" href="{% url 'rates' %}">{% trans "Exchange rates" %}</a>
         <a class="secondary-button" href="{% url 'categories' %}">{% include "ui/icon.html" with name="pie" %}{% trans "Manage categories" %}</a>
     </div>
