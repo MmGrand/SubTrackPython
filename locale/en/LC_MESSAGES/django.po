@@ -994,3 +994,78 @@ msgstr "Paid by category"
 
 msgid "No payments in this period"
 msgstr "No payments in this period"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Reminders"
+msgstr "Reminders"
+
+msgid "Show reminders in SubTrack"
+msgstr "Show reminders in SubTrack"
+
+msgid "Remind me before the event"
+msgstr "Remind me before the event"
+
+msgid "1 day"
+msgstr "1 day"
+
+msgid "3 days"
+msgstr "3 days"
+
+msgid "7 days"
+msgstr "7 days"
+
+msgid "Also send email reminders"
+msgstr "Also send email reminders"
+
+msgid "Choose at least one reminder interval."
+msgstr "Choose at least one reminder interval."
+
+msgid "Turn on reminders in SubTrack first."
+msgstr "Turn on reminders in SubTrack first."
+
+msgid "Payments and trial periods"
+msgstr "Payments and trial periods"
+
+#, python-format
+msgid "Reminders are scheduled for 09:00 (%(zone)s). Only future reminder times count when you enable an option."
+msgstr "Reminders are scheduled for 09:00 (%(zone)s). Only future reminder times count when you enable an option."
+
+msgid "All"
+msgstr "All"
+
+msgid "Unread"
+msgstr "Unread"
+
+msgid "Mark all as read"
+msgstr "Mark all as read"
+
+msgid "Mark as read"
+msgstr "Mark as read"
+
+msgid "Payment due"
+msgstr "Payment due"
+
+msgid "No unread notifications"
+msgstr "No unread notifications"
+
+msgid "No notifications yet"
+msgstr "No notifications yet"
+
+msgid "Payment and trial reminders appear here."
+msgstr "Payment and trial reminders appear here."
+
+msgid "SubTrack reminder"
+msgstr "SubTrack reminder"
+
+#, python-format
+msgid "Your trial ends on %(date)s."
+msgstr "Your trial ends on %(date)s."
+
+#, python-format
+msgid "A payment is due on %(date)s."
+msgstr "A payment is due on %(date)s."
+
+msgid "Open Notifications in SubTrack for details."
+msgstr "Open Notifications in SubTrack for details."

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Reminders" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>{% trans "Reminders" %}</h1>
+    <a class="secondary-button" href="{% url 'notifications:index' %}">{% trans "Notifications" %}</a>
+</header>
+<section class="card form-card workspace-panel compact">
+    <h2>{% trans "Payments and trial periods" %}</h2>
+    <p>{% blocktrans with zone=user.profile.timezone %}Reminders are scheduled for 09:00 ({{ zone }}). Only future reminder times count when you enable an option.{% endblocktrans %}</p>
+    <form method="post" class="reminders" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <label>{{ form.enabled }} {{ form.enabled.label }}</label>
+        <fieldset>
+            <legend>{{ form.offsets.label }}</legend>
+            {{ form.offsets.errors }}
+            <div class="actions">{% for choice in form.offsets %}<label>{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}</div>
+        </fieldset>
+        <div>
+            <label>{{ form.email_enabled }} {{ form.email_enabled.label }}</label>
+            {{ form.email_enabled.errors }}
+        </div>
+        <footer class="actions"><button type="submit" class="button">{% trans "Save settings" %}</button></footer>
+    </form>
+</section>
+{% endblock %}

@@ -203,6 +203,7 @@ class ScheduleTerms(Entity):
 
 
 class Subscription(ScheduleTerms):
+    reminders_since = models.DateTimeField(default=timezone.now, editable=False)
     owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     category = models.ForeignKey(Category, on_delete=models.RESTRICT)
     catalog_service = models.ForeignKey(

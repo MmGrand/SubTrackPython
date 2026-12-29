@@ -66,6 +66,7 @@ def save_subscription(owner: User, draft: Subscription, effective_date: date) ->
     creating = draft._state.adding
     if creating:
         item = draft
+        item.reminders_since = timezone.now()
         item.owner = owner
         effective_date = today
     else:
@@ -133,6 +134,7 @@ def transition(
     if action != "resume" and item.status == SubscriptionStatus.ACTIVE:
         _sync_schedule(item, today, _recovery_start(item, today), end=today)
     if action == "resume":
+        item.reminders_since = timezone.now()
         if anchor_date is None or anchor_date < today:
             raise ValidationError(_("Choose today or a later date."))
         schedule = selectors.revisions(owner, item.pk)
@@ -264,9 +266,10 @@ def _recovery_start(item: Subscription, today: date) -> date:
 
 
 @transaction.atomic
-def materialize(owner: User, subscription_id: UUID) -> None:
+def materialize(owner: User, subscription_id: UUID) -> Subscription | None:
     item = lock_subscription(owner, subscription_id)
     if item.archived_at or item.status != SubscriptionStatus.ACTIVE:
-        return
+        return None
     today = timezone.localdate(timezone=ZoneInfo(owner.profile.timezone))
     _sync_schedule(item, today, _recovery_start(item, today))
+    return item

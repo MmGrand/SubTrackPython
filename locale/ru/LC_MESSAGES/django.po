@@ -994,3 +994,78 @@ msgstr "Оплаты по категориям"
 
 msgid "No payments in this period"
 msgstr "За этот период оплат нет"
+
+msgid "Notifications"
+msgstr "Уведомления"
+
+msgid "Reminders"
+msgstr "Напоминания"
+
+msgid "Show reminders in SubTrack"
+msgstr "Показывать напоминания в SubTrack"
+
+msgid "Remind me before the event"
+msgstr "За сколько дней напоминать"
+
+msgid "1 day"
+msgstr "За 1 день"
+
+msgid "3 days"
+msgstr "За 3 дня"
+
+msgid "7 days"
+msgstr "За 7 дней"
+
+msgid "Also send email reminders"
+msgstr "Также отправлять напоминания на почту"
+
+msgid "Choose at least one reminder interval."
+msgstr "Выберите хотя бы один срок напоминания."
+
+msgid "Turn on reminders in SubTrack first."
+msgstr "Сначала включите напоминания в SubTrack."
+
+msgid "Payments and trial periods"
+msgstr "Платежи и пробные периоды"
+
+#, python-format
+msgid "Reminders are scheduled for 09:00 (%(zone)s). Only future reminder times count when you enable an option."
+msgstr "Напоминания приходят в 09:00 (%(zone)s). После включения учитываются только будущие сроки напоминаний."
+
+msgid "All"
+msgstr "Все"
+
+msgid "Unread"
+msgstr "Непрочитанные"
+
+msgid "Mark all as read"
+msgstr "Прочитать все"
+
+msgid "Mark as read"
+msgstr "Отметить прочитанным"
+
+msgid "Payment due"
+msgstr "Предстоящий платёж"
+
+msgid "No unread notifications"
+msgstr "Все уведомления прочитаны"
+
+msgid "No notifications yet"
+msgstr "Уведомлений пока нет"
+
+msgid "Payment and trial reminders appear here."
+msgstr "Здесь появятся напоминания об оплате и завершении пробного периода."
+
+msgid "SubTrack reminder"
+msgstr "Напоминание SubTrack"
+
+#, python-format
+msgid "Your trial ends on %(date)s."
+msgstr "Пробный период завершится %(date)s."
+
+#, python-format
+msgid "A payment is due on %(date)s."
+msgstr "Платёж запланирован на %(date)s."
+
+msgid "Open Notifications in SubTrack for details."
+msgstr "Подробности доступны в разделе «Уведомления» в SubTrack."

@@ -1,6 +1,6 @@
 # SubTrack
 
-SubTrack — веб-приложение для персонального учёта регулярных платежей. Реализованы каркас проекта (ST-01), аккаунты с персональными настройками (ST-02), модели подписок и справочники (ST-03), управление подписками и категориями (ST-04), расписание и учёт платежей (ST-05), календарь и история оплат (ST-06). Результаты проверок и статус задач приведены в [backlog](docs/backlog.md).
+SubTrack помогает вести подписки, отмечать платежи, смотреть календарь и прогноз, учитывать курсы валют и получать напоминания. В ST-09 добавлены уведомления в приложении и по почте. Статус задач и результаты проверок приведены в [backlog](docs/backlog.md).
 
 Требования: [ТЗ](docs/spec.md), [backlog](docs/backlog.md), [ADR](docs/adr.md).
 
@@ -134,6 +134,29 @@ uv run --locked --env-file .env python manage.py loaddata catalog_services
 
 Пример T06 для 10 USD в месяц и 120 USD в год с первой датой 31.01.2024 даёт 20 USD в среднем за месяц, 140 USD за 30 дней с учётом 29 февраля и 240 USD за 12 месяцев. Проверка — `uv run --locked --env-file .env pytest tests/integration/test_analytics.py`. Миграций ST-08 нет.
 
+## Уведомления и worker (ST-09)
+
+После обновления запустите `docker compose up --build --wait`. При локальном запуске примените миграции `uv run --locked --env-file .env python manage.py migrate` и запустите отдельный процесс `uv run --locked --env-file .env python manage.py worker`. Поле `Subscription.reminders_since` для имеющихся подписок заполняется временем миграции.
+
+Откройте [Уведомления](http://127.0.0.1:8000/notifications/), чтобы прочитать напоминания, открыть подписку или отметить все сообщения прочитанными. В разделе [Напоминания](http://127.0.0.1:8000/notifications/preferences/) выберите любые интервалы за 1, 3 и 7 дней. Изначально напоминания появляются в приложении за день. Почта включается отдельно. При отключении всех напоминаний снимите также флажок почты.
+
+Срок наступает в 09:00 по часовому поясу профиля. Учитываются сроки после создания или возобновления подписки и включения выбранной настройки. Например, для платежа 15 мая при выборе 7, 3 и 1 дня сроки наступают 8, 12 и 14 мая. Если включить напоминания 12 мая в 10:00, первое придёт 14 мая. Если они действовали с 1 мая, а worker был выключен с 7 по 13 мая, 13 мая появится одно напоминание за пропущенное 12 мая. В день события рассылка прекращается. Окончание пробного периода и первый платёж объединяются.
+
+### Диагностика
+
+```powershell
+docker compose exec -T worker python manage.py run_jobs
+docker compose exec -T worker python manage.py check_worker
+docker compose ps
+uv run --locked --env-file .env pytest tests/integration/test_notifications.py tests/integration/test_worker.py tests/integration/test_billing.py
+```
+
+Для проверки SMTP укажите в локальном подтверждённом аккаунте часовой пояс, где сейчас раньше 09:00, включите почту и интервал в день. Создайте подписку с первой оплатой завтра по этому поясу. После 09:00 запустите `run_jobs` дважды. Проверьте одно уведомление и одно письмо в [Mailpit](http://127.0.0.1:8025/). В Compose SMTP работает на `mailpit:1025`, с хоста — на `127.0.0.1:1025`. Production использует существующие переменные SMTP с TLS. Письмо содержит тип события и дату. Детали доступны после входа.
+
+Worker вызывает `run_jobs` раз в минуту. Занятая блокировка означает, что другой экземпляр уже обрабатывает задания. `check_worker` возвращает код 1 при отсутствии запусков, сбое последнего запуска или отсутствии сигнала более трёх минут. При сбое проверьте `docker compose ps`, доступность БД и `docker compose logs --tail 50 worker`. После устранения причины выполните `run_jobs` и повторите диагностику. Отдельно отслеживайте рост `smtp_failed` и сообщения `smtp_delivery_error`. Проверьте адрес и порт SMTP, TLS и доступность сервера. В журнале `JobRun` доступны время, статус и счётчики.
+
+Очередь обрабатывает до 100 писем за проход. После ошибок SMTP интервалы до следующих попыток составляют 1, 2, 4 и 8 минут. После пяти попыток статус `failed` завершает автоматические повторы. Просроченная аренда восстанавливается через 60 секунд. Доставка email — **at-least-once** в пределах срока и лимита попыток. Сбой после принятия письма SMTP до подтверждения в БД может вызвать повтор с тем же `Message-ID`. Отключение почты, оплата и пропуск отменяют ожидающую отправку при следующей проверке.
+
 ## Разработка через uv
 
 Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) версии 0.14.0. Python 3.14.11 закреплён в `.python-version`. Создайте `.env` по инструкции выше.
@@ -207,6 +230,8 @@ ST-07 adds manual rates at Settings → Exchange rates (`/settings/rates/`). App
 ST-08 adds Overview (`/dashboard/`) and Analytics (`/analytics/`). The dashboard shows payments this month, upcoming and overdue charges, active subscriptions and trials. Dates filter actual payments by local payment time, including both endpoints. The default covers the current month to date and the preceding eleven months. The category filter applies to the whole report, using each subscription’s current category. Tables and filters work without JavaScript. Local Chart.js charts use only fully convertible groups.
 
 Forecasts sum pending charges from today for 30 local dates and 12 calendar months, excluding the end boundary and listing overdue amounts separately. The monthly average uses active prices, billing intervals and 365.2425 days per year. Trials show the upcoming price separately until the first paid date. Original amounts and missing rates remain visible. Estimates use the latest manual rates. No schema change is required. Run `uv run --locked --env-file .env pytest tests/integration/test_analytics.py` for T06.
+
+ST-09 adds [Notifications](http://127.0.0.1:8000/notifications/) and reminder settings. Run migrations and start the worker after upgrading. The default is an in-app reminder one day ahead. Email is opt-in. Select one or more of 1, 3 or 7 days. Only 09:00 local slots after creation or resumption and activation count. A restart catches up the latest missed slot per future event. Trial expiry takes priority over payment. Use `python manage.py run_jobs` for one pass and `python manage.py check_worker` to check the latest heartbeat and final SMTP failures. Inspect local mail at http://127.0.0.1:8025/. SMTP uses at-least-once delivery with up to five attempts. A crash after SMTP acceptance may produce a duplicate with the same Message-ID.
 
 ## Лицензия
 

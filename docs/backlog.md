@@ -15,7 +15,7 @@
 | ST-06 | Календарь и платежный интерфейс | ST-05 | P0 | DONE |
 | ST-07 | Мультивалютность | ST-05 | P0 | DONE |
 | ST-08 | Dashboard, аналитика и прогноз | ST-05, ST-06, ST-07 | P0 | DONE |
-| ST-09 | Уведомления/worker | ST-05, ST-02 | P0 | TODO |
+| ST-09 | Уведомления/worker | ST-05, ST-02 | P0 | DONE |
 | ST-10 | CSV preview/import | ST-02, ST-03 | P0 | TODO |
 | ST-11 | Выявление регулярности | ST-10, ST-04, ST-05 | P0 | TODO |
 | ST-12 | Экспорт, приватность и управление данными | ST-07, ST-09, ST-10, ST-11 | P0 | TODO |
@@ -59,6 +59,8 @@ ST-05, ST-06 и ST-07 DONE. Цель — видеть факт, прогноз �
 Implement агрегаты, графики и доступные таблицы, upcoming/trial/overdue, факт/план/модель, нормализованная стоимость, фильтр периода/категории. Проверки на fixture 2 подписки 10 USD ежемесячно и 120 USD ежегодно, точный прогноз по датам, отмена, paid не дублирует план, FX missing label, performance select_related. Нет неподтверждённых экономий.
 
 ### ST-09 — Уведомления/worker (P0; ST-05,02)
+ST-05 и ST-02 DONE. Цель — напоминать об оплате и завершении пробного периода в приложении и по почте. План — настройки и миграции, планирование в run_jobs, очередь SMTP и диагностика, интерфейс RU/EN, T07 и полный прогон.
+
 Notification/preferences/outbox, DB lock, scheduler, job run heartbeat, in-app + SMTP, Mailpit, TTL cleanup hook, retry/lease. Проверки: local 09:00, offsets, trial vs payment, disabled, due already paid, repeated run no duplicate in-app, SMTP fail/retry, crash recovery, concurrency, restart/catch-up. Документировать at-least-once email.
 
 ### ST-10 — CSV preview/import (P0; ST-02,03)
@@ -252,6 +254,7 @@ ST-04 · DONE. Маска ручного ввода дат, ST-03 и ST-02-UI DO
 | `docker compose exec -T web python manage.py migrate --check`, `docker compose exec -T worker python manage.py run_jobs` | 0 у каждой, обработана одна активная подписка |
 | `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short` | 0, 140 тестов, 95% |
 | `git diff --check` | 0 |
+| `git diff --cached --check` | 2 при наличии пустых строк в конце двух шаблонов. После удаления лишних строк — 0 |
 
 Удалённый CI — PENDING. Следующий ID ST-06, статус TODO. Платёжный интерфейс требует отдельного поручения владельца.
 
@@ -343,3 +346,33 @@ T06 на 10 USD каждый месяц и 120 USD каждый год с 31.01.
 При разработке устранены ошибка синтаксиса, замечания типов и Ruff, конфликт метода items с ключами, ошибка начала периода в декабре. Уточнены проверки HTML с учётом календаря формы и локального форматирования курса.
 
 Удалённый CI — PENDING. Следующий ID ST-09, статус TODO. Требуется отдельное поручение владельца.
+
+## Отчёт ST-09
+
+**ST-09 DONE** · ST-05 и ST-02 DONE · IN_PROGRESS → REVIEW → DONE · локальная ветка `feature/ST-09`.
+
+В кабинете доступны настройки напоминаний за 1, 3 и 7 дней, история, фильтр непрочитанных и отметка прочтения. По выбору владельца по умолчанию действует один день в приложении, почта отключена. Учитываются только сроки после создания подписки и включения опции. После простоя берётся последний актуальный срок до дня события. В 09:00 по календарю профиля окончание пробного периода имеет приоритет над первой оплатой. Пересчёт ST-05, уведомление и постановка письма в очередь согласованы транзакцией. Повторы и обработка сбоев описаны в README и ADR.
+
+Изменены модели и сервисы подписок, команды `run_jobs`, `worker`, добавлены `check_worker`, приложение `apps/notifications/`, настройки Django, маршруты и healthcheck Compose. Обновлены шаблоны навигации и профиля, добавлены страницы `templates/notifications/`, стили, каталоги RU/EN (.po и .mo), `tests/integration/test_notifications.py`, README, ADR и backlog. Миграции `subscriptions.0005_subscription_reminders_since` и `notifications.0001_initial` применены. Действующим подпискам задана граница с момента миграции. Зависимости и uv.lock прежние.
+
+Проверки на PostgreSQL 17. Windows использует `.tools/uv.exe`. Для Django и тестов выполнено `uv run --locked --env-file .env`. Для pytest дополнительно указан --no-sync после синхронизации окружения. В таблице приведены коды выхода итоговых запусков.
+
+| Команда | Код и результат |
+|---|---|
+| `uv sync --locked` | 0 |
+| `ruff check .`, `ruff format --check .`, `mypy` | 0 каждая |
+| `python manage.py check`, `makemigrations --check --dry-run`, `migrate --check`, `compilemessages -i .venv -i .tools` | 0 каждая |
+| `pytest tests/integration/test_notifications.py -q --tb=short -p no:cacheprovider` | 0, 19 тестов T07, включая смену часового пояса, DST, границу 09:00, активацию, паузу, оплату, catch-up, повторные запуски, ошибки SMTP, аренду, восстановление, конкуренцию, TTL, heartbeat, изоляцию и CSRF |
+| `pytest --cov --cov-report=term-missing -q --tb=short -p no:cacheprovider` | 0, Windows, 225 тестов, 96%, миграции на чистой БД |
+| `pytest .tools/test_upgrade09.py -q --tb=short -p no:cacheprovider` | 0, обновление с subscriptions.0004 на временной БД, сохранение существующей подписки, проверка границы и настроек |
+| `pytest .tools/test_smtp09.py -q --tb=short -p no:cacheprovider` | 0, два запуска, одно письмо Mailpit, проверены Message-ID и содержимое |
+| `pytest .tools/test_browser09.py -q -s --tb=short --show-capture=no -p no:cacheprovider` | 0, Chrome, RU/EN, 360/768/1440 px, настройки и уведомления с JS и без, клавиатура и отсутствие горизонтальной прокрутки |
+| `docker compose up --build --wait`, `docker compose ps` | 0 каждая, все четыре сервиса healthy |
+| `docker compose exec -T web python manage.py migrate --check`, `showmigrations subscriptions notifications` | 0 каждая, обе миграции применены |
+| `docker compose exec -T worker python manage.py run_jobs`, `check_worker` | 0 каждая, статус success, smtp_failed=0 |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short` | 0, Linux, 225 тестов, 96% |
+| `git diff --check` | 0 |
+
+При первом обращении к локальному кэшу uv песочница вернула 2, при проверке Docker без доступа к API — 1. Повторные проверки с доступом прошли. Исправлены замечания Ruff. Параллельное создание тестовой БД для Mailpit и интеграционных тестов дало 1 в первом прогоне Mailpit. Последовательный запуск прошёл. Вспомогательные проверки обновления, SMTP и браузера использовали синтетические данные и локальные сценарии в игнорируемом .tools. При навигации Chrome сервер тестов сообщал о закрытии отдельных соединений.
+
+SMTP допускает повтор после неопределённого ответа. К сигналу очистки preview можно подключить обработчик при реализации импорта. Удалённый CI — PENDING. Следующий ID ST-10, статус TODO. Требуется отдельное поручение владельца.
