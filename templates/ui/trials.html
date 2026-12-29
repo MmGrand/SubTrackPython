@@ -1,0 +1,19 @@
+{% load i18n %}
+{% if report.trials %}
+<section class="card workspace-panel">
+    <header class="card-heading">
+        <h2>{% trans "On trial" %} · {{ report.trials|length }}</h2>
+        <span class="muted">{% trans "Monthly average after trial" %}</span>
+    </header>
+    <ul class="workspace-list">
+        {% for trial in report.trials %}
+            <li>
+                <div><a href="{% url 'subscriptions:detail' trial.subscription.pk %}">{{ trial.subscription.name }}</a>
+                    <p>{% trans "First paid date" %} · {{ trial.end|date:"SHORT_DATE_FORMAT" }}</p>
+                </div>
+                <div class="report-amount">{% include "ui/estimate.html" with result=trial.cost %}</div>
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}

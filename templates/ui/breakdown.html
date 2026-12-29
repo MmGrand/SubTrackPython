@@ -1,0 +1,23 @@
+{% load i18n l10n %}
+<section class="card workspace-panel breakdown">
+    <h2 id="{{ key }}">{{ title }}</h2>
+    <div class="report-plot" hidden><canvas aria-hidden="true"></canvas></div>
+    <table aria-labelledby="{{ key }}">
+        <thead>
+            <tr><th scope="col">{{ column }}</th><th scope="col">{% trans "Original amounts" %}</th><th scope="col">{% trans "Estimate" %} · {{ report.paid.currency }}</th></tr>
+        </thead>
+        <tbody>
+        {% for label, result in rows %}
+            <tr>
+                <th scope="row">{% if key == "months" %}{{ label|date:"M Y" }}{% else %}{{ label }}{% endif %}</th>
+                <td>{% for code, value in result.originals.items %}{% include "subscriptions/price.html" with currency=code terms=result amount=value %}{% endfor %}</td>
+                <td {% if not result.missing %}data-total="{{ result.total|unlocalize }}"{% endif %}>
+                    {% if result.missing %}<small>{% trans "Known portion" %}</small>{% endif %}
+                    {% if result.total != None %}{% include "subscriptions/price.html" with terms=result amount=result.total %}{% else %}—{% endif %}
+                    {% if result.missing %}<a href="{% url 'rates' %}#pair-{{ result.missing.0 }}">{% trans "Missing rates" %} · {{ result.missing|join:", " }}</a>{% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>

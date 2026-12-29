@@ -1,10 +1,10 @@
-from datetime import UTC, date, datetime, time
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from django.db.models import Count, OuterRef, Prefetch, Q, QuerySet, Sum
-from django.db.models.functions import Coalesce
+from django.db.models.functions import Coalesce, TruncMonth
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -148,6 +148,58 @@ def due_counts(events: QuerySet[BillingOccurrence]) -> dict[date, int]:
 def exchange_rates(owner: User) -> dict[str, FXRate]:
     rates = FXRate.objects.filter(owner=owner, base_currency=owner.profile.base_currency)
     return {entry.source_currency: entry for entry in rates}
+
+
+def trial_prices(owner: User, today: date, ends: dict[UUID, date]) -> dict[UUID, ScheduleRevision]:
+    """Look up scheduled prices at each trial boundary in one query."""
+    if not ends:
+        return {}
+    revisions = ScheduleRevision.objects.filter(
+        subscription__owner=owner,
+        subscription_id__in=ends,
+        effective_date__gt=today,
+        effective_date__lte=max(ends.values()),
+    ).order_by("effective_date")
+    return {
+        revision.subscription_id: revision
+        for revision in revisions
+        if revision.effective_date <= ends[revision.subscription_id]
+    }
+
+
+def paid_totals(
+    owner: User, start: date, end: date, category: Category | None
+) -> list[tuple[datetime, str, str, Decimal]]:
+    events = payment_history(owner, start, end, by_payment=True)
+    if category:
+        events = events.filter(subscription__category=category)
+    zone = ZoneInfo(owner.profile.timezone)
+    return list(
+        events.annotate(month=TruncMonth("paid_at", tzinfo=zone))
+        .values_list("month", "subscription__category__name", "currency")
+        .annotate(total=Sum("paid_amount"))
+        .order_by("month", "subscription__category__name", "currency")
+    )
+
+
+def pending_totals(
+    owner: User, today: date, end: date, category: Category | None
+) -> list[tuple[str, Decimal | None, Decimal | None, Decimal | None]]:
+    events = payment_history(owner, end=end, status=OccurrenceStatus.PENDING)
+    if category:
+        events = events.filter(subscription__category=category)
+    return list(
+        events.values_list("currency")
+        .annotate(
+            late=Sum("planned_amount", filter=Q(due_date__lt=today)),
+            short=Sum(
+                "planned_amount",
+                filter=Q(due_date__gte=today, due_date__lt=today + timedelta(days=30)),
+            ),
+            annual=Sum("planned_amount", filter=Q(due_date__gte=today)),
+        )
+        .order_by("currency")
+    )
 
 
 def payment_totals(

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Analytics" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <div>
+        <h1>{% trans "Analytics" %}</h1>
+        <p>{{ user.profile.timezone }} · {{ user.profile.base_currency }}</p>
+    </div>
+    <a class="secondary-button" href="{% url 'rates' %}">{% trans "Exchange rates" %}</a>
+</header>
+<section class="card workspace-panel">
+    <form method="get" class="filters report-filters" novalidate>
+        {{ form.as_div }}
+        <footer class="actions">
+            <button type="submit" class="button">{% trans "Apply" %}</button>
+            <a href="{{ request.path }}">{% trans "Reset" %}</a>
+        </footer>
+    </form>
+    <p>{% trans "Dates filter paid amounts. The category applies to the whole report." %}</p>
+</section>
+{% if report %}
+    {% include "ui/report_metrics.html" %}
+    <section class="card workspace-panel">
+        <header class="card-heading">
+            <h2>{% trans "Overdue" %}</h2>
+            <div class="report-amount">{% include "ui/estimate.html" with result=report.overdue %}</div>
+        </header>
+        <p>{% trans "Forecasts include only pending charges from today. The monthly average spreads active prices over their billing cycles." %}</p>
+    </section>
+    {% include "ui/trials.html" %}
+    {% include "ui/report_rates.html" %}
+    {% if report.months %}
+        <p class="report-note">{% trans "Charts show only groups with complete rates. Tables include all payments." %}</p>
+        <div class="report-grid">
+            {% trans "Paid by month" as by_month %}
+            {% trans "Month" as month %}
+            {% trans "Paid by category" as by_category %}
+            {% trans "Category" as category %}
+            {% include "ui/breakdown.html" with rows=report.months.items key="months" column=month title=by_month %}
+            {% include "ui/breakdown.html" with rows=report.category_rows key="categories" column=category title=by_category %}
+        </div>
+        <script defer src="{% static 'vendor/chart.js-4.5.1/dist/chart.umd.min.js' %}"></script>
+        <script defer src="{% static 'js/analytics.js' %}"></script>
+    {% else %}
+        <section class="card workspace-panel">
+            <h2>{% trans "No payments in this period" %}</h2>
+            <a href="{% url 'payments' %}">{% trans "Payments" %}</a>
+        </section>
+    {% endif %}
+{% endif %}
+{% include "ui/date_picker.html" %}
+{% endblock %}

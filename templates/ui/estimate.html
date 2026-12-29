@@ -1,0 +1,17 @@
+{% load i18n %}
+{% if result.originals %}
+    {% if result.total != None %}
+        {% if result.missing %}<small>{% trans "Known portion" %}</small>{% endif %}
+        {% include "subscriptions/price.html" with terms=result amount=result.total %}
+    {% else %}
+        <small>{% trans "No rates available for conversion" %}</small>
+    {% endif %}
+    {% if result.missing %}<a href="{% url 'rates' %}#pair-{{ result.missing.0 }}">{% trans "Missing rates" %} · {{ result.missing|join:", " }}</a>{% endif %}
+    {% if result.originals|length > 1 or result.currency not in result.originals %}
+        {% for code, original in result.originals.items %}
+            <small>{% include "subscriptions/price.html" with terms=result currency=code amount=original %}</small>
+        {% endfor %}
+    {% endif %}
+{% else %}
+    {% include "subscriptions/price.html" with terms=result amount=0 %}
+{% endif %}

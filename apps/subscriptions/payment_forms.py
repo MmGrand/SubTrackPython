@@ -11,9 +11,10 @@ from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import User
 from apps.subscriptions import selectors
-from apps.subscriptions.forms import CalendarDateField
+from apps.subscriptions.forms import CalendarDateField, check_category
 from apps.subscriptions.models import (
     BillingOccurrence,
+    Category,
     OccurrenceStatus,
     Subscription,
     validate_amount,
@@ -70,6 +71,38 @@ class MonthFilters(PaymentFilters):
         return month
 
 
+def validate_period(form: forms.Form, data: dict[str, Any]) -> None:
+    start, end = data.get("start"), data.get("end")
+    if start and end and end < start:
+        form.add_error("end", _("Choose an end date on or after the start date."))
+    for key in ("start", "end"):
+        if data.get(key) and data[key].year in (1, 9999):
+            form.add_error(key, _("Choose a year between 2 and 9998."))
+
+
+class AnalyticsFilters(forms.Form):
+    start = CalendarDateField(label=_("Paid from"))
+    end = CalendarDateField(label=_("Paid through"))
+    category = forms.ModelChoiceField(
+        queryset=Category.objects.none(),
+        label=_("Category"),
+        empty_label=_("All categories"),
+        required=False,
+    )
+
+    def __init__(self, owner: User, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        category = self.fields["category"]
+        assert isinstance(category, forms.ModelChoiceField)
+        category.queryset = selectors.categories(owner)
+        check_category(owner, self.data.get("category"))
+
+    def clean(self) -> dict[str, Any]:
+        super().clean()
+        validate_period(self, self.cleaned_data)
+        return self.cleaned_data
+
+
 class HistoryFilters(PaymentFilters):
     start = CalendarDateField(label=_("From"), required=False)
     end = CalendarDateField(label=_("Through"), required=False)
@@ -82,12 +115,7 @@ class HistoryFilters(PaymentFilters):
     def clean(self) -> dict[str, Any]:
         super().clean()
         data = self.cleaned_data
-        start, end = data.get("start"), data.get("end")
-        if start and end and end < start:
-            self.add_error("end", _("Choose an end date on or after the start date."))
-        for key in ("start", "end"):
-            if data.get(key) and data[key].year in (1, 9999):
-                self.add_error(key, _("Choose a year between 2 and 9998."))
+        validate_period(self, data)
         if data.get("by") == "payment" and data.get("status") not in ("", "paid"):
             self.add_error("status", _("Payment date applies only to paid events."))
         return data
