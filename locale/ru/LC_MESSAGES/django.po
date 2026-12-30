@@ -1069,3 +1069,273 @@ msgstr "Платёж запланирован на %(date)s."
 
 msgid "Open Notifications in SubTrack for details."
 msgstr "Подробности доступны в разделе «Уведомления» в SubTrack."
+
+msgid "Source label"
+msgstr "Метка источника"
+
+msgid "Primary"
+msgstr "Основной"
+
+msgid "Use a nickname for the bank or account. Never enter an account number."
+msgstr "Укажите условное название банка или счёта. Не вводите номер счёта."
+
+msgid "Encoding"
+msgstr "Кодировка"
+
+msgid "Column separator"
+msgstr "Разделитель столбцов"
+
+msgid "Semicolon"
+msgstr "Точка с запятой"
+
+msgid "Comma"
+msgstr "Запятая"
+
+msgid "Tab"
+msgstr "Табуляция"
+
+msgid "Statement (.csv)"
+msgstr "Выписка (.csv)"
+
+msgid "Use a short label containing letters."
+msgstr "Используйте короткое название с буквами."
+
+msgid "Upload a plain CSV file."
+msgstr "Загрузите обычный CSV-файл."
+
+msgid "Transaction date"
+msgstr "Дата операции"
+
+msgid "Date format"
+msgstr "Формат даты"
+
+msgid "YYYY-MM-DD"
+msgstr "ГГГГ-ММ-ДД"
+
+msgid "DD.MM.YYYY"
+msgstr "ДД.ММ.ГГГГ"
+
+msgid "Description"
+msgstr "Описание"
+
+msgid "Amount"
+msgstr "Сумма"
+
+msgid "Decimal separator"
+msgstr "Десятичный разделитель"
+
+msgid "Point"
+msgstr "Точка"
+
+msgid "Currency column"
+msgstr "Столбец валюты"
+
+msgid "Fixed currency"
+msgstr "Единая валюта"
+
+msgid "Direction"
+msgstr "Направление"
+
+msgid "Negative amounts are debits"
+msgstr "Отрицательные суммы — списания"
+
+msgid "Positive amounts are debits"
+msgstr "Положительные суммы — списания"
+
+msgid "Separate direction column"
+msgstr "Отдельный столбец направления"
+
+msgid "Direction column"
+msgstr "Столбец направления"
+
+msgid "Debit marker"
+msgstr "Обозначение списания"
+
+msgid "Credit marker"
+msgstr "Обозначение зачисления"
+
+msgid "External ID (optional)"
+msgstr "Внешний ID (необязательно)"
+
+msgid "Use a different column for each field."
+msgstr "Для каждого поля выберите отдельный столбец."
+
+msgid "Select either a currency column or one fixed currency."
+msgstr "Выберите столбец валюты или одну валюту для всех строк."
+
+msgid "Select the direction column and enter two distinct markers."
+msgstr "Выберите столбец направления и укажите два разных обозначения."
+
+msgid "Clear direction fields when using signed amounts."
+msgstr "При определении по знаку очистите поля направления."
+
+msgid "Debit"
+msgstr "Списание"
+
+msgid "Credit"
+msgstr "Зачисление"
+
+msgid "Unexpected number of columns."
+msgstr "Неверное число столбцов."
+
+msgid "Invalid or future date."
+msgstr "Неверная дата или дата в будущем."
+
+msgid "Description must contain 1–256 characters."
+msgstr "Описание должно содержать от 1 до 256 символов."
+
+msgid "Unsupported currency."
+msgstr "Валюта не поддерживается."
+
+msgid "Check the amount, decimal separator and currency precision."
+msgstr "Проверьте сумму, десятичный разделитель и точность валюты."
+
+msgid "Unknown direction or negative amount in column mode."
+msgstr "Неизвестное направление или отрицательная сумма при отдельном столбце направления."
+
+msgid "External ID exceeds 256 characters."
+msgstr "Внешний ID длиннее 256 символов."
+
+msgid "Choose a CSV file up to 5 MiB."
+msgstr "Выберите CSV-файл до 5 МиБ."
+
+msgid "The file exceeds 20,000 data rows."
+msgstr "В файле больше 20 000 строк данных."
+
+msgid "Check the encoding, delimiter and CSV quoting."
+msgstr "Проверьте кодировку, разделитель и кавычки в CSV."
+
+msgid "Choose the correct delimiter and provide unique, nonempty headers."
+msgstr "Проверьте разделитель. Заголовки должны быть непустыми и уникальными."
+
+msgid "The file contains no transactions."
+msgstr "В файле нет операций."
+
+msgid "Choose exactly one CSV file."
+msgstr "Выберите ровно один CSV-файл."
+
+msgid "File or settings changed. Read the headers again."
+msgstr "Файл или настройки изменились. Прочитайте заголовки заново."
+
+msgid "This file was already imported for this source."
+msgstr "Вы уже импортировали этот файл для выбранного источника."
+
+msgid "The preview changed. Review it again."
+msgstr "Предпросмотр изменился. Проверьте строки ещё раз."
+
+msgid "Review the current matches and confirm the number of skipped rows."
+msgstr "Проверьте совпадения и подтвердите число пропускаемых строк."
+
+msgid "Delete import"
+msgstr "Удалить импорт"
+
+msgid "Cancel preview"
+msgstr "Отменить предпросмотр"
+
+msgid "All transactions in this import will be permanently deleted."
+msgstr "Все операции этого импорта будут удалены безвозвратно."
+
+msgid "All preview rows and choices will be deleted."
+msgstr "Все строки предпросмотра и выбранные решения будут удалены."
+
+msgid "Delete permanently"
+msgstr "Удалить навсегда"
+
+msgid "CSV imports"
+msgstr "Импорт CSV"
+
+msgid "Import result"
+msgstr "Результат импорта"
+
+msgid "Preview"
+msgstr "Предпросмотр"
+
+msgid "Rows"
+msgstr "Строки"
+
+msgid "Errors"
+msgstr "Ошибки"
+
+msgid "Possible matches"
+msgstr "Возможные совпадения"
+
+msgid "Imported"
+msgstr "Импортировано"
+
+msgid "Preview expires"
+msgstr "Предпросмотр доступен до"
+
+msgid "Without external IDs, separate transactions may look identical. Check matches before importing. Keeping a match creates a separate transaction."
+msgstr "Без внешних ID разные операции могут выглядеть одинаково. Проверьте совпадения перед импортом. При сохранении совпадения появится отдельная операция."
+
+msgid "Default for all matches on all pages"
+msgstr "Выбор для всех совпадений на всех страницах"
+
+msgid "Decide individually"
+msgstr "Выбрать по строкам"
+
+msgid "Skip"
+msgstr "Пропустить"
+
+msgid "Keep"
+msgstr "Сохранить"
+
+msgid "Line"
+msgstr "Строка"
+
+msgid "Match in history"
+msgstr "Совпадение в истории"
+
+msgid "Repeated in this file"
+msgstr "Повтор в этом файле"
+
+msgid "Use group choice"
+msgstr "Как для группы"
+
+msgid "No rows in this selection."
+msgstr "Для этого фильтра нет строк."
+
+msgid "Save choices"
+msgstr "Сохранить решения"
+
+msgid "Save a choice for every match before confirming."
+msgstr "Сохраните решение по каждому совпадению перед подтверждением."
+
+msgid "Ready to import"
+msgstr "К импорту"
+
+msgid "I agree to skip these rows"
+msgstr "Согласен пропустить указанные строки"
+
+msgid "Confirm import"
+msgstr "Подтвердить импорт"
+
+msgid "Match columns"
+msgstr "Сопоставление столбцов"
+
+msgid "Upload a statement"
+msgstr "Загрузка выписки"
+
+msgid "CSV only, up to 5 MiB and 20,000 transactions. Remove sensitive columns before uploading. The file stays in memory during parsing. Preview data expires after 24 hours. Confirmed transactions, including descriptions and IDs, stay until you delete them."
+msgstr "CSV до 5 МиБ и 20 000 операций. Перед загрузкой удалите столбцы с конфиденциальными данными. Файл обрабатывается в памяти. Предпросмотр доступен 24 часа. Подтверждённые операции с описанием и ID хранятся до удаления вами."
+
+msgid "Select the same file again to preview it."
+msgstr "Для предпросмотра снова выберите тот же файл."
+
+msgid "Choose one currency or its column. For a direction column, use positive amounts and enter both markers exactly as written."
+msgstr "Укажите общую валюту или столбец валюты. Для отдельного столбца направления используйте положительные суммы и точно укажите оба обозначения из выписки."
+
+msgid "Preview transactions"
+msgstr "Проверить операции"
+
+msgid "Start over"
+msgstr "Начать заново"
+
+msgid "Read headers"
+msgstr "Прочитать заголовки"
+
+msgid "Import history"
+msgstr "История импорта"
+
+msgid "No statements yet."
+msgstr "Выписок пока нет."

@@ -38,7 +38,6 @@ def process(run: JobRun) -> None:
         except Http404:
             continue
         counts["processed"] += 1
-    # Import preview handlers will receive the inclusive UTC cutoff in ST-10.
     cleanup_expired.send(sender=JobRun, cutoff=timezone.now() - timedelta(hours=24))
     for _ in range(100):
         heartbeat(run)

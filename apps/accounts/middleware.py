@@ -53,7 +53,10 @@ def consume_attempt(action: str, ip: str, identity: str) -> int:
     retry_after = ceil((expires_at - now).total_seconds())
     RateLimitBucket.objects.filter(expires_at__lte=now).delete()
     with transaction.atomic():
-        for scope, limit in [(f"ip:{ip}", 30), (f"identity:{ip}:{identity}", 5)]:
+        identity_scope = (
+            f"owner:{identity}" if action.startswith("csv-") else f"identity:{ip}:{identity}"
+        )
+        for scope, limit in [(f"ip:{ip}", 30), (identity_scope, 5)]:
             key = salted_hmac(
                 "accounts.rate_limit", f"{action}:{window}:{scope}", algorithm="sha256"
             ).hexdigest()
