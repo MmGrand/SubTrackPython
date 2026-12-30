@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Recurring charges" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>{% trans "Recurring charges" %}</h1>
+    <a class="secondary-button" href="{% url 'imports:index' %}">{% trans "CSV imports" %}</a>
+</header>
+<section class="card workspace-panel csv-panel">
+    <p>{% trans "These estimates use confirmed imports across all your sources. Review the charges before creating a subscription. Payments stay unconfirmed." %}</p>
+    <nav class="actions" aria-label="{% trans 'Review status' %}">
+        {% for value, label in states %}
+            <a class="secondary-button" href="?status={{ value }}" {% if state == value %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+    </nav>
+    <ul class="workspace-list">
+        {% for item in page %}
+            <li>
+                <div class="csv-data">
+                    <a href="{% url 'imports:candidate' item.pk %}"><strong>{{ item.merchant }}</strong></a>
+                    <p>{{ item.get_cycle_display }} · {{ item.suggested_amount|floatformat:"-4" }} {{ item.currency }} · {{ item.get_score_display }}</p>
+                    <small>{% trans "Estimated next date" %} · {{ item.suggested_anchor|date:"SHORT_DATE_FORMAT" }}{% if item.variable %} · {% trans "Variable amount" %}{% endif %}</small>
+                </div>
+                <a class="secondary-button" href="{% url 'imports:candidate' item.pk %}">{% trans "Review charges" %}</a>
+            </li>
+        {% empty %}<li>{% trans "No recurring charges with this status." %}</li>{% endfor %}
+    </ul>
+    {% include "imports/pages.html" %}
+</section>
+{% endblock %}

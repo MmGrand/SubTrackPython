@@ -145,8 +145,9 @@ class SubscriptionForm(SubscriptionModelForm):
         active = Q(is_active=True)
         if self.instance._state.adding:
             del self.fields["effective_date"]
-            self.initial["currency"] = owner.profile.base_currency
-            self.initial["interval_unit"] = IntervalUnit.MONTH
+            initial = kwargs.get("initial") or {}
+            self.initial["currency"] = initial.get("currency", owner.profile.base_currency)
+            self.initial["interval_unit"] = initial.get("interval_unit", IntervalUnit.MONTH)
         else:
             allowed |= Q(pk=self.instance.category_id)
             active |= Q(pk=self.instance.catalog_service_id)

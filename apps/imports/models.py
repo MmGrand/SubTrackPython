@@ -3,7 +3,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Currency, User
-from apps.subscriptions.models import Entity, MoneyField, valid_amount
+from apps.subscriptions.models import Entity, IntervalUnit, MoneyField, Subscription, valid_amount
 
 
 class ImportBatch(Entity):
@@ -67,7 +67,64 @@ class Direction(models.TextChoices):
     CREDIT = "credit", _("Credit")
 
 
+class Decision(models.TextChoices):
+    PENDING = "pending", _("Awaiting review")
+    ACCEPTED = "accepted", _("Linked")
+    REJECTED = "rejected", _("Rejected")
+
+
+class Score(models.TextChoices):
+    LOW = "low", _("Low confidence")
+    MEDIUM = "medium", _("Medium confidence")
+    HIGH = "high", _("High confidence")
+
+
+class DetectionCandidate(Entity):
+    owner = models.ForeignKey(User, on_delete=models.CASCADE)
+    merchant = models.TextField()
+    currency = models.CharField(max_length=3, choices=Currency.choices)
+    cycle = models.CharField(max_length=5, choices=IntervalUnit.choices)
+    suggested_amount = models.DecimalField(max_digits=18, decimal_places=4)
+    suggested_anchor = models.DateField()
+    minimum = MoneyField(max_digits=18, decimal_places=4)
+    maximum = MoneyField(max_digits=18, decimal_places=4)
+    variable = models.BooleanField()
+    intervals = models.PositiveIntegerField()
+    matches = models.PositiveIntegerField()
+    score = models.CharField(max_length=6, choices=Score.choices)
+    status = models.CharField(max_length=8, choices=Decision.choices, default=Decision.PENDING)
+    revision = models.PositiveIntegerField(default=0)
+    matched_subscription = models.ForeignKey(Subscription, null=True, on_delete=models.SET_NULL)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["owner", "merchant", "currency"], name="candidate_once"
+            ),
+            models.UniqueConstraint(fields=["id", "owner", "currency"], name="candidate_scope"),
+            models.CheckConstraint(
+                condition=models.Q(status__in=Decision.values, score__in=Score.values)
+                & (models.Q(status=Decision.ACCEPTED) | models.Q(matched_subscription=None)),
+                name="candidate_decision",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    cycle__in=[IntervalUnit.WEEK, IntervalUnit.MONTH, IntervalUnit.YEAR],
+                    intervals__gte=1,
+                    matches__lte=models.F("intervals"),
+                    minimum__gt=0,
+                    suggested_amount__gte=models.F("minimum"),
+                    suggested_amount__lte=models.F("maximum"),
+                ),
+                name="candidate_terms",
+            ),
+        ]
+
+
 class ImportedTransaction(Entity):
+    candidate = models.ForeignKey(
+        DetectionCandidate, null=True, on_delete=models.SET_NULL, related_name="evidence"
+    )
     owner = models.ForeignKey(User, on_delete=models.CASCADE)
     batch = models.ForeignKey(ImportBatch, on_delete=models.CASCADE, related_name="operations")
     source_label = models.CharField(max_length=64)

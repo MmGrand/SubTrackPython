@@ -12,6 +12,7 @@
     <p>{% trans "Rows" %} · {{ batch.total }} &nbsp; {% trans "Errors" %} · {{ batch.invalid }} &nbsp; {% trans "Possible matches" %} · {{ batch.conflicts }}</p>
     {% if batch.confirmed %}
         <p>{% trans "Imported" %} · {{ batch.imported }} &nbsp; {% trans "Skipped" %} · {{ skip }}</p>
+        <a class="button" href="{% url 'imports:candidates' %}">{% trans "Recurring charges" %}</a>
     {% else %}
         <p>{% trans "Preview expires" %} · {{ batch.expires_at|date:"SHORT_DATETIME_FORMAT" }}</p>
         <p>{% trans "Without external IDs, separate transactions may look identical. Check matches before importing. Keeping a match creates a separate transaction." %}</p>

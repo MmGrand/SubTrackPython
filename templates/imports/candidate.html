@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Review charges" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1 class="recurring-name">{{ candidate.merchant }}</h1>
+    <a class="secondary-button" href="{% url 'imports:candidates' %}?status={{ candidate.status }}">{% trans "Recurring charges" %}</a>
+</header>
+<section class="card workspace-panel csv-panel">
+    <h2>{{ candidate.get_cycle_display }} · {{ candidate.get_score_display }}</h2>
+    <p>{% trans "Estimated next date" %} · {{ candidate.suggested_anchor|date:"SHORT_DATE_FORMAT" }}</p>
+    {% if candidate.suggested_anchor < today %}<p>{% trans "That date has passed. Check the proposed date before saving." %}</p>{% endif %}
+    <p>{% trans "Matching intervals" %} · {{ candidate.matches }} / {{ candidate.intervals }} ({{ window.0 }}–{{ window.1 }} {% trans "days apart" %})</p>
+    <p>{% trans "Median charge" %} · {{ candidate.suggested_amount|floatformat:"-4" }} {{ candidate.currency }}<br>
+        {% trans "Range" %} · {{ candidate.minimum|floatformat:"-4" }}–{{ candidate.maximum|floatformat:"-4" }} {{ candidate.currency }}
+        {% if candidate.variable %} · {% trans "Variable amount" %}{% endif %}</p>
+    <p>{% trans "Each date counts once. Confidence is low for a single annual interval or under 90% matches. It is high with at least four intervals, all matching, and a range within 15% of the median. Otherwise it is medium." %}</p>
+    <p>{% trans "Check the statement before deciding. Creating a subscription adds planned dates only. Linking keeps your existing terms." %}</p>
+    {% if candidate.status == "pending" %}
+        <div class="actions">
+            <a class="button" href="{% url 'imports:create' candidate.pk %}">{% trans "New subscription" %}</a>
+            <form method="post" action="{% url 'imports:reject' candidate.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="revision" value="{{ candidate.revision }}">
+                <button class="secondary-button">{% trans "Dismiss suggestion" %}</button>
+            </form>
+        </div>
+        {% if subscriptions %}
+            <form class="link-existing" action="{% url 'imports:link' candidate.pk %}" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="revision" value="{{ candidate.revision }}">
+                <label for="subscription">{% trans "Existing subscription" %}</label>
+                <select id="subscription" name="subscription" required>
+                    <option value="">{% trans "Select a subscription" %}</option>
+                    {% for item in subscriptions %}<option value="{{ item.pk }}">{{ item.name }} · {{ item.amount|floatformat:"-4" }} {{ item.currency }} · {{ item.category }}</option>{% endfor %}
+                </select>
+                <button class="secondary-button">{% trans "Link subscription" %}</button>
+            </form>
+        {% endif %}
+    {% else %}
+        <p>{{ candidate.get_status_display }}</p>
+        {% if candidate.matched_subscription_id %}
+            <a class="button" href="{% url 'subscriptions:detail' candidate.matched_subscription_id %}">{% trans "View subscription" %}</a>
+        {% endif %}
+    {% endif %}
+</section>
+<section class="card workspace-panel csv-panel">
+    <h2>{% trans "Source transactions" %} · {{ page.paginator.count }}</h2>
+    <ul class="workspace-list">
+        {% for row in page %}
+            <li>
+                <div class="csv-data">
+                    <small>{{ row.transaction_date|date:"SHORT_DATE_FORMAT" }} · <a href="{% url 'imports:detail' row.batch_id %}">{{ row.batch.label }}</a> · {% trans "Line" %} {{ row.line }}</small>
+                    <strong>{{ row.raw_description }}</strong>
+                    <p>{{ row.amount|floatformat:"-4" }} {{ row.currency }}</p>
+                </div>
+            </li>
+        {% endfor %}
+    </ul>
+    {% include "imports/pages.html" %}
+</section>
+{% endblock %}

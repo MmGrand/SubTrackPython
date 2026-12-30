@@ -17,7 +17,7 @@
 | ST-08 | Dashboard, аналитика и прогноз | ST-05, ST-06, ST-07 | P0 | DONE |
 | ST-09 | Уведомления/worker | ST-05, ST-02 | P0 | DONE |
 | ST-10 | CSV preview/import | ST-02, ST-03 | P0 | DONE |
-| ST-11 | Выявление регулярности | ST-10, ST-04, ST-05 | P0 | TODO |
+| ST-11 | Выявление регулярности | ST-10, ST-04, ST-05 | P0 | DONE |
 | ST-12 | Экспорт, приватность и управление данными | ST-07, ST-09, ST-10, ST-11 | P0 | TODO |
 | ST-13 | UI polish и локализация | ST-02–ST-12 | P1 | TODO |
 | ST-14 | Security, тесты и устойчивость | ST-01–ST-13 | P1 | TODO |
@@ -69,6 +69,8 @@ ST-02 и ST-03 DONE. Цель — проверить и подтвердить �
 Importer, mapping/wizard, robust format/limits, valid/invalid preview, explicit partial confirmation, batch fingerprint and dedup, idempotency, privacy TTL + delete, synthetic fixtures. Проверки: UTF8/BOM/CP1251, delimiters, ambiguous date/decimal/direction, 20k + oversized, invalid rows, repeated and overlapping imports, same row duplicates, two owner isolation, no raw file persistence.
 
 ### ST-11 — Выявление регулярности (P0; ST-10,04,05)
+ST-10, ST-04 и ST-05 DONE. Цель — проверить регулярные списания по операциям и принять решение о подписке. План — алгоритм §5, миграция и пересчёт, действия владельца, интерфейс RU/EN, T09, браузер, полный прогон и отчёт.
+
 Pure Python algorithm as §5; score/evidence, candidates view, manual edit/accept/reject/link, detection explainability, conflict/dedup/transaction. Проверки: fixture weekly/monthly/annual/false positives/variable/credit/currency; ambiguous merchant not auto merged; duplicate accept, rejection with no new evidence; no fact created. Demo workflow import -> candidate -> subscription -> calendar.
 
 ### ST-12 — Экспорт, приватность и управление данными (P0; ST-07,09,10,11)
@@ -407,3 +409,33 @@ SMTP допускает повтор после неопределённого �
 Первый `uv sync --locked` вернул 1 из-за доступа к кэшу вне песочницы, первый `docker compose ps` — 1 из-за доступа к Docker API. Повторы с доступом успешны. При разработке исправлены замечания Ruff и mypy. В первом браузерном прогоне код 1 из-за выбора кнопки раскрытия вместо отправки формы в локальном сценарии. После уточнения селектора обе локали прошли. Сценарий Chrome и синтетическая выписка находятся в игнорируемом `.tools`. При навигации сервер тестов сообщал о закрытии отдельных соединений.
 
 Локальная проверка закончена. Удалённый CI — PENDING. Следующий ID ST-11, статус TODO. Требуется отдельное поручение владельца.
+
+## Отчёт ST-11
+
+**ST-11 DONE** · ST-10, ST-04, ST-05 DONE · IN_PROGRESS → REVIEW → DONE · ветка `feature/ST-11`.
+
+После подтверждения CSV в разделе «Регулярные списания» видны недельные, месячные и годовые кандидаты. Карточка показывает операции с источниками, совпавшие интервалы, медиану, диапазон, уверенность и прогноз. Можно изменить предложение и создать подписку, связать с существующей либо отклонить. Сохраняются решения и ревизии для защиты от повторного и устаревшего POST. Создание подписки и планов атомарно. Удаление партии пересчитывает оставшиеся данные и сохраняет подписки. Реальные оплаты отмечает пользователь.
+
+Изменены `apps/imports/` (алгоритм, пересчёт, хранение, сервисы, формы, маршруты и страницы), формы и возврат из создания категории в `apps/subscriptions/`, шаблоны импорта и подписки, `static/css/base.css`, RU/EN PO и MO, тесты `tests/unit/test_detection.py` и `tests/integration/test_candidates.py`, README, ADR и backlog. Миграции `imports.0002_detection` и `0003_existing_imports` создают схему и пересчитывают подтверждённые операции ST-10. Новых зависимостей нет.
+
+Windows, Python 3.14.11, PostgreSQL 17 в локальном Compose. Локально использованы `.tools/uv.exe`, кэш `.tools/cache`, для Django и pytest префикс `uv run --locked --env-file .env`.
+
+| Команда | Код и результат |
+|---|---|
+| `uv sync --locked`, `ruff check .`, `ruff format --check .`, `mypy` | 0 каждая, 81 файл mypy |
+| `python manage.py check`, `makemigrations --check --dry-run`, `migrate --plan`, `migrate --noinput`, `migrate --check`, `showmigrations imports`, `compilemessages -i .venv -i .tools` | 0 каждая, обе миграции применены |
+| `pytest tests/unit/test_detection.py tests/integration/test_candidates.py -q --tb=short --show-capture=no` | 0, 32 теста T09/T10, включая границы, права, дубли, гонки, откат, пересчёт и календарь |
+| `pytest .tools/test_st11_db.py -s -q --tb=short -p no:cacheprovider --show-capture=no` | 0, обновление с синтетической историей ST-10 и замер на 20 000 строк |
+| `pytest .tools/test_browser11.py -q -s --tb=short --show-capture=no -p no:cacheprovider` | 0, Chrome RU/EN с JS и без, 360/768/1440 px, загрузка → подтверждение → кандидат → подписка → календарь, удаление выписки, проверка ширины и раскрытых списков с клавиатуры |
+| `pytest --cov --cov-report=term-missing -q --tb=short -p no:cacheprovider --show-capture=no` | 0, Windows, 298 тестов, 96%, выявление и пересчёт по 100%, представления кандидатов 95% |
+| `docker compose up --build --wait`, `docker compose ps` | 0 каждая, все четыре сервиса healthy |
+| `docker compose exec -T web python manage.py migrate --check`, `showmigrations imports`, `docker compose exec -T worker python manage.py run_jobs`, `check_worker` | 0 каждая, обе миграции установлены, worker success |
+| Проверка через `docker compose exec -T web python -c` с urllib.request | 0, GET /health/live и /health/ready по 200 |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short --show-capture=no` | 0, Linux, 298 тестов, 96% |
+| `git diff --check`, `git diff --cached --check` | 0 каждая |
+
+Замер без покрытия от разбора CSV до завершения транзакции импорта и пересчёта на Windows — 6,49 с для 20 000 синтетических операций, 4 000 кандидатов по пять списаний. Ориентир 30 с. Передача файла и время пользователя исключены. На чистой тестовой PostgreSQL миграции применены при запуске pytest. Локальные сценарии Chrome и замера находятся в игнорируемом `.tools`. При навигации сервер тестов сообщал о закрытии отдельных соединений.
+
+Первые запуски создания ветки (128), синхронизации uv (2) и Docker (1) столкнулись с ограничениями песочницы. Повторы с доступом успешны. При разработке исправлены конфликт имён с обработчиком спорных строк ST-10, ожидание теста об удалении при сохранении трёх дат и замечания Ruff/mypy. Поиск требует точного нормализованного названия. Одинаковые названия разных услуг требуют проверки исходных операций.
+
+Удалённый CI — PENDING. Следующий ID ST-12, статус TODO. Требуется отдельное поручение владельца.

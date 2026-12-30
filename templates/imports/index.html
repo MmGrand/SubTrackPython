@@ -3,7 +3,10 @@
 {% block title %}{% trans "CSV imports" %} · SubTrack{% endblock %}
 {% block layout %}overview workspace{% endblock %}
 {% block content %}
-<header class="page-heading"><h1>{% trans "CSV imports" %}</h1></header>
+<header class="page-heading">
+    <h1>{% trans "CSV imports" %}</h1>
+    <a class="secondary-button" href="{% url 'imports:candidates' %}">{% trans "Recurring charges" %}</a>
+</header>
 <section class="card workspace-panel form-card csv-panel">
     <h2 tabindex="-1">{% if mapping %}{% trans "Match columns" %}{% else %}{% trans "Upload a statement" %}{% endif %}</h2>
     <p>{% trans "CSV only, up to 5 MiB and 20,000 transactions. Remove sensitive columns before uploading. The file stays in memory during parsing. Preview data expires after 24 hours. Confirmed transactions, including descriptions and IDs, stay until you delete them." %}</p>

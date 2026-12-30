@@ -1,6 +1,5 @@
 from datetime import datetime, timedelta
 from decimal import Decimal
-from unicodedata import normalize
 from uuid import UUID
 
 from django.db import transaction
@@ -10,8 +9,19 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.subscriptions.models import Subscription
+from apps.subscriptions.services import lock_subscription, save_subscription
 
-from .models import ImportBatch, ImportedTransaction, PreviewRow
+from .candidates import Group, refresh
+from .detection import merchant
+from .models import (
+    Decision,
+    DetectionCandidate,
+    Direction,
+    ImportBatch,
+    ImportedTransaction,
+    PreviewRow,
+)
 from .parser import digest
 
 
@@ -118,13 +128,21 @@ def operation(batch: ImportBatch, row: PreviewRow) -> ImportedTransaction:
         line=row.line,
         match_key=row.match_key,
         dedup_key=digest("copy", batch.pk.hex, row.line) if row.disputed else row.dedup_key,
-        normalized_merchant=" ".join(normalize("NFKC", description).casefold().split()),
+        normalized_merchant=merchant(description),
         transaction_date=data["transaction_date"],
         raw_description=description,
         amount=Decimal(data["amount"]),
         currency=data["currency"],
         direction=data["direction"],
         external_id=data["external_id"],
+    )
+
+
+def debit_groups(batch: ImportBatch) -> set[Group]:
+    return set(
+        batch.operations.filter(owner_id=batch.owner_id, direction=Direction.DEBIT)
+        .values_list("normalized_merchant", "currency")
+        .distinct()
     )
 
 
@@ -173,6 +191,7 @@ def confirm(
     batch.expires_at = None
     batch.save(update_fields=["imported", "expires_at"])
     batch.rows.all().delete()
+    refresh(owner.pk, debit_groups(batch), added=True)
     return batch
 
 
@@ -181,7 +200,9 @@ def remove(owner: User, pk: UUID, confirmed: bool) -> None:
     batch = locked(owner, pk)
     if batch.confirmed != confirmed:
         raise Http404
+    affected = debit_groups(batch) if confirmed else set()
     batch.delete()
+    refresh(owner.pk, affected, added=False)
 
 
 @transaction.atomic
@@ -191,3 +212,42 @@ def cleanup(cutoff: datetime, **kwargs: object) -> None:
     )
     ids = list(expired.values_list("pk", flat=True))
     ImportBatch.objects.filter(pk__in=ids, expires_at__isnull=False).delete()
+
+
+class DecisionConflict(Exception):
+    """The displayed evidence or decision is stale."""
+
+
+@transaction.atomic
+def resolve_candidate(
+    owner: User,
+    pk: UUID,
+    revision: int,
+    *,
+    draft: Subscription | None = None,
+    link: UUID | None = None,
+) -> Subscription | None:
+    lock_owner(owner)
+    item = get_object_or_404(DetectionCandidate.objects.select_for_update(), owner=owner, pk=pk)
+    if item.status == Decision.ACCEPTED:
+        matched = item.matched_subscription_id
+        if matched and (draft is not None or link == matched):
+            return get_object_or_404(Subscription, owner=owner, pk=matched)
+        raise DecisionConflict
+    if item.status != Decision.PENDING or revision != item.revision:
+        raise DecisionConflict
+
+    subscription = None
+    if draft is not None:
+        if not draft._state.adding or draft.owner_id != owner.pk or link is not None:
+            raise Http404
+        subscription = save_subscription(owner, draft, timezone.localdate())
+    elif link:
+        subscription = lock_subscription(owner, link)
+        if subscription.archived_at:
+            raise Http404
+    item.matched_subscription = subscription
+    item.status = Decision.ACCEPTED if subscription else Decision.REJECTED
+    item.revision += 1
+    item.save(update_fields=["matched_subscription", "status", "revision"])
+    return subscription
