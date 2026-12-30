@@ -1069,3 +1069,273 @@ msgstr "A payment is due on %(date)s."
 
 msgid "Open Notifications in SubTrack for details."
 msgstr "Open Notifications in SubTrack for details."
+
+msgid "Source label"
+msgstr "Source label"
+
+msgid "Primary"
+msgstr "Primary"
+
+msgid "Use a nickname for the bank or account. Never enter an account number."
+msgstr "Use a nickname for the bank or account. Never enter an account number."
+
+msgid "Encoding"
+msgstr "Encoding"
+
+msgid "Column separator"
+msgstr "Column separator"
+
+msgid "Semicolon"
+msgstr "Semicolon"
+
+msgid "Comma"
+msgstr "Comma"
+
+msgid "Tab"
+msgstr "Tab"
+
+msgid "Statement (.csv)"
+msgstr "Statement (.csv)"
+
+msgid "Use a short label containing letters."
+msgstr "Use a short label containing letters."
+
+msgid "Upload a plain CSV file."
+msgstr "Upload a plain CSV file."
+
+msgid "Transaction date"
+msgstr "Transaction date"
+
+msgid "Date format"
+msgstr "Date format"
+
+msgid "YYYY-MM-DD"
+msgstr "YYYY-MM-DD"
+
+msgid "DD.MM.YYYY"
+msgstr "DD.MM.YYYY"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Amount"
+msgstr "Amount"
+
+msgid "Decimal separator"
+msgstr "Decimal separator"
+
+msgid "Point"
+msgstr "Point"
+
+msgid "Currency column"
+msgstr "Currency column"
+
+msgid "Fixed currency"
+msgstr "Fixed currency"
+
+msgid "Direction"
+msgstr "Direction"
+
+msgid "Negative amounts are debits"
+msgstr "Negative amounts are debits"
+
+msgid "Positive amounts are debits"
+msgstr "Positive amounts are debits"
+
+msgid "Separate direction column"
+msgstr "Separate direction column"
+
+msgid "Direction column"
+msgstr "Direction column"
+
+msgid "Debit marker"
+msgstr "Debit marker"
+
+msgid "Credit marker"
+msgstr "Credit marker"
+
+msgid "External ID (optional)"
+msgstr "External ID (optional)"
+
+msgid "Use a different column for each field."
+msgstr "Use a different column for each field."
+
+msgid "Select either a currency column or one fixed currency."
+msgstr "Select either a currency column or one fixed currency."
+
+msgid "Select the direction column and enter two distinct markers."
+msgstr "Select the direction column and enter two distinct markers."
+
+msgid "Clear direction fields when using signed amounts."
+msgstr "Clear direction fields when using signed amounts."
+
+msgid "Debit"
+msgstr "Debit"
+
+msgid "Credit"
+msgstr "Credit"
+
+msgid "Unexpected number of columns."
+msgstr "Unexpected number of columns."
+
+msgid "Invalid or future date."
+msgstr "Invalid or future date."
+
+msgid "Description must contain 1–256 characters."
+msgstr "Description must contain 1–256 characters."
+
+msgid "Unsupported currency."
+msgstr "Unsupported currency."
+
+msgid "Check the amount, decimal separator and currency precision."
+msgstr "Check the amount, decimal separator and currency precision."
+
+msgid "Unknown direction or negative amount in column mode."
+msgstr "Unknown direction or negative amount in column mode."
+
+msgid "External ID exceeds 256 characters."
+msgstr "External ID exceeds 256 characters."
+
+msgid "Choose a CSV file up to 5 MiB."
+msgstr "Choose a CSV file up to 5 MiB."
+
+msgid "The file exceeds 20,000 data rows."
+msgstr "The file exceeds 20,000 data rows."
+
+msgid "Check the encoding, delimiter and CSV quoting."
+msgstr "Check the encoding, delimiter and CSV quoting."
+
+msgid "Choose the correct delimiter and provide unique, nonempty headers."
+msgstr "Choose the correct delimiter and provide unique, nonempty headers."
+
+msgid "The file contains no transactions."
+msgstr "The file contains no transactions."
+
+msgid "Choose exactly one CSV file."
+msgstr "Choose exactly one CSV file."
+
+msgid "File or settings changed. Read the headers again."
+msgstr "File or settings changed. Read the headers again."
+
+msgid "This file was already imported for this source."
+msgstr "This file was already imported for this source."
+
+msgid "The preview changed. Review it again."
+msgstr "The preview changed. Review it again."
+
+msgid "Review the current matches and confirm the number of skipped rows."
+msgstr "Review the current matches and confirm the number of skipped rows."
+
+msgid "Delete import"
+msgstr "Delete import"
+
+msgid "Cancel preview"
+msgstr "Cancel preview"
+
+msgid "All transactions in this import will be permanently deleted."
+msgstr "All transactions in this import will be permanently deleted."
+
+msgid "All preview rows and choices will be deleted."
+msgstr "All preview rows and choices will be deleted."
+
+msgid "Delete permanently"
+msgstr "Delete permanently"
+
+msgid "CSV imports"
+msgstr "CSV imports"
+
+msgid "Import result"
+msgstr "Import result"
+
+msgid "Preview"
+msgstr "Preview"
+
+msgid "Rows"
+msgstr "Rows"
+
+msgid "Errors"
+msgstr "Errors"
+
+msgid "Possible matches"
+msgstr "Possible matches"
+
+msgid "Imported"
+msgstr "Imported"
+
+msgid "Preview expires"
+msgstr "Preview expires"
+
+msgid "Without external IDs, separate transactions may look identical. Check matches before importing. Keeping a match creates a separate transaction."
+msgstr "Without external IDs, separate transactions may look identical. Check matches before importing. Keeping a match creates a separate transaction."
+
+msgid "Default for all matches on all pages"
+msgstr "Default for all matches on all pages"
+
+msgid "Decide individually"
+msgstr "Decide individually"
+
+msgid "Skip"
+msgstr "Skip"
+
+msgid "Keep"
+msgstr "Keep"
+
+msgid "Line"
+msgstr "Line"
+
+msgid "Match in history"
+msgstr "Match in history"
+
+msgid "Repeated in this file"
+msgstr "Repeated in this file"
+
+msgid "Use group choice"
+msgstr "Use group choice"
+
+msgid "No rows in this selection."
+msgstr "No rows in this selection."
+
+msgid "Save choices"
+msgstr "Save choices"
+
+msgid "Save a choice for every match before confirming."
+msgstr "Save a choice for every match before confirming."
+
+msgid "Ready to import"
+msgstr "Ready to import"
+
+msgid "I agree to skip these rows"
+msgstr "I agree to skip these rows"
+
+msgid "Confirm import"
+msgstr "Confirm import"
+
+msgid "Match columns"
+msgstr "Match columns"
+
+msgid "Upload a statement"
+msgstr "Upload a statement"
+
+msgid "CSV only, up to 5 MiB and 20,000 transactions. Remove sensitive columns before uploading. The file stays in memory during parsing. Preview data expires after 24 hours. Confirmed transactions, including descriptions and IDs, stay until you delete them."
+msgstr "CSV only, up to 5 MiB and 20,000 transactions. Remove sensitive columns before uploading. The file stays in memory during parsing. Preview data expires after 24 hours. Confirmed transactions, including descriptions and IDs, stay until you delete them."
+
+msgid "Select the same file again to preview it."
+msgstr "Select the same file again to preview it."
+
+msgid "Choose one currency or its column. For a direction column, use positive amounts and enter both markers exactly as written."
+msgstr "Choose one currency or its column. For a direction column, use positive amounts and enter both markers exactly as written."
+
+msgid "Preview transactions"
+msgstr "Preview transactions"
+
+msgid "Start over"
+msgstr "Start over"
+
+msgid "Read headers"
+msgstr "Read headers"
+
+msgid "Import history"
+msgstr "Import history"
+
+msgid "No statements yet."
+msgstr "No statements yet."

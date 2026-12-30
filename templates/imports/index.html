@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "CSV imports" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading"><h1>{% trans "CSV imports" %}</h1></header>
+<section class="card workspace-panel form-card csv-panel">
+    <h2 tabindex="-1">{% if mapping %}{% trans "Match columns" %}{% else %}{% trans "Upload a statement" %}{% endif %}</h2>
+    <p>{% trans "CSV only, up to 5 MiB and 20,000 transactions. Remove sensitive columns before uploading. The file stays in memory during parsing. Preview data expires after 24 hours. Confirmed transactions, including descriptions and IDs, stay until you delete them." %}</p>
+    <form id="csv-form" class="filters csv-grid" method="post" enctype="multipart/form-data" novalidate
+          {% if mapping %}action="{% url 'imports:preview' %}"{% else %}data-csv-headers action="{% url 'imports:headers' %}"{% endif %}>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form.visible_fields %}
+            <div>{{ field.label_tag }}{{ field }}{{ field.errors }}
+                {% if field.help_text %}<small id="{{ field.auto_id }}_helptext" class="helptext">{{ field.help_text }}</small>{% endif %}
+            </div>
+        {% endfor %}
+        {% if mapping %}
+            <input type="hidden" name="token" value="{{ token }}">
+            <p data-reselect>{% trans "Select the same file again to preview it." %}</p>
+            <p>{% trans "Choose one currency or its column. For a direction column, use positive amounts and enter both markers exactly as written." %}</p>
+            {{ mapping.as_div }}
+            <footer class="actions">
+                <button class="button">{% trans "Preview transactions" %}</button>
+                <a href="{% url 'imports:index' %}">{% trans "Start over" %}</a>
+            </footer>
+        {% else %}
+            <footer><button class="button">{% trans "Read headers" %}</button></footer>
+        {% endif %}
+    </form>
+</section>
+<section class="card workspace-panel csv-panel">
+    <h2>{% trans "Import history" %}</h2>
+    <ul class="workspace-list">
+        {% for batch in page %}
+            <li>
+                <a href="{% url 'imports:detail' batch.pk %}"><strong>{{ batch.label }}</strong> · {{ batch.created_at|date:"SHORT_DATETIME_FORMAT" }}</a>
+                {% if batch.confirmed %}{% trans "Imported" %} · {{ batch.imported }} / {{ batch.total }}{% else %}{% trans "Preview" %} · {{ batch.total }}{% endif %}
+            </li>
+        {% empty %}<li>{% trans "No statements yet." %}</li>{% endfor %}
+    </ul>
+    {% include "imports/pages.html" %}
+</section>
+{% endblock %}

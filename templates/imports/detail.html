@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "CSV imports" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<header class="page-heading">
+    <h1>{% if batch.confirmed %}{% trans "Import result" %}{% else %}{% trans "Preview" %}{% endif %}</h1>
+    <a class="secondary-button" href="{% url 'imports:index' %}">{% trans "CSV imports" %}</a>
+</header>
+<section class="card workspace-panel csv-panel">
+    <h2>{{ batch.label }} · {{ batch.created_at|date:"SHORT_DATETIME_FORMAT" }}</h2>
+    <p>{% trans "Rows" %} · {{ batch.total }} &nbsp; {% trans "Errors" %} · {{ batch.invalid }} &nbsp; {% trans "Possible matches" %} · {{ batch.conflicts }}</p>
+    {% if batch.confirmed %}
+        <p>{% trans "Imported" %} · {{ batch.imported }} &nbsp; {% trans "Skipped" %} · {{ skip }}</p>
+    {% else %}
+        <p>{% trans "Preview expires" %} · {{ batch.expires_at|date:"SHORT_DATETIME_FORMAT" }}</p>
+        <p>{% trans "Without external IDs, separate transactions may look identical. Check matches before importing. Keeping a match creates a separate transaction." %}</p>
+        <nav class="actions">
+            <a class="secondary-button" href="?" {% if not request.GET.filter %}aria-current="page"{% endif %}>{% trans "All" %}</a>
+            <a class="secondary-button" href="?filter=errors" {% if request.GET.filter == 'errors' %}aria-current="page"{% endif %}>{% trans "Errors" %}</a>
+            <a class="secondary-button" href="?filter=conflicts" {% if request.GET.filter == 'conflicts' %}aria-current="page"{% endif %}>{% trans "Possible matches" %}</a>
+        </nav>
+    {% endif %}
+    <form id="csv-choices" method="post" action="{% url 'imports:choices' batch.pk %}{% querystring page=page.number %}">
+        {% csrf_token %}
+        <input type="hidden" name="revision" value="{{ batch.revision }}">
+        {% if batch.conflicts and not batch.confirmed %}
+            <div class="csv-choice">
+                <label for="group">{% trans "Default for all matches on all pages" %}</label>
+                <select id="group" name="decision">
+                    <option value="">{% trans "Decide individually" %}</option>
+                    <option value="skip" {% if batch.decision == 'skip' %}selected{% endif %}>{% trans "Skip" %}</option>
+                    <option value="keep" {% if batch.decision == 'keep' %}selected{% endif %}>{% trans "Keep" %}</option>
+                </select>
+            </div>
+        {% endif %}
+        <ul class="workspace-list">
+            {% for row in page %}
+                <li>
+                    <div class="csv-data">
+                        <small>{% trans "Line" %} {{ row.line }}</small>
+                        {% if row.errors %}
+                            <ul class="errorlist">{% for error in row.errors %}<li>{{ error }}</li>{% endfor %}</ul>
+                        {% elif batch.confirmed %}
+                            <strong>{{ row.raw_description }}</strong>
+                            <p>{{ row.transaction_date|date:"SHORT_DATE_FORMAT" }} · {{ row.get_direction_display }} · {{ row.amount|floatformat:"-4" }} {{ row.currency }}</p>
+                            {% if row.external_id %}<small>ID · {{ row.external_id }}</small>{% endif %}
+                        {% else %}
+                            <strong>{{ row.data.raw_description }}</strong>
+                            <p>{{ row.data.transaction_date|date:"SHORT_DATE_FORMAT" }} · {{ row.data.direction }} · {{ row.data.amount|floatformat:"-4" }} {{ row.data.currency }}</p>
+                            {% if row.data.external_id %}<small>ID · {{ row.data.external_id }}</small>{% endif %}
+                            {% if row.existing %}<p>{% trans "Match in history" %}</p>{% endif %}
+                            {% if row.repeated %}<p>{% trans "Repeated in this file" %}</p>{% endif %}
+                        {% endif %}
+                    </div>
+                    {% if row.disputed %}
+                        <div class="csv-choice">
+                            <label for="row_{{ row.line }}">{% trans "Line" %} {{ row.line }}</label>
+                            <select id="row_{{ row.line }}" name="row_{{ row.line }}">
+                                <option value="">{% trans "Use group choice" %}</option>
+                                <option value="skip" {% if row.decision == 'skip' %}selected{% endif %}>{% trans "Skip" %}</option>
+                                <option value="keep" {% if row.decision == 'keep' %}selected{% endif %}>{% trans "Keep" %}</option>
+                            </select>
+                        </div>
+                    {% endif %}
+                </li>
+            {% empty %}<li>{% trans "No rows in this selection." %}</li>{% endfor %}
+        </ul>
+        {% if batch.conflicts and not batch.confirmed %}
+            <button type="submit" formnovalidate class="secondary-button">{% trans "Save choices" %}</button>
+        {% endif %}
+    </form>
+    {% include "imports/pages.html" %}
+</section>
+<section class="card workspace-panel csv-panel">
+    {% if unresolved %}
+        <p>{% trans "Save a choice for every match before confirming." %}</p>
+    {% elif not batch.confirmed %}
+        <p>{% trans "Ready to import" %} · {{ ready }} &nbsp; {% trans "Skipped" %} · {{ skip }}</p>
+        {% if ready %}
+            {% if skip %}<label class="actions"><input type="checkbox" form="csv-choices" required name="skip" value="{{ skip }}">{% trans "I agree to skip these rows" %} ({{ skip }})</label>{% endif %}
+            <button class="button" type="submit" form="csv-choices" formaction="{% url 'imports:confirm' batch.pk %}">{% trans "Confirm import" %} ({{ ready }})</button>
+        {% endif %}
+    {% endif %}
+    <a class="secondary-button" href="{% url 'imports:delete' batch.pk %}">{% if batch.confirmed %}{% trans "Delete import" %}{% else %}{% trans "Cancel preview" %}{% endif %}</a>
+</section>
+{% endblock %}

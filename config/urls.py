@@ -7,6 +7,7 @@ from apps.subscriptions import payment_views
 from apps.subscriptions import views as subscriptions
 
 urlpatterns = [
+    path("imports/", include("apps.imports.urls")),
     path("", views.home, name="home"),
     path("accounts/", include("apps.accounts.urls")),
     path("analytics/", views.analysis, name="analytics"),

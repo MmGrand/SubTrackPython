@@ -240,3 +240,34 @@ function enhanceSelect(select) {
 
 setupExample();
 document.querySelectorAll("select").forEach(enhanceSelect);
+
+// Keep the selected file in the browser while the server validates the headers.
+const statementForm = document.querySelector("[data-csv-headers]");
+if (statementForm) {
+    statementForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = event.submitter;
+        button.disabled = true;
+        try {
+            const response = await fetch(statementForm.action, {
+                method: "POST", body: new FormData(statementForm),
+            });
+            const page = new DOMParser().parseFromString(await response.text(), "text/html");
+            const next = page.querySelector("#csv-form");
+            if (!next) {
+                document.querySelector("main").replaceChildren(...page.querySelector("main").childNodes);
+                return;
+            }
+            if (next.querySelector("[name=token]")) {
+                next.querySelector("[name=statement]").replaceWith(statementForm.elements.statement);
+                next.querySelector("[data-reselect]").hidden = true;
+            }
+            statementForm.replaceWith(next);
+            next.querySelectorAll("select").forEach(enhanceSelect);
+            next.querySelector("h2, .errorlist, input[type=file]").focus();
+        } catch {
+            button.disabled = false;
+            statementForm.submit();
+        }
+    }, {once: true});
+}
