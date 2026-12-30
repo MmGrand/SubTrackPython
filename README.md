@@ -176,6 +176,20 @@ date;description;amount;external_id
 
 Для T08 и T10 выполните `uv run --locked --env-file .env pytest tests/unit/test_csv.py tests/integration/test_imports.py -q -s`.
 
+## Регулярные списания (ST-11)
+
+После обновления выполните `uv run --locked --env-file .env python manage.py migrate` и перезапустите web и worker или запустите `docker compose up --build --wait`. Миграция `imports.0002_detection` добавляет кандидатов и связи, `0003_existing_imports` обрабатывает подтверждённые операции ST-10.
+
+1. Подтвердите импорт CSV. В результате или в истории импорта откройте [Регулярные списания](/imports/candidates/). Для проверки подойдут три синтетических списания по 10 USD у одного продавца за 10 октября, 10 ноября и 10 декабря прошлого года.
+2. Откройте продавца. Сверьте даты, суммы и источники. Для примера ожидаются месячный цикл, два подходящих интервала из двух, медиана 10 USD и дата 10 января. Если дата прошла, форма предлагает ближайшую дату цикла начиная с локального сегодня.
+3. Создайте подписку, проверив название, категорию, сумму, валюту, интервал и первую дату. Откройте календарь на выбранный месяц. Появятся плановые события в пределах горизонта ST-05. Оплату отмечайте отдельно. При привязке к существующей подписке сохраняются её условия. Отклонённое предложение возвращается на проверку при появлении новой даты списания и сохранении регулярности.
+
+**Как определяется регулярность.** Сравниваем только списания владельца по точному продавцу и валюте во всех источниках. Применяем NFKC, casefold, сворачиваем пробелы, считаем U+200B пробелом. Удаляем одно отдельное начальное слово `payment`, `платёж`, `платеж` или `оплата`, если за ним есть название. Цифры и знаки сохраняем. Похожие описания могут остаться раздельными. Одинаковые названия разных услуг могут совпасть, поэтому сверяйте операции.
+
+Для недели (6–8 дней) и месяца (25–35) нужны три разные даты. Для года (350–380) достаточно двух. Учитываем интервалы между соседними датами, требуется от 80% совпадений. При единственном годовом интервале или доле ниже 90% уверенность низкая. При четырёх и более интервалах, полном совпадении и стабильной цене уверенность высокая. В остальных случаях средняя. Разброс свыше 15% медианы отмечаем как переменную сумму. Медиану всех списаний для формы округляем HALF_UP до точности валюты. Следующую дату считаем от последней даты списания с ограничением по концу месяца.
+
+Удаление выписки пересчитывает оставшиеся операции. Кандидат, у которого больше нет регулярности, исчезает. Подписка и её календарь сохраняются. Проверка T09 — `uv run --locked --env-file .env pytest tests/unit/test_detection.py tests/integration/test_candidates.py`.
+
 ## Разработка через uv
 
 Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) версии 0.14.0. Python 3.14.11 закреплён в `.python-version`. Создайте `.env` по инструкции выше.
@@ -253,6 +267,8 @@ Forecasts sum pending charges from today for 30 local dates and 12 calendar mont
 ST-09 adds [Notifications](http://127.0.0.1:8000/notifications/) and reminder settings. Run migrations and start the worker after upgrading. The default is an in-app reminder one day ahead. Email is opt-in. Select one or more of 1, 3 or 7 days. Only 09:00 local slots after creation or resumption and activation count. A restart catches up the latest missed slot per future event. Trial expiry takes priority over payment. Use `python manage.py run_jobs` for one pass and `python manage.py check_worker` to check the latest heartbeat and final SMTP failures. Inspect local mail at http://127.0.0.1:8025/. SMTP uses at-least-once delivery with up to five attempts. A crash after SMTP acceptance may produce a duplicate with the same Message-ID.
 
 ST-10 adds the CSV wizard at `/imports/`. Apply `imports.0001_initial` and restart web and worker. Use UTF-8 (optional BOM) or Windows-1251, comma, semicolon or tab, up to 5 MiB and 20,000 data records. Remove sensitive fields first. Select a source nickname and map the headers. Without JavaScript, choose the same file again. Select the date format, decimal mark, currency and debit convention. Save group or individual decisions for possible duplicates and explicitly agree to any skipped rows. The original file is parsed in memory. Preview data expires after 24 hours and the worker removes it. Confirmed transactions, including descriptions and external IDs, remain until you delete their batch. A repeated file under the same source opens its original result.
+
+ST-11 adds [Recurring charges](/imports/candidates/). Run migrations through `imports.0003_existing_imports` to include previously confirmed statements. Review the debit dates, amounts and sources. Matching uses the exact normalized merchant and original currency across your sources. Each date counts once for intervals. The median includes every debit. A range above 15% of the median flags a variable price. Create a subscription after checking its terms, link an existing subscription or dismiss the suggestion. Creating a subscription schedules planned events. Confirm each actual payment separately. Removing an import recalculates suggestions and preserves subscriptions.
 
 ## Лицензия
 

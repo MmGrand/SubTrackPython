@@ -698,6 +698,9 @@ option:checked { background: var(--accent-soft); color: var(--accent-ink); }
 .csv-panel .csv-choice { display: grid; gap: .4rem; width: min(100%, 20rem); }
 .csv-data { display: grid; gap: .25rem; flex: 1 1 18rem; }
 .csv-data small { color: var(--muted); }
+.recurring-name, .csv-data, .form-card > p { overflow-wrap: anywhere; }
+.csv-panel .link-existing { display: grid; gap: .75rem; min-width: 0; max-width: 32rem; }
+.csv-panel .link-existing button { justify-self: start; }
 .csv-panel .actions, .csv-panel form + nav { margin-block: .8rem; }
 .csv-panel form + nav, .csv-panel .pagination { justify-content: center; }
 .csv-panel > a, .csv-panel > form > button { justify-self: start; }

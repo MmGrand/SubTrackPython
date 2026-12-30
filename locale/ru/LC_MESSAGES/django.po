@@ -1339,3 +1339,87 @@ msgstr "История импорта"
 
 msgid "No statements yet."
 msgstr "Выписок пока нет."
+
+msgid "Recurring charges"
+msgstr "Регулярные списания"
+
+msgid "Review status"
+msgstr "Статус проверки"
+
+msgid "These estimates use confirmed imports across all your sources. Review the charges before creating a subscription. Payments stay unconfirmed."
+msgstr "Расчёт учитывает подтверждённые операции из всех ваших источников. Перед созданием подписки проверьте списания. Факт оплаты вы отмечаете вручную."
+
+msgid "Estimated next date"
+msgstr "Предполагаемая дата списания"
+
+msgid "Variable amount"
+msgstr "Сумма меняется"
+
+msgid "Review charges"
+msgstr "Проверить списания"
+
+msgid "No recurring charges with this status."
+msgstr "Регулярных списаний с таким статусом пока нет."
+
+msgid "That date has passed. Check the proposed date before saving."
+msgstr "Эта дата уже прошла. Проверьте предложенную дату перед сохранением."
+
+msgid "Matching intervals"
+msgstr "Подходящие интервалы"
+
+msgid "days apart"
+msgstr "дн. между списаниями"
+
+msgid "Median charge"
+msgstr "Медиана списаний"
+
+msgid "Range"
+msgstr "Диапазон"
+
+msgid "Each date counts once. Confidence is low for a single annual interval or under 90% matches. It is high with at least four intervals, all matching, and a range within 15% of the median. Otherwise it is medium."
+msgstr "Каждую дату учитываем один раз. Для одного годового интервала или при совпадении менее 90% интервалов уверенность низкая. Если все интервалы совпали, их хотя бы четыре, а разброс сумм в пределах 15% медианы, уверенность высокая. В остальных случаях она средняя."
+
+msgid "Check the statement before deciding. Creating a subscription adds planned dates only. Linking keeps your existing terms."
+msgstr "Сверьте предположение с выпиской. При создании подписки в календарь попадут только планы. При привязке к существующей подписке её условия сохранятся."
+
+msgid "Dismiss suggestion"
+msgstr "Отклонить"
+
+msgid "Existing subscription"
+msgstr "Существующая подписка"
+
+msgid "Select a subscription"
+msgstr "Выберите подписку"
+
+msgid "Link subscription"
+msgstr "Связать с подпиской"
+
+msgid "View subscription"
+msgstr "Открыть подписку"
+
+msgid "Source transactions"
+msgstr "Исходные операции"
+
+msgid "The charges or decision changed. Review the current result."
+msgstr "Списания или решение изменились. Проверьте актуальные данные."
+
+msgid "Suggestion dismissed until another debit date appears."
+msgstr "Предложение отклонено до появления списания за другую дату."
+
+msgid "Awaiting review"
+msgstr "На проверке"
+
+msgid "Linked"
+msgstr "Связанные"
+
+msgid "Rejected"
+msgstr "Отклонённые"
+
+msgid "Low confidence"
+msgstr "Низкая уверенность"
+
+msgid "Medium confidence"
+msgstr "Средняя уверенность"
+
+msgid "High confidence"
+msgstr "Высокая уверенность"

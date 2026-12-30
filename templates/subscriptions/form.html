@@ -5,26 +5,35 @@
 {% block content %}
 <header class="page-heading">
     <h1>{% if editing %}{% trans "Edit subscription" %}{% else %}{% trans "New subscription" %}{% endif %}</h1>
-    <a href="{% url 'subscriptions:list' %}">{% trans "All subscriptions" %}</a>
+    {% if candidate %}
+        <a href="{% url 'imports:candidate' candidate.pk %}">{% trans "Review charges" %}</a>
+    {% else %}
+        <a href="{% url 'subscriptions:list' %}">{% trans "All subscriptions" %}</a>
+    {% endif %}
 </header>
 <section class="card form-card workspace-panel">
+    {% if candidate %}
+        <p>{{ candidate.merchant }} · {{ candidate.currency }} · {% trans "Estimated next date" %} {{ candidate.suggested_anchor|date:"SHORT_DATE_FORMAT" }}</p>
+        {% if overdue %}<p>{% trans "That date has passed. Check the proposed date before saving." %}</p>{% endif %}
+    {% endif %}
     {% if not has_categories and not editing and not form.is_bound %}
         <h2>{% trans "Create your first category" %}</h2>
         <p>{% trans "Each subscription needs a category. Choose a name and a color to get started." %}</p>
-        <a class="button" href="{% url 'category-new' %}?next=new">{% trans "New category" %}</a>
+        <a class="button" href="{% url 'category-new' %}?{% if candidate %}candidate={{ candidate.pk }}{% else %}next=new{% endif %}">{% trans "New category" %}</a>
     {% else %}
         <form class="terms-form" method="post" novalidate>
             {% csrf_token %}
+            {% if candidate %}<input type="hidden" name="revision" value="{{ candidate.revision }}">{% endif %}
             {{ form.non_field_errors }}
             {% for field in form %}
                 <div class="field-{{ field.name }}">
                     {{ field.as_field_group }}
-                    {% if field.name == "category" %}<a href="{% url 'category-new' %}?next=new">{% trans "New category" %}</a>{% endif %}
+                    {% if field.name == "category" %}<a href="{% url 'category-new' %}?{% if candidate %}candidate={{ candidate.pk }}{% else %}next=new{% endif %}">{% trans "New category" %}</a>{% endif %}
                 </div>
             {% endfor %}
             <footer class="actions">
                 <button class="button" type="submit">{% trans "Save subscription" %}</button>
-                <a class="secondary-button" href="{% if editing %}{% url 'subscriptions:detail' editing %}{% else %}{% url 'subscriptions:list' %}{% endif %}">{% trans "Back" %}</a>
+                <a class="secondary-button" href="{% if candidate %}{% url 'imports:candidate' candidate.pk %}{% elif editing %}{% url 'subscriptions:detail' editing %}{% else %}{% url 'subscriptions:list' %}{% endif %}">{% trans "Back" %}</a>
             </footer>
         </form>
     {% endif %}

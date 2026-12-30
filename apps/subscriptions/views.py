@@ -17,6 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 
 from apps.accounts.models import Currency, User
+from apps.imports.models import DetectionCandidate
 from apps.subscriptions import fx, selectors, services
 from apps.subscriptions.forms import (
     CategoryForm,
@@ -238,6 +239,13 @@ def categories(request: HttpRequest) -> HttpResponse:
 @transaction.atomic
 def category_form(request: HttpRequest, category_id: UUID | None = None) -> HttpResponse:
     owner = cast(User, request.user)
+    candidate_id = None
+    if not category_id and "candidate" in request.GET:
+        try:
+            candidate_id = UUID(request.GET["candidate"])
+        except ValueError:
+            raise Http404 from None
+        get_object_or_404(DetectionCandidate.objects.only("pk"), owner=owner, pk=candidate_id)
     if category_id:
         category = get_object_or_404(
             selectors.available_categories(owner).select_for_update(), pk=category_id
@@ -260,6 +268,8 @@ def category_form(request: HttpRequest, category_id: UUID | None = None) -> Http
             messages.success(request, _("Category saved."))
             if request.GET.get("next") == "new":
                 return redirect("subscriptions:new")
+            if candidate_id:
+                return redirect("imports:create", pk=candidate_id)
             return redirect("categories")
     return render(
         request,

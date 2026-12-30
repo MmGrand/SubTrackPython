@@ -1,11 +1,22 @@
+from datetime import date
 from typing import Any
 
 from django import forms
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Currency
+from apps.subscriptions.forms import SubscriptionForm
 
 from .parser import Mapping
+
+
+class CandidateSubscriptionForm(SubscriptionForm):
+    def clean_anchor_date(self) -> date:
+        anchor: date = self.cleaned_data["anchor_date"]
+        if anchor < timezone.localdate():
+            raise forms.ValidationError(_("Choose today or a later date."))
+        return anchor
 
 
 class UploadForm(forms.Form):

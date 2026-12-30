@@ -1339,3 +1339,87 @@ msgstr "Import history"
 
 msgid "No statements yet."
 msgstr "No statements yet."
+
+msgid "Recurring charges"
+msgstr "Recurring charges"
+
+msgid "Review status"
+msgstr "Review status"
+
+msgid "These estimates use confirmed imports across all your sources. Review the charges before creating a subscription. Payments stay unconfirmed."
+msgstr "These estimates use confirmed imports across all your sources. Review the charges before creating a subscription. Payments stay unconfirmed."
+
+msgid "Estimated next date"
+msgstr "Estimated next date"
+
+msgid "Variable amount"
+msgstr "Variable amount"
+
+msgid "Review charges"
+msgstr "Review charges"
+
+msgid "No recurring charges with this status."
+msgstr "No recurring charges with this status."
+
+msgid "That date has passed. Check the proposed date before saving."
+msgstr "That date has passed. Check the proposed date before saving."
+
+msgid "Matching intervals"
+msgstr "Matching intervals"
+
+msgid "days apart"
+msgstr "days apart"
+
+msgid "Median charge"
+msgstr "Median charge"
+
+msgid "Range"
+msgstr "Range"
+
+msgid "Each date counts once. Confidence is low for a single annual interval or under 90% matches. It is high with at least four intervals, all matching, and a range within 15% of the median. Otherwise it is medium."
+msgstr "Each date counts once. Confidence is low for a single annual interval or under 90% matches. It is high with at least four intervals, all matching, and a range within 15% of the median. Otherwise it is medium."
+
+msgid "Check the statement before deciding. Creating a subscription adds planned dates only. Linking keeps your existing terms."
+msgstr "Check the statement before deciding. Creating a subscription adds planned dates only. Linking keeps your existing terms."
+
+msgid "Dismiss suggestion"
+msgstr "Dismiss suggestion"
+
+msgid "Existing subscription"
+msgstr "Existing subscription"
+
+msgid "Select a subscription"
+msgstr "Select a subscription"
+
+msgid "Link subscription"
+msgstr "Link subscription"
+
+msgid "View subscription"
+msgstr "View subscription"
+
+msgid "Source transactions"
+msgstr "Source transactions"
+
+msgid "The charges or decision changed. Review the current result."
+msgstr "The charges or decision changed. Review the current result."
+
+msgid "Suggestion dismissed until another debit date appears."
+msgstr "Suggestion dismissed until another debit date appears."
+
+msgid "Awaiting review"
+msgstr "Awaiting review"
+
+msgid "Linked"
+msgstr "Linked"
+
+msgid "Rejected"
+msgstr "Rejected"
+
+msgid "Low confidence"
+msgstr "Low confidence"
+
+msgid "Medium confidence"
+msgstr "Medium confidence"
+
+msgid "High confidence"
+msgstr "High confidence"
