@@ -16,7 +16,7 @@
 | ST-07 | Мультивалютность | ST-05 | P0 | DONE |
 | ST-08 | Dashboard, аналитика и прогноз | ST-05, ST-06, ST-07 | P0 | DONE |
 | ST-09 | Уведомления/worker | ST-05, ST-02 | P0 | DONE |
-| ST-10 | CSV preview/import | ST-02, ST-03 | P0 | TODO |
+| ST-10 | CSV preview/import | ST-02, ST-03 | P0 | DONE |
 | ST-11 | Выявление регулярности | ST-10, ST-04, ST-05 | P0 | TODO |
 | ST-12 | Экспорт, приватность и управление данными | ST-07, ST-09, ST-10, ST-11 | P0 | TODO |
 | ST-13 | UI polish и локализация | ST-02–ST-12 | P1 | TODO |
@@ -64,6 +64,8 @@ ST-05 и ST-02 DONE. Цель — напоминать об оплате и за
 Notification/preferences/outbox, DB lock, scheduler, job run heartbeat, in-app + SMTP, Mailpit, TTL cleanup hook, retry/lease. Проверки: local 09:00, offsets, trial vs payment, disabled, due already paid, repeated run no duplicate in-app, SMTP fail/retry, crash recovery, concurrency, restart/catch-up. Документировать at-least-once email.
 
 ### ST-10 — CSV preview/import (P0; ST-02,03)
+ST-02 и ST-03 DONE. Цель — проверить и подтвердить операции из собственной выписки. План — ограниченная загрузка и сопоставление, предпросмотр, дедупликация, подтверждение и удаление, очистка через worker, T08/T10, браузер и полный прогон.
+
 Importer, mapping/wizard, robust format/limits, valid/invalid preview, explicit partial confirmation, batch fingerprint and dedup, idempotency, privacy TTL + delete, synthetic fixtures. Проверки: UTF8/BOM/CP1251, delimiters, ambiguous date/decimal/direction, 20k + oversized, invalid rows, repeated and overlapping imports, same row duplicates, two owner isolation, no raw file persistence.
 
 ### ST-11 — Выявление регулярности (P0; ST-10,04,05)
@@ -376,3 +378,32 @@ T06 на 10 USD каждый месяц и 120 USD каждый год с 31.01.
 При первом обращении к локальному кэшу uv песочница вернула 2, при проверке Docker без доступа к API — 1. Повторные проверки с доступом прошли. Исправлены замечания Ruff. Параллельное создание тестовой БД для Mailpit и интеграционных тестов дало 1 в первом прогоне Mailpit. Последовательный запуск прошёл. Вспомогательные проверки обновления, SMTP и браузера использовали синтетические данные и локальные сценарии в игнорируемом .tools. При навигации Chrome сервер тестов сообщал о закрытии отдельных соединений.
 
 SMTP допускает повтор после неопределённого ответа. К сигналу очистки preview можно подключить обработчик при реализации импорта. Удалённый CI — PENDING. Следующий ID ST-10, статус TODO. Требуется отдельное поручение владельца.
+
+## Отчёт ST-10
+
+**ST-10 DONE** · ST-02 и ST-03 DONE · IN_PROGRESS → REVIEW → DONE · ветка `feature/ST-10`, реализация `b6472ba`.
+
+В разделе «Импорт CSV» доступны загрузка, сопоставление столбцов, постраничный предпросмотр, фильтры ошибок и совпадений, групповое решение с исключениями по строкам, явное подтверждение и история. При частичном импорте требуется согласие с числом пропусков. Поддержаны отмена предпросмотра, удаление собственной партии и защита от параллельного и повторного подтверждения. Без банковского ID совпадения требуют проверки владельца. Срок предпросмотра — 24 часа. Исходный файл обрабатывается в памяти.
+
+Изменены `apps/imports/`, ограничение запросов аккаунта, подключение очистки ST-09, настройки и маршруты, навигация, `templates/imports/`, локальные CSS и JS, RU/EN PO и MO, тесты CSV, README, ADR и backlog. Миграция `imports.0001_initial` создаёт партии, временные строки, операции, ограничения и индексы. Проверены обновление после ST-09 и установка на чистую тестовую БД. Зависимости и lockfile прежние.
+
+Проверки на PostgreSQL 17.12. В Windows uv доступен как `.tools/uv.exe`. Для команд Django и pytest использован `uv run --locked --env-file .env`. В таблице коды итоговых запусков.
+
+| Команда | Код и результат |
+|---|---|
+| `uv sync --locked` | 0 |
+| `ruff check .`, `ruff format --check .`, `mypy` | 0 каждая, 76 файлов mypy |
+| `python manage.py check`, `makemigrations --check --dry-run`, `migrate --plan`, `migrate --noinput`, `migrate --check`, `compilemessages -i .venv -i .tools` | 0 каждая, миграция применена |
+| `pytest tests/unit/test_csv.py tests/integration/test_imports.py -q --tb=short -s -x -p no:cacheprovider` | 0, 41 тест T08/T10, включая границы файла и строк, повторы, гонки, IDOR, CSRF, TTL и удаление |
+| `pytest .tools/test_browser10.py -q -s --tb=short --show-capture=no -p no:cacheprovider` | 0, Chrome, RU/EN с JS и без, 360/768/1440 px, загрузка, столбцы, клавиатура и открытый список с JS, совпадения, подтверждение, результат и удаление, проверка ширины |
+| `pytest --cov --cov-report=term-missing -q --tb=short -p no:cacheprovider` | 0, Windows, 266 тестов, 96% |
+| `docker compose up --build --wait`, `docker compose ps` | 0 каждая, четыре сервиса healthy |
+| `docker compose exec -T web python manage.py migrate --check`, `showmigrations imports`, `docker compose exec -T worker python manage.py run_jobs`, `check_worker` | 0 каждая, сигнал очистки подключён, worker success |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short` | 0, Linux, 266 тестов, 96% |
+| `git diff --check`, `git diff --cached --check` | 0 каждая |
+
+Замер без покрытия на Windows, Python 3.14.11, PostgreSQL 17.12 в локальном Compose. Разбор, запись предпросмотра и подтверждение 20 000 синтетических строк с ID — 3,29 с при ориентире 30 с. Передача файла и время пользователя в замер не входят.
+
+Первый `uv sync --locked` вернул 1 из-за доступа к кэшу вне песочницы, первый `docker compose ps` — 1 из-за доступа к Docker API. Повторы с доступом успешны. При разработке исправлены замечания Ruff и mypy. В первом браузерном прогоне код 1 из-за выбора кнопки раскрытия вместо отправки формы в локальном сценарии. После уточнения селектора обе локали прошли. Сценарий Chrome и синтетическая выписка находятся в игнорируемом `.tools`. При навигации сервер тестов сообщал о закрытии отдельных соединений.
+
+Локальная проверка закончена. Удалённый CI — PENDING. Следующий ID ST-11, статус TODO. Требуется отдельное поручение владельца.

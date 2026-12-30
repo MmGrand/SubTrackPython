@@ -157,6 +157,25 @@ Worker вызывает `run_jobs` раз в минуту. Занятая бло
 
 Очередь обрабатывает до 100 писем за проход. После ошибок SMTP интервалы до следующих попыток составляют 1, 2, 4 и 8 минут. После пяти попыток статус `failed` завершает автоматические повторы. Просроченная аренда восстанавливается через 60 секунд. Доставка email — **at-least-once** в пределах срока и лимита попыток. Сбой после принятия письма SMTP до подтверждения в БД может вызвать повтор с тем же `Message-ID`. Отключение почты, оплата и пропуск отменяют ожидающую отправку при следующей проверке.
 
+## Импорт выписок (ST-10)
+
+После обновления примените `imports.0001_initial` через `uv run --locked --env-file .env python manage.py migrate` и перезапустите web и worker. В Compose достаточно `docker compose up --build --wait`. Откройте [Импорт CSV](http://127.0.0.1:8000/imports/). Для проверки используйте синтетические данные.
+
+1. Удалите лишние столбцы, реквизиты и секреты. Задайте короткую метку источника, например «Основной». Для разных счетов используйте разные метки. Выберите UTF-8 с BOM или без него либо Windows-1251, разделитель — точка с запятой, запятая или табуляция. Лимит — один CSV до 5 МиБ и 20 000 записей данных плюс строка уникальных непустых заголовков.
+2. Прочитайте заголовки. С отключённым JavaScript повторно выберите тот же файл при сопоставлении. Выберите столбцы даты, описания и суммы, формат ДД.ММ.ГГГГ или ГГГГ-ММ-ДД, точку или запятую, столбец валюты или общую валюту. Для знаковой суммы явно задайте знак списания. Для отдельного столбца направления укажите оба обозначения и используйте положительные суммы. По возможности сопоставьте стабильный внешний ID.
+3. Проверьте строки и номера ошибок. Возможные повторы сравниваются в рамках источника. Без ID одинаковые дата, описание, сумма, валюта и направление могут соответствовать разным операциям. Выберите действие для группы или по строкам и сохраните решения до перехода на другую страницу. Если выписка пересекается с новым импортом, проверьте изменившиеся совпадения ещё раз. При частичном импорте согласитесь с числом пропускаемых строк. Нажмите «Подтвердить импорт».
+4. В истории можно открыть результат, отменить предпросмотр или удалить партию с её операциями. Повторный импорт тех же байтов с той же меткой возвращает существующий результат. Исходный файл разбирается в памяти. Разобранные строки доступны 24 часа, затем worker удаляет их через `run_jobs`. Подтверждение сразу очищает предпросмотр. Сохранённые операции включают описание и внешний ID и хранятся до удаления пользователем. Для локальных проверок загрузки действуют лимиты на каждый этап мастера за 15 минут — 5 запросов на пользователя и 30 на IP.
+
+Синтетический пример для UTF-8 с разделителем `;`, общей валютой RUB и отрицательными списаниями
+
+```csv
+date;description;amount;external_id
+2024-02-29;Test cafe;-45.20;id01
+2024-03-01;Test refund;10.00;id02
+```
+
+Для T08 и T10 выполните `uv run --locked --env-file .env pytest tests/unit/test_csv.py tests/integration/test_imports.py -q -s`.
+
 ## Разработка через uv
 
 Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) версии 0.14.0. Python 3.14.11 закреплён в `.python-version`. Создайте `.env` по инструкции выше.
@@ -232,6 +251,8 @@ ST-08 adds Overview (`/dashboard/`) and Analytics (`/analytics/`). The dashboard
 Forecasts sum pending charges from today for 30 local dates and 12 calendar months, excluding the end boundary and listing overdue amounts separately. The monthly average uses active prices, billing intervals and 365.2425 days per year. Trials show the upcoming price separately until the first paid date. Original amounts and missing rates remain visible. Estimates use the latest manual rates. No schema change is required. Run `uv run --locked --env-file .env pytest tests/integration/test_analytics.py` for T06.
 
 ST-09 adds [Notifications](http://127.0.0.1:8000/notifications/) and reminder settings. Run migrations and start the worker after upgrading. The default is an in-app reminder one day ahead. Email is opt-in. Select one or more of 1, 3 or 7 days. Only 09:00 local slots after creation or resumption and activation count. A restart catches up the latest missed slot per future event. Trial expiry takes priority over payment. Use `python manage.py run_jobs` for one pass and `python manage.py check_worker` to check the latest heartbeat and final SMTP failures. Inspect local mail at http://127.0.0.1:8025/. SMTP uses at-least-once delivery with up to five attempts. A crash after SMTP acceptance may produce a duplicate with the same Message-ID.
+
+ST-10 adds the CSV wizard at `/imports/`. Apply `imports.0001_initial` and restart web and worker. Use UTF-8 (optional BOM) or Windows-1251, comma, semicolon or tab, up to 5 MiB and 20,000 data records. Remove sensitive fields first. Select a source nickname and map the headers. Without JavaScript, choose the same file again. Select the date format, decimal mark, currency and debit convention. Save group or individual decisions for possible duplicates and explicitly agree to any skipped rows. The original file is parsed in memory. Preview data expires after 24 hours and the worker removes it. Confirmed transactions, including descriptions and external IDs, remain until you delete their batch. A repeated file under the same source opens its original result.
 
 ## Лицензия
 
