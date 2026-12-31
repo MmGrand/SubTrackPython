@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Delete account" %} · SubTrack{% endblock %}
+{% block layout %}overview workspace{% endblock %}
+{% block content %}
+<section class="card workspace-panel compact form-card">
+    <h1>{% trans "Delete account" %}</h1>
+    <p>{{ user.email }}</p>
+    <p>{% trans "This permanently deletes your profile, subscriptions, payments, imports, reminders and queued emails. You will be signed out on every device. This cannot be undone." %}</p>
+    <p>{% trans "Backup copies expire within 30 days. Download your data first if you need a copy." %}</p>
+    <form method="post" class="reminders" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div>{{ form.password.as_field_group }}</div>
+        <div>
+            <label>{{ form.confirm }} {{ form.confirm.label }}</label>
+            {{ form.confirm.errors }}
+        </div>
+        <footer class="actions">
+            <button type="submit" class="button destructive">{% trans "Delete permanently" %}</button>
+            <a href="{% url 'settings' %}">{% trans "Back" %}</a>
+        </footer>
+    </form>
+</section>
+{% endblock %}

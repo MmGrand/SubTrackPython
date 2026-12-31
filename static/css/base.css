@@ -552,6 +552,13 @@ input[type=radio]:checked::after { content: ""; width: .5rem; height: .5rem; bor
 .account-row small { display: flex; align-items: center; gap: 4px; color: var(--success); margin-top: 4px; }
 .account-row small .icon { width: 16px; height: 16px; stroke-width: 2.4; }
 .account-panel .secondary-button { width: 100%; }
+.data-actions > a, #export > form { margin-top: 1rem; }
+.secondary-button.destructive { color: var(--danger); }
+.secondary-button.destructive:hover { border-color: var(--danger); background: #fff3f5; }
+#export fieldset { display: grid; gap: .5rem; min-width: 0; }
+.reminders label[for=id_password] { cursor: auto; }
+.reminders button.destructive { background: var(--danger); color: white; }
+.reminders button.destructive:hover { background: #8d1830; }
 
 /* Native fallback and progressively enhanced lists share the same control surface. */
 select, .combo-trigger {

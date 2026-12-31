@@ -8,6 +8,8 @@ from apps.accounts.forms import ResetForm
 app_name = "accounts"
 
 urlpatterns = [
+    path("export/", views.export_data, name="export"),
+    path("delete/", views.delete_account, name="delete"),
     path("signup/", views.signup, name="signup"),
     path(
         "verification-sent/",

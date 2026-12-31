@@ -59,6 +59,24 @@ class VerifyForm(forms.Form):
     )
 
 
+class ExportForm(VerifyForm):
+    format = forms.ChoiceField(
+        label=_("File format"),
+        widget=forms.RadioSelect,
+        initial="json",
+        choices=[
+            ("json", _("All my data (JSON)")),
+            ("subscriptions", _("Subscriptions (CSV)")),
+            ("payments", _("Payments (CSV)")),
+        ],
+    )
+    field_order = ["format", "password"]
+
+
+class DeleteAccountForm(VerifyForm):
+    confirm = forms.BooleanField(label=_("I understand that deletion is permanent."))
+
+
 if TYPE_CHECKING:
     ProfileModelForm = forms.ModelForm[Profile]
 else:
