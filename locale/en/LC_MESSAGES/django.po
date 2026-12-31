@@ -1423,3 +1423,51 @@ msgstr "Medium confidence"
 
 msgid "High confidence"
 msgstr "High confidence"
+
+msgid "File format"
+msgstr "File format"
+
+msgid "All my data (JSON)"
+msgstr "All my data (JSON)"
+
+msgid "Subscriptions (CSV)"
+msgstr "Subscriptions (CSV)"
+
+msgid "Payments (CSV)"
+msgstr "Payments (CSV)"
+
+msgid "I understand that deletion is permanent."
+msgstr "I understand that deletion is permanent."
+
+msgid "Incorrect password."
+msgstr "Incorrect password."
+
+msgid "Download my data"
+msgstr "Download my data"
+
+msgid "JSON includes imported transactions and unexpired previews. Each CSV includes all records, even archived subscriptions. Store the file privately."
+msgstr "JSON includes imported transactions and unexpired previews. Each CSV includes all records, even archived subscriptions. Store the file privately."
+
+msgid "Download file"
+msgstr "Download file"
+
+msgid "Manage data"
+msgstr "Manage data"
+
+msgid "Delete imports one at a time. We recalculate recurring charges and keep your subscriptions."
+msgstr "Delete imports one at a time. We recalculate recurring charges and keep your subscriptions."
+
+msgid "Delete account"
+msgstr "Delete account"
+
+msgid "We will recalculate recurring charges. Your subscriptions and payment history will be kept."
+msgstr "We will recalculate recurring charges. Your subscriptions and payment history will be kept."
+
+msgid "Export payments"
+msgstr "Export payments"
+
+msgid "This permanently deletes your profile, subscriptions, payments, imports, reminders and queued emails. You will be signed out on every device. This cannot be undone."
+msgstr "This permanently deletes your profile, subscriptions, payments, imports, reminders and queued emails. You will be signed out on every device. This cannot be undone."
+
+msgid "Backup copies expire within 30 days. Download your data first if you need a copy."
+msgstr "Backup copies expire within 30 days. Download your data first if you need a copy."

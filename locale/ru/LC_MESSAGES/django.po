@@ -1423,3 +1423,51 @@ msgstr "Средняя уверенность"
 
 msgid "High confidence"
 msgstr "Высокая уверенность"
+
+msgid "File format"
+msgstr "Формат файла"
+
+msgid "All my data (JSON)"
+msgstr "Все мои данные (JSON)"
+
+msgid "Subscriptions (CSV)"
+msgstr "Подписки (CSV)"
+
+msgid "Payments (CSV)"
+msgstr "Платежи (CSV)"
+
+msgid "I understand that deletion is permanent."
+msgstr "Я понимаю, что удаляю аккаунт безвозвратно."
+
+msgid "Incorrect password."
+msgstr "Неверный пароль."
+
+msgid "Download my data"
+msgstr "Скачать мои данные"
+
+msgid "JSON includes imported transactions and unexpired previews. Each CSV includes all records, even archived subscriptions. Store the file privately."
+msgstr "В JSON входят операции из выписок и доступные предпросмотры. В CSV попадут и архивные подписки, и связанные с ними платежи. Храните файл в защищённом месте."
+
+msgid "Download file"
+msgstr "Скачать файл"
+
+msgid "Manage data"
+msgstr "Управление данными"
+
+msgid "Delete imports one at a time. We recalculate recurring charges and keep your subscriptions."
+msgstr "В истории можно удалить отдельную партию импорта. Мы пересчитаем регулярные списания и сохраним подписки."
+
+msgid "Delete account"
+msgstr "Удалить аккаунт"
+
+msgid "We will recalculate recurring charges. Your subscriptions and payment history will be kept."
+msgstr "Мы пересчитаем регулярные списания. Подписки и история платежей сохранятся."
+
+msgid "Export payments"
+msgstr "Экспорт платежей"
+
+msgid "This permanently deletes your profile, subscriptions, payments, imports, reminders and queued emails. You will be signed out on every device. This cannot be undone."
+msgstr "Профиль, подписки, платежи, импорты, напоминания и письма в очереди будут удалены навсегда. Все сеансы завершатся. Отменить удаление невозможно."
+
+msgid "Backup copies expire within 30 days. Download your data first if you need a copy."
+msgstr "Срок хранения резервных копий — до 30 дней. Если вам нужны данные, скачайте их до удаления."

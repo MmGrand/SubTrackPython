@@ -28,5 +28,26 @@
         <div class="account-row"><span class="avatar" aria-hidden="true">{{ user.email|first|upper }}</span><div>{{ user.email }}<small>{% include "ui/icon.html" with name="check" %}{% trans "Email verified" %}</small></div></div>
         <a class="secondary-button" href="{% url 'accounts:password_reset' %}">{% include "ui/icon.html" with name="key" %}{% trans "Reset password" %}</a>
     </section>
+    <section class="card form-card preferences" id="export">
+        <h2>{% trans "Download my data" %}</h2>
+        <p>{% trans "JSON includes imported transactions and unexpired previews. Each CSV includes all records, even archived subscriptions. Store the file privately." %}</p>
+        <form action="{% url 'accounts:export' %}#export" method="post" class="reminders" novalidate>
+            {% csrf_token %}
+            {{ export_form.non_field_errors }}
+            <fieldset>
+                <legend>{{ export_form.format.label }}</legend>
+                {{ export_form.format.errors }}
+                {% for choice in export_form.format %}<label>{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}
+            </fieldset>
+            <div>{{ export_form.password.as_field_group }}</div>
+            <button type="submit" class="button">{% trans "Download file" %}</button>
+        </form>
+    </section>
+    <section class="card account-panel data-actions">
+        <h2>{% trans "Manage data" %}</h2>
+        <p>{% trans "Delete imports one at a time. We recalculate recurring charges and keep your subscriptions." %}</p>
+        <a class="secondary-button" href="{% url 'imports:index' %}#history">{% trans "Import history" %}</a>
+        <a class="secondary-button destructive" href="{% url 'accounts:delete' %}">{% trans "Delete account" %}</a>
+    </section>
 </div>
 {% endblock %}

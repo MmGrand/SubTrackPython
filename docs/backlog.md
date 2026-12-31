@@ -18,7 +18,7 @@
 | ST-09 | Уведомления/worker | ST-05, ST-02 | P0 | DONE |
 | ST-10 | CSV preview/import | ST-02, ST-03 | P0 | DONE |
 | ST-11 | Выявление регулярности | ST-10, ST-04, ST-05 | P0 | DONE |
-| ST-12 | Экспорт, приватность и управление данными | ST-07, ST-09, ST-10, ST-11 | P0 | TODO |
+| ST-12 | Экспорт, приватность и управление данными | ST-07, ST-09, ST-10, ST-11 | P0 | DONE |
 | ST-13 | UI polish и локализация | ST-02–ST-12 | P1 | TODO |
 | ST-14 | Security, тесты и устойчивость | ST-01–ST-13 | P1 | TODO |
 | ST-15 | Production deployment и release v1.0 | ST-14 | P1 | TODO |
@@ -74,6 +74,8 @@ ST-10, ST-04 и ST-05 DONE. Цель — проверить регулярные
 Pure Python algorithm as §5; score/evidence, candidates view, manual edit/accept/reject/link, detection explainability, conflict/dedup/transaction. Проверки: fixture weekly/monthly/annual/false positives/variable/credit/currency; ambiguous merchant not auto merged; duplicate accept, rejection with no new evidence; no fact created. Demo workflow import -> candidate -> subscription -> calendar.
 
 ### ST-12 — Экспорт, приватность и управление данными (P0; ST-07,09,10,11)
+ST-07, ST-09, ST-10 и ST-11 DONE. Цель — дать владельцу доступ к копии своих данных и управлению удалением. План — JSON v1 и два CSV, повторная проверка пароля, удаление аккаунта и сессий, ссылка на историю партий, карта данных, T10/T11 и полный прогон.
+
 JSON versioned schema (metadata + all user-owned entities, no password hashes/session tokens); CSV subscriptions/payments UTF-8 BOM; formula injection protection; settings export/delete with reauth via password + clear irreversible warning; delete imported data separately; cascade, invalidate sessions; privacy data map, retention/backup instructions, operator fields placeholders must be filled before public launch. Тест: export only own data, CSV malicious prefix safe, account delete data/sessions/outbox, batch delete leaves subscription.
 
 ### ST-13 — UI polish и локализация (P1; ST-02–12)
@@ -439,3 +441,30 @@ Windows, Python 3.14.11, PostgreSQL 17 в локальном Compose. Локал
 Первые запуски создания ветки (128), синхронизации uv (2) и Docker (1) столкнулись с ограничениями песочницы. Повторы с доступом успешны. При разработке исправлены конфликт имён с обработчиком спорных строк ST-10, ожидание теста об удалении при сохранении трёх дат и замечания Ruff/mypy. Поиск требует точного нормализованного названия. Одинаковые названия разных услуг требуют проверки исходных операций.
 
 Удалённый CI — PENDING. Следующий ID ST-12, статус TODO. Требуется отдельное поручение владельца.
+
+## Отчёт ST-12
+
+**ST-12 DONE** · ST-07, ST-09, ST-10 и ST-11 DONE · IN_PROGRESS → REVIEW → DONE · локальная ветка `feature/ST-12`.
+
+Из настроек владелец скачивает JSON v1 или CSV подписок и платежей. Страница платежей заранее выбирает нужный формат. Для обеих операций с аккаунтом требуется текущий пароль. Удаление дополнительно требует явного согласия, завершает сеансы и удаляет данные вместе с очередью напоминаний. По решению владельца ссылка на историю ведёт к удалению отдельных партий. При этом сохраняются подписки и платежи.
+
+Изменены `apps/accounts/{exports,forms,middleware,services,urls,views}.py`, шаблоны accounts (profile, delete), imports (index, delete), payments/index, `static/css/base.css`, RU/EN `django.po` и `django.mo`, `tests/integration/test_data.py`, README, ADR, backlog и [карта данных](privacy.md). Новых миграций и зависимостей нет.
+
+Windows, Python 3.14.11, Django 5.2.20, PostgreSQL 17.12. Локальный uv — `.tools/uv.exe`, кэш `.tools/cache`. Команды после sync выполнялись через `uv run --locked --env-file .env`. В таблице приведены коды выхода последних прогонов.
+
+| Команда | Код и результат |
+| --- | --- |
+| `uv sync --locked` | 0 |
+| `ruff check .`, `ruff format --check .`, `mypy` | 0 каждая, 83 исходных файла mypy |
+| `python manage.py check`, `makemigrations --check --dry-run`, `migrate --check`, `compilemessages -i .venv -i .tools` | 0 каждая, схема актуальна, обе локали скомпилированы |
+| `pytest tests/integration/test_data.py -q --tb=short -p no:cacheprovider --show-capture=no --durations=2` | 0, 21 проверка T10/T11, включая 20 000 синтетических операций, изоляцию, CSRF, пароль и лимиты, откат, два конкурентных удаления и worker |
+| `pytest --cov --cov-report=term-missing -q --tb=short --show-capture=no -p no:cacheprovider` | 0, 319 тестов на Windows, 96%, миграции с чистой тестовой PostgreSQL |
+| `pytest .tools/test_browser12.py -s -q --tb=short -p no:cacheprovider --show-capture=no` | 0, Chrome RU/EN, JS включён и отключён, 360/768/1440 px, переход из платежей, выбор с клавиатуры, история, подтверждение удаления, проверка ширины |
+| `docker compose up --build --wait`, `docker compose exec -T web python manage.py migrate --check`, `docker compose exec -T worker python manage.py check_worker` | 0 каждая, все сервисы healthy, worker success |
+| `Invoke-RestMethod` для `/health/live`, `/health/ready` | 0 каждая, оба ответа ok |
+| `docker compose exec -T web pytest --cov --cov-report=term-missing -q --tb=short --show-capture=no -p no:cacheprovider` | 0, Linux, 319 тестов, 96% |
+| `git diff --check` | 0 |
+
+Песочница первоначально ограничила создание ветки (128), чтение кэша uv (2), доступ к Docker (1) и соединение с Chrome (1). Повторы с разрешённым доступом успешны. Исправлены замечания Ruff и mypy. Временный сценарий Chrome находится в игнорируемом каталоге .tools. При навигации тестовый сервер отметил закрытие отдельных соединений браузером.
+
+Проверка сессий при удалении требует чтения таблицы сессий. Письмо, уже переданное SMTP, может дойти. Оператор заполняет контактные поля и проверяет соблюдение 30-дневной политики резервных копий до публичного запуска. Удалённый CI — PENDING. Следующий ID ST-13, статус TODO. Требуется отдельное поручение владельца.

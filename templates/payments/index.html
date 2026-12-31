@@ -8,7 +8,10 @@
     {% if calendar %}
         <a class="secondary-button" href="{% url 'payments' %}{% querystring month=None page=None %}">{% trans "Payments" %}</a>
     {% else %}
+        <div class="actions">
         <a class="secondary-button" href="{% url 'payments' %}{% querystring by='payment' status='paid' page=None %}">{% trans "Payment history" %}</a>
+        <a class="secondary-button" href="{% url 'settings' %}?format=payments#export">{% trans "Export payments" %}</a>
+        </div>
     {% endif %}
 </header>
 <section class="card workspace-panel">

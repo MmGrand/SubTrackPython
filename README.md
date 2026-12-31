@@ -190,6 +190,14 @@ date;description;amount;external_id
 
 Удаление выписки пересчитывает оставшиеся операции. Кандидат, у которого больше нет регулярности, исчезает. Подписка и её календарь сохраняются. Проверка T09 — `uv run --locked --env-file .env pytest tests/unit/test_detection.py tests/integration/test_candidates.py`.
 
+## Мои данные (ST-12)
+
+В [настройках](/settings/#export) выберите JSON со всеми данными, CSV подписок или CSV платежей. Введите текущий пароль и нажмите «Скачать файл». В разделе «Платежи» ссылка на экспорт заранее выбирает CSV всех событий, включая планы и пропуски. Храните выгрузки в защищённом месте. Для точных значений и истории условий используйте JSON.
+
+Чтобы удалить одну выписку, откройте [историю импорта](/imports/#history) и выберите партию. Подписки и история платежей сохранятся. Для удаления аккаунта откройте настройки, прочитайте предупреждение, введите пароль и подтвердите удаление. Все сеансы завершатся. [Карта данных, форматы и сроки хранения](docs/privacy.md).
+
+Для проверки ST-12 на локальной PostgreSQL выполните `uv run --locked --env-file .env pytest tests/integration/test_data.py -q`. Изменений схемы нет.
+
 ## Разработка через uv
 
 Установите [uv](https://docs.astral.sh/uv/getting-started/installation/) версии 0.14.0. Python 3.14.11 закреплён в `.python-version`. Создайте `.env` по инструкции выше.
@@ -269,6 +277,8 @@ ST-09 adds [Notifications](http://127.0.0.1:8000/notifications/) and reminder se
 ST-10 adds the CSV wizard at `/imports/`. Apply `imports.0001_initial` and restart web and worker. Use UTF-8 (optional BOM) or Windows-1251, comma, semicolon or tab, up to 5 MiB and 20,000 data records. Remove sensitive fields first. Select a source nickname and map the headers. Without JavaScript, choose the same file again. Select the date format, decimal mark, currency and debit convention. Save group or individual decisions for possible duplicates and explicitly agree to any skipped rows. The original file is parsed in memory. Preview data expires after 24 hours and the worker removes it. Confirmed transactions, including descriptions and external IDs, remain until you delete their batch. A repeated file under the same source opens its original result.
 
 ST-11 adds [Recurring charges](/imports/candidates/). Run migrations through `imports.0003_existing_imports` to include previously confirmed statements. Review the debit dates, amounts and sources. Matching uses the exact normalized merchant and original currency across your sources. Each date counts once for intervals. The median includes every debit. A range above 15% of the median flags a variable price. Create a subscription after checking its terms, link an existing subscription or dismiss the suggestion. Creating a subscription schedules planned events. Confirm each actual payment separately. Removing an import recalculates suggestions and preserves subscriptions.
+
+ST-12 adds password-protected downloads in [Settings](/settings/#export). Choose the complete JSON v1 snapshot or a UTF-8 CSV of subscriptions or payments. The payments shortcut selects the entire payment schedule and history. Keep downloads private. In [Import history](/imports/#history), remove individual batches while keeping subscriptions. Deleting your account requires a password and explicit confirmation, permanently removes your records and signs you out on all devices. See the [data map and backup policy](docs/privacy.md).
 
 ## Лицензия
 

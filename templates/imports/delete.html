@@ -7,6 +7,7 @@
     <h1>{% if batch.confirmed %}{% trans "Delete import" %}{% else %}{% trans "Cancel preview" %}{% endif %}</h1>
     <p>{{ batch.label }} · {{ batch.created_at|date:"SHORT_DATETIME_FORMAT" }}</p>
     <p>{% if batch.confirmed %}{% trans "All transactions in this import will be permanently deleted." %} ({{ batch.imported }}){% else %}{% trans "All preview rows and choices will be deleted." %}{% endif %}</p>
+    {% if batch.confirmed %}<p>{% trans "We will recalculate recurring charges. Your subscriptions and payment history will be kept." %}</p>{% endif %}
     <form method="post" class="actions">
         {% csrf_token %}
         <button class="button" name="delete" value="{% if batch.confirmed %}confirmed{% else %}preview{% endif %}">{% trans "Delete permanently" %}</button>
