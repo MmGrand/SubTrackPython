@@ -8,7 +8,7 @@ lint:
 	uv run --locked ruff format --check .
 
 types:
-	uv run --locked mypy
+	uv run --locked --group browser mypy
 
 check:
 	uv run --locked --env-file .env python manage.py check

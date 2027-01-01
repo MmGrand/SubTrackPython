@@ -12,3 +12,5 @@ uv-tool.zip
 htmlcov
 staticfiles
 test-results
+tests/browser
+docs/ui

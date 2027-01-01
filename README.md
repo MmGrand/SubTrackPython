@@ -223,13 +223,14 @@ uv run --locked --env-file .env python manage.py runserver
 Полный набор проверок:
 
 ```powershell
-uv sync --locked
+uv sync --locked --group browser
+uv run --locked --group browser playwright install --only-shell chromium
 uv run --locked ruff check .
 uv run --locked ruff format --check .
-uv run --locked mypy
+uv run --locked --group browser mypy
 uv run --locked --env-file .env python manage.py check
 uv run --locked --env-file .env python manage.py makemigrations --check --dry-run
-uv run --locked --env-file .env pytest --cov --cov-report=term-missing
+uv run --locked --group browser --env-file .env pytest --cov --cov-report=term-missing
 ```
 
 На Unix с Make используйте `make checks`, `make up`, `make down`. Для тестов требуется настоящая PostgreSQL; pytest-django создаёт отдельную тестовую базу. В CI применяется собственный контейнер PostgreSQL.
@@ -244,11 +245,25 @@ uv run --locked --env-file .env pytest --cov --cov-report=term-missing
 
 Гостевая главная иллюстрирует учёт платежей на шести вымышленных подписках. Попробуйте выбрать категорию, найти подписку через Ctrl+K или раскрыть строку с датой списания. С отключённым JavaScript видны все строки примера и доступны обычные формы Django. Для проверки настроек откройте список часовых поясов, введите часть названия города, выберите вариант стрелками и Enter, сохраните настройки. Escape закрывает список без изменения выбранного значения.
 
+### ST-13 · Playwright и axe
+
+[Визуальная проверка и снимки интерфейса](docs/ui/README.md) охватывают RU и EN. Для T12 и T15 запустите PostgreSQL и установите отдельную группу `browser`. Тесты используют временную БД, локальный Chromium, синтетическую выписку и почту в памяти Django.
+
+```powershell
+uv sync --locked --group browser
+uv run --locked --group browser playwright install --only-shell chromium
+uv run --locked --group browser --env-file .env pytest tests/browser
+```
+
+Для полного прогона с браузером используйте `uv run --locked --group browser --env-file .env pytest --cov --cov-report=term-missing`. Без Playwright pytest пропускает браузерный модуль. В Linux для установки системных библиотек Chromium добавьте `--with-deps` к `playwright install`, как в CI.
+
 ## CI
 
 Workflow `.github/workflows/ci.yml` запускает проверки и Compose smoke на pull request и push в `main`. После первой публикации владелец включает защиту `main` в GitHub Settings → Rules → Rulesets: обязательный review PR, обязательные checks `checks` и `compose-smoke`, запрет force push и удаления ветки.
 
 ## English
+
+ST-13 adds a [visual checklist and screenshots](docs/ui/README.md). With PostgreSQL running, install Chromium with `uv run --locked --group browser playwright install --only-shell chromium`, then run `uv run --locked --group browser --env-file .env pytest tests/browser`. The suite covers Russian and English, keyboard operation, local axe checks and form submissions with JavaScript disabled.
 
 SubTrack is a personal recurring-payment tracker under development. ST-01 provides the Django foundation, PostgreSQL, a development Compose stack with Mailpit, a scheduling worker and CI. ST-02 adds email signup and verification, sign-in/sign-out, password recovery, a dashboard empty state and RU/EN profile settings with an IANA time zone and base currency.
 
