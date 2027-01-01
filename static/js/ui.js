@@ -68,7 +68,7 @@ function enhanceSelect(select) {
         || select.querySelector("optgroup, option:disabled")) return;
 
     const labels = Array.from(select.labels);
-    const name = labels.map(label => label.textContent.trim()).join(" ");
+    const name = labels.map(label => label.textContent.trim().replace(/:$/, "")).join(" ");
     if (!name) return;
     const combo = document.createElement("div");
     combo.className = "combo";
@@ -82,6 +82,7 @@ function enhanceSelect(select) {
     for (const attr of ["aria-invalid", "aria-describedby"]) {
         if (select.hasAttribute(attr)) trigger.setAttribute(attr, select.getAttribute(attr));
     }
+    if (select.required) trigger.setAttribute("aria-required", "true");
     const popup = document.createElement("div");
     popup.className = "combo-popup";
     popup.hidden = true;
@@ -94,7 +95,7 @@ function enhanceSelect(select) {
     const search = document.createElement("input");
     search.type = "search";
     search.autocomplete = "off";
-    search.placeholder = document.documentElement.lang === "ru" ? "Поиск" : "Search";
+    search.placeholder = document.body.dataset.search;
     search.setAttribute("aria-label", search.placeholder + " · " + name);
     search.setAttribute("role", "combobox");
     search.setAttribute("aria-autocomplete", "list");
@@ -104,11 +105,15 @@ function enhanceSelect(select) {
     if (searchable) popup.append(search);
     const empty = document.createElement("p");
     empty.setAttribute("role", "status");
-    empty.textContent = document.documentElement.lang === "ru" ? "Совпадений нет" : "No results";
+    empty.textContent = document.body.dataset.noResults;
     empty.hidden = true;
     popup.append(list, empty);
     combo.append(trigger, popup);
 
+    // Keep focus on the combobox until the option's click has committed the choice.
+    list.addEventListener("mousedown", event => {
+        if (event.target.closest("[role=option]")) event.preventDefault();
+    });
     const options = Array.from(select.options, (option, index) => {
         const row = document.createElement("li");
         row.textContent = option.label;
@@ -139,8 +144,8 @@ function enhanceSelect(select) {
         }
         active.classList.add("highlight");
         focusTarget.setAttribute("aria-activedescendant", row.id);
-        const above = Math.floor((list.clientHeight / row.offsetHeight - 1) / 2);
-        list.scrollTop = row.offsetTop - list.offsetTop - Math.max(0, above) * row.offsetHeight;
+        // Rows with long names can wrap to different heights.
+        list.scrollTop = row.offsetTop - list.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
     }
 
     function filter() {
@@ -241,33 +246,45 @@ function enhanceSelect(select) {
 setupExample();
 document.querySelectorAll("select").forEach(enhanceSelect);
 
-// Keep the selected file in the browser while the server validates the headers.
-const statementForm = document.querySelector("[data-csv-headers]");
-if (statementForm) {
-    statementForm.addEventListener("submit", async event => {
-        event.preventDefault();
-        const button = event.submitter;
-        button.disabled = true;
-        try {
-            const response = await fetch(statementForm.action, {
-                method: "POST", body: new FormData(statementForm),
-            });
-            const page = new DOMParser().parseFromString(await response.text(), "text/html");
-            const next = page.querySelector("#csv-form");
-            if (!next) {
-                document.querySelector("main").replaceChildren(...page.querySelector("main").childNodes);
-                return;
-            }
-            if (next.querySelector("[name=token]")) {
-                next.querySelector("[name=statement]").replaceWith(statementForm.elements.statement);
-                next.querySelector("[data-reselect]").hidden = true;
-            }
-            statementForm.replaceWith(next);
-            next.querySelectorAll("select").forEach(enhanceSelect);
-            next.querySelector("h2, .errorlist, input[type=file]").focus();
-        } catch {
-            button.disabled = false;
-            statementForm.submit();
-        }
-    }, {once: true});
+// Start correction at the first visible invalid control, including enhanced selects.
+const invalid = document.querySelector("main [aria-invalid=true]:not([hidden]), main .errorlist.nonfield");
+if (invalid) {
+    if (invalid.matches(".errorlist")) invalid.tabIndex = -1;
+    invalid.focus();
 }
+
+// Keep the selected file in the browser while the server validates the headers.
+document.addEventListener("submit", async event => {
+    const statementForm = event.target;
+    if (!statementForm.matches("[data-csv-headers]")) return;
+    event.preventDefault();
+    const button = statementForm.querySelector("button[type=submit]");
+    if (button.disabled) return;
+    button.disabled = true;
+    statementForm.querySelector("[data-csv-status]").textContent = statementForm.dataset.csvHeaders;
+    try {
+        const response = await fetch(statementForm.action, {
+            method: "POST", body: new FormData(statementForm),
+        });
+        const page = new DOMParser().parseFromString(await response.text(), "text/html");
+        const next = page.querySelector("#csv-upload");
+        if (!next) {
+            const main = document.querySelector("main");
+            main.replaceChildren(...page.querySelector("main").childNodes);
+            main.focus();
+            return;
+        }
+        if (next.querySelector("[name=token]")) {
+            next.querySelector("[name=statement]").replaceWith(statementForm.elements.statement);
+            next.querySelector("[data-reselect]").hidden = true;
+        }
+        statementForm.closest("#csv-upload").replaceWith(next);
+        next.querySelectorAll("select").forEach(enhanceSelect);
+        const error = next.querySelector(".errorlist");
+        if (error) error.tabIndex = -1;
+        (error || next.querySelector("h2")).focus();
+    } catch {
+        button.disabled = false;
+        if (statementForm.isConnected) statementForm.submit();
+    }
+});

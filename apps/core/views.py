@@ -21,8 +21,8 @@ def home(request: HttpRequest) -> HttpResponse:
         return redirect("dashboard")
     # A self-contained, localized illustration for visitors, separate from account data.
     categories = {
-        "health": {"label": _("Health"), "amount": "1 490"},
-        "leisure": {"label": _("Entertainment"), "amount": "1 198"},
+        "health": {"label": _("Health"), "amount": "1490"},
+        "leisure": {"label": _("Entertainment"), "amount": "1198"},
         "work": {"label": _("Work"), "amount": "989"},
         "education": {"label": _("Education"), "amount": "813"},
     }
@@ -30,7 +30,7 @@ def home(request: HttpRequest) -> HttpResponse:
         ("cinema", _("Cinema"), "leisure", 12, "799"),
         ("music", _("Music"), "leisure", 15, "399"),
         ("cloud", _("Cloud storage"), "work", 18, "299"),
-        ("fitness", _("Fitness"), "health", 21, "1 490"),
+        ("fitness", _("Fitness"), "health", 21, "1490"),
         ("design", _("Design studio"), "work", 24, "690"),
         ("books", _("Library"), "education", 28, "813"),
     ]

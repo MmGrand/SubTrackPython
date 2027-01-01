@@ -19,7 +19,7 @@
 <section class="metrics" aria-label="{% trans 'Example for May' %}">
     <article class="card metric">
         <h2>{% include "ui/icon.html" with name="money" %}{% trans "Monthly spending" %}</h2>
-        <strong class="metric-value">4 490 <span>₽</span></strong>
+        <strong class="metric-value">{{ 4490|floatformat:"0g" }} <span>₽</span></strong>
         <p class="metric-note">{% trans "May" %}</p>
         <svg class="trend" viewBox="0 0 260 65" preserveAspectRatio="none" aria-hidden="true">
             <defs>
@@ -50,11 +50,11 @@
             <span>10</span><span>11</span><b>12</b><span>13</span><span>14</span><span>15</span><span>16</span>
         </div>
     </article>
-    <aside class="promo">
+    <section class="promo">
         <div class="mini-brand">{% include "ui/icon.html" with name="spark" %}SubTrack</div>
         <h2>{% trans "Your payment tracker" %}</h2>
         <a href="#guide">{% trans "Learn more" %}{% include "ui/icon.html" with name="arrow" %}</a>
-    </aside>
+    </section>
 </section>
 <div class="report-grid">
     <section class="card renewals" id="subscriptions" tabindex="-1">
@@ -78,7 +78,7 @@
                         <summary>
                             {% include "ui/service.html" %}
                             <span class="service-name"><strong>{{ item.name }}</strong><small>{% blocktrans with day=item.day %}May {{ day }}{% endblocktrans %}</small></span>
-                            <span class="price"><strong>{{ item.amount }} ₽</strong><small>{% trans "Monthly" %}</small></span>
+                            <span class="price"><strong>{{ item.amount|floatformat:"0g" }} ₽</strong><small>{% trans "Monthly" %}</small></span>
                             {% include "ui/icon.html" with name="chevron" %}
                         </summary>
                         <dl class="payment-detail">
@@ -101,12 +101,12 @@
             <div><h2>{% trans "Spending by category" %}</h2><p>{% trans "Share of monthly spending" %}</p></div>
         </header>
         <div class="donut" aria-hidden="true">
-            <strong>4 490 ₽</strong>
+            <strong>{{ 4490|floatformat:"0g" }} ₽</strong>
             <small>{% trans "per month" %}</small>
         </div>
         <ul class="legend" role="list">
             {% for group in categories %}
-                <li class="{{ group.key }}"><span>{{ group.label }}</span><strong>{{ group.amount }} ₽</strong></li>
+                <li class="{{ group.key }}"><span>{{ group.label }}</span><strong>{{ group.amount|floatformat:"0g" }} ₽</strong></li>
             {% endfor %}
         </ul>
     </section>

@@ -1471,3 +1471,12 @@ msgstr "Профиль, подписки, платежи, импорты, нап
 
 msgid "Backup copies expire within 30 days. Download your data first if you need a copy."
 msgstr "Срок хранения резервных копий — до 30 дней. Если вам нужны данные, скачайте их до удаления."
+
+msgid "No results"
+msgstr "Совпадений нет"
+
+msgid "MM/DD/YYYY"
+msgstr "ДД.ММ.ГГГГ"
+
+msgid "Reading headers…"
+msgstr "Чтение заголовков…"

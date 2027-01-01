@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="{% static 'css/base.css' %}">
     <script defer src="{% static 'js/ui.js' %}"></script>
 </head>
-<body>
+<body data-search="{% trans 'Search' %}" data-no-results="{% trans 'No results' %}">
     <a class="skip-link" href="#main-content">{% trans "Skip to content" %}</a>
     <div class="shell">
         <header class="sidebar">
@@ -59,7 +59,7 @@
                 {% endif %}
             </nav>
             {% if user.is_authenticated %}
-                <a class="identity" href="{% url 'settings' %}">
+                <a class="identity" aria-label="{% trans 'My profile' %} · {{ user.email }}" href="{% url 'settings' %}">
                     <span class="avatar" aria-hidden="true">{{ user.email|first|upper }}</span>
                     <span><strong>{% trans "My profile" %}</strong><small>{{ user.email }}</small></span>
                     {% include "ui/icon.html" with name="right" %}
@@ -76,7 +76,7 @@
                 </form>
             {% endif %}
         </header>
-        <main id="main-content" class="{% block layout %}auth-layout{% endblock %}">
+        <main id="main-content" tabindex="-1" class="{% block layout %}auth-layout{% endblock %}">
             {% if messages %}
                 <ul class="messages" role="status">
                     {% for message in messages %}<li>{{ message }}</li>{% endfor %}

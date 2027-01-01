@@ -14,7 +14,7 @@
         {% csrf_token %}
         {{ form.non_field_errors }}
         <label>{{ form.enabled }} {{ form.enabled.label }}</label>
-        <fieldset>
+        <fieldset{% if form.offsets.errors %} aria-describedby="{{ form.offsets.auto_id }}_error"{% endif %}>
             <legend>{{ form.offsets.label }}</legend>
             {{ form.offsets.errors }}
             <div class="actions">{% for choice in form.offsets %}<label>{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}</div>

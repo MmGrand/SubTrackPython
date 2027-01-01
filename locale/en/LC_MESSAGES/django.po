@@ -1471,3 +1471,12 @@ msgstr "This permanently deletes your profile, subscriptions, payments, imports,
 
 msgid "Backup copies expire within 30 days. Download your data first if you need a copy."
 msgstr "Backup copies expire within 30 days. Download your data first if you need a copy."
+
+msgid "No results"
+msgstr "No results"
+
+msgid "MM/DD/YYYY"
+msgstr "MM/DD/YYYY"
+
+msgid "Reading headers…"
+msgstr "Reading headers…"

@@ -6,7 +6,7 @@
         <span class="sr-only">{% trans "Choose date" %}</span>
     </button>
 </template>
-<dialog id="date-picker" class="date-picker" data-today="{% now 'Y-m-d' %}" aria-labelledby="date-label date-month">
+<dialog id="date-picker" class="date-picker" data-mask="{% trans 'MM/DD/YYYY' %}" data-today="{% now 'Y-m-d' %}" aria-labelledby="date-label date-month">
     <header>
         <span id="date-label"></span>
         <button type="button" class="date-close" aria-label="{% trans 'Close calendar' %}">×</button>

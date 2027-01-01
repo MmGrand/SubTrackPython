@@ -2,10 +2,10 @@ from decimal import Decimal
 
 import pytest
 from django.test import Client, RequestFactory
-from django.utils import timezone
+from django.utils import timezone, translation
 
 from apps.accounts.models import User
-from apps.core.views import server_error
+from apps.core.views import bad_request, server_error
 
 
 def test_public_example_is_labelled_and_usable_without_scripts(client: Client) -> None:
@@ -70,3 +70,16 @@ def test_server_error_uses_shared_styles_without_a_session() -> None:
     assert response.status_code == 500
     assert b"/static/css/base.css" in response.content
     assert b'name="csrfmiddlewaretoken"' not in response.content
+
+
+@pytest.mark.parametrize("lang", ["ru", "en"])
+def test_error_pages_announce_the_code_in_the_title(lang: str) -> None:
+    request = RequestFactory().get("/")
+    with translation.override(lang):
+        for response in (bad_request(request, ValueError()), server_error(request)):
+            html = response.content.decode()
+            heading = html.partition("<h1>")[2].partition("</h1>")[0]
+            assert heading.startswith(str(response.status_code))
+            assert f"<title>{heading} · SubTrack</title>" in html
+            assert f'<html lang="{lang}">' in html
+            assert 'href="/"' in html
