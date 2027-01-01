@@ -257,9 +257,31 @@ uv run --locked --group browser --env-file .env pytest tests/browser
 
 Для полного прогона с браузером используйте `uv run --locked --group browser --env-file .env pytest --cov --cov-report=term-missing`. Без Playwright pytest пропускает браузерный модуль. В Linux для установки системных библиотек Chromium добавьте `--with-deps` к `playwright install`, как в CI.
 
+## ST-14 · Проверки безопасности и устойчивости
+
+Подготовьте локальный PostgreSQL 17 и Chromium по инструкции ST-13. Для аудита установите [Gitleaks 8.24.3](https://github.com/gitleaks/gitleaks/releases/tag/v8.24.3) в PATH, проверив SHA-256 по списку релиза. Команды запускаются из корня проекта.
+
+```powershell
+uv sync --locked --group browser
+uv run --locked --group browser python scripts/security.py
+uv run --locked --group browser --env-file .env pytest tests/unit --cov --cov-report=json:unit.json
+uv run --locked --group browser python scripts/check_coverage.py unit.json unit
+uv run --locked --group browser --env-file .env pytest --cov --cov-report=term-missing --cov-report=json:full.json --junitxml=tests.xml
+uv run --locked --group browser python scripts/check_coverage.py full.json
+uv run --locked --group browser --env-file .env pytest tests/performance.py -s -q
+```
+
+Эквиваленты — `make security`, `make coverage`, `make performance`. Для сканирования нужен полный клон. Gitleaks проверяет историю всех локально доступных ссылок Git и текущие файлы, включая новые файлы вне правил игнорирования. pip-audit 2.10.0 через uv отправляет в PyPI имена и версии пакетов реестра из uv.lock, включая dev и browser. Любая найденная уязвимость, секрет, пропущенная зависимость или ошибка инструмента прерывает проверку. При обновлении сканеров сверяйте версию, лицензию, контрольные суммы архивов и меняйте скрипт, CI и [уведомления о лицензиях](docs/third-party.md) вместе.
+
+Два независимых порога по исполняемым строкам — минимум 85% в каждом из schedule, fx, analytics и detection на unit-тестах и 75% по apps и config на полном прогоне. Из знаменателя исключены сгенерированные миграции Django, которые проверяются развёртыванием схемы на чистой БД. CI также требует выполненных сценариев Chromium. Замер производительности запускайте отдельно на свободной машине без покрытия и параллельных pytest. Он создаёт синтетические записи во временной тестовой БД и сравнивает число SQL-запросов до и после роста данных. [Условия и результаты замеров](docs/backlog.md#отчёт-st-14).
+
+В ответах приложения есть серверный `X-Request-ID`. Журналы запросов и событий безопасности Django используют разрешённые поля JSON. Для записей, где Django передаёт только сокет или запрос остановлен до middleware, идентификатор может быть пустым.
+
 ## CI
 
-Workflow `.github/workflows/ci.yml` запускает проверки и Compose smoke на pull request и push в `main`. После первой публикации владелец включает защиту `main` в GitHub Settings → Rules → Rulesets: обязательный review PR, обязательные checks `checks` и `compose-smoke`, запрет force push и удаления ветки.
+Workflow `.github/workflows/ci.yml` запускает проверки и Compose smoke на pull request и push в `main`. После первой публикации владелец включает защиту `main` в GitHub Settings → Rules → Rulesets с обязательным review PR, проверками `checks`, `security` и `compose-smoke`, запретом force push и удаления ветки.
+
+The ST-14 checks above require a full Git checkout, Gitleaks 8.24.3 on PATH, PostgreSQL 17 and Chromium. Run `make security`, `make coverage` and `make performance` separately. The benchmark uses synthetic data in the disposable pytest database.
 
 ## English
 

@@ -9,6 +9,25 @@ permissions:
   contents: read
 
 jobs:
+  security:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+      - name: Verify Gitleaks and audit the checkout
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          echo '9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  gitleaks_8.24.3_linux_x64.tar.gz' | sha256sum --check
+          tar xzf gitleaks_8.24.3_linux_x64.tar.gz gitleaks
+          export PATH="$RUNNER_TEMP:$PATH"
+          cd "$GITHUB_WORKSPACE"
+          uv run --locked python scripts/security.py
   checks:
     runs-on: ubuntu-24.04
     services:
@@ -47,8 +66,21 @@ jobs:
       - run: uv run --locked python manage.py check
       - run: uv run --locked python manage.py makemigrations --check --dry-run
       - run: uv run --locked python manage.py migrate --noinput
+      - run: uv run --locked python manage.py migrate --check
+      - run: uv run --locked pytest tests/unit --cov --cov-report=json:unit.json
+      - run: uv run --locked python scripts/check_coverage.py unit.json unit
       - run: uv run --locked --group browser playwright install --with-deps --only-shell chromium
-      - run: uv run --locked --group browser pytest --cov --cov-report=term-missing --cov-report=xml
+      - run: uv run --locked --group browser pytest --cov --cov-report=term-missing --cov-report=xml --cov-report=json:full.json --junitxml=tests.xml
+      - run: uv run --locked python scripts/check_coverage.py full.json
+      - name: Require completed browser tests
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = ET.parse("tests.xml").findall(".//testcase")
+          browser = [case for case in cases if "test_ui_browser" in case.get("classname", "").split(".")]
+          if not browser or any(case.find("skipped") is not None for case in browser):
+              raise SystemExit("Browser suite is missing or skipped")
+          PY
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
