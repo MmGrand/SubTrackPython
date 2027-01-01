@@ -193,6 +193,12 @@ def test_csv_cell(prefix: str) -> None:
     assert csv_cell(prefix + "42") == "'" + prefix + "42"
 
 
+@pytest.mark.parametrize("value", [" \n=2", "\r@value", " \t+12", "\u2002-1"])
+def test_csv_text_and_decimal(value: str) -> None:
+    assert csv_cell(value) == "'" + value
+    assert csv_cell(Decimal("-1.2300")) == "-1.2300"
+
+
 def test_spreadsheets(client: Client, owner: User) -> None:
     mine = populate(owner)
     other = account("other@example.test")

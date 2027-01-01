@@ -43,7 +43,7 @@ select = ["E", "F", "I", "UP", "B", "DJ"]
 python_version = "3.14"
 plugins = ["mypy_django_plugin.main"]
 strict = true
-files = ["apps", "config", "tests", "manage.py"]
+files = ["apps", "config", "tests", "scripts", "manage.py"]
 exclude = ["(^|/)migrations/"]
 
 [tool.django-stubs]

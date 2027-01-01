@@ -317,6 +317,7 @@ def test_parallel_worker_and_payment(owner: User) -> None:
 
     def run(operation: str) -> None:
         try:
+            connections["default"].ensure_connection()
             barrier.wait()
             if operation == "worker":
                 jobs()

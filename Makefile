@@ -1,4 +1,4 @@
-.PHONY: sync lint types check migrations test checks up down
+.PHONY: sync lint types check migrations test checks up down security performance coverage
 
 sync:
 	uv sync --locked
@@ -20,6 +20,18 @@ test:
 	uv run --locked --env-file .env pytest --cov --cov-report=term-missing
 
 checks: sync lint types check migrations test
+
+security:
+	uv run --locked python scripts/security.py
+
+performance:
+	uv run --locked --group browser --env-file .env pytest tests/performance.py -s -q
+
+coverage:
+	uv run --locked --group browser --env-file .env pytest tests/unit --cov --cov-report=json:unit.json
+	uv run --locked --group browser python scripts/check_coverage.py unit.json unit
+	uv run --locked --group browser --env-file .env pytest --cov --cov-report=term-missing --cov-report=json:full.json
+	uv run --locked --group browser python scripts/check_coverage.py full.json
 
 up:
 	docker compose up --build --wait

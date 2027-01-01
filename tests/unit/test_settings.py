@@ -35,10 +35,26 @@ def test_production_security_settings() -> None:
     script = (
         "from config.settings import production as s; "
         "assert not s.DEBUG; "
-        "assert s.SESSION_COOKIE_SECURE and s.CSRF_COOKIE_SECURE; "
+        "from django.conf import settings; "
+        "settings.configure(**{k:v for k,v in vars(s).items() if k.isupper()}); "
+        "assert settings.SESSION_COOKIE_SECURE and settings.CSRF_COOKIE_SECURE; "
+        "assert settings.LANGUAGE_COOKIE_SECURE and settings.SESSION_COOKIE_HTTPONLY; "
+        "assert settings.SESSION_COOKIE_SAMESITE == settings.CSRF_COOKIE_SAMESITE == 'Lax'; "
+        "assert settings.SECURE_PROXY_SSL_HEADER is None; "
         "assert s.SECURE_SSL_REDIRECT and s.EMAIL_USE_TLS; "
         "assert s.ALLOWED_HOSTS == ['example.test']; "
         "assert s.SECURE_HSTS_SECONDS == 0; "
         "assert s.DATABASES['default']['ENGINE'] == 'django.db.backends.postgresql'"
     )
     subprocess.run([sys.executable, "-c", script], env=env, check=True)
+    env["DJANGO_TRUST_PROXY"] = "1"
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "from config.settings import production as s; "
+            "assert s.SECURE_PROXY_SSL_HEADER == ('HTTP_X_FORWARDED_PROTO', 'https')",
+        ],
+        env=env,
+        check=True,
+    )

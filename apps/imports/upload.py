@@ -32,8 +32,10 @@ class UploadMiddleware:
             return self.get_response(request)
         if request.method == "POST":
             length = request.META.get("CONTENT_LENGTH") or "0"
-            if not length.isdecimal() or len(length) > 10 or int(length) > MAX_BYTES + 65536:
-                return render(request, "errors/400.html", status=413)
+            if len(length) > 10 or not length.isdecimal() or int(length) > MAX_BYTES + 65536:
+                response = render(request, "errors/400.html", status=413)
+                add_never_cache_headers(response)
+                return response
             request.upload_handlers = [StatementHandler(request)]
         response = self.get_response(request)
         add_never_cache_headers(response)

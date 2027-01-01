@@ -4,6 +4,8 @@
 
 | Компонент | Источник лицензии |
 |---|---|
+| pip-audit 2.10.0 | [Apache-2.0](https://github.com/pypa/pip-audit/blob/v2.10.0/LICENSE) · изолированный инструмент проверки uv.lock |
+| Gitleaks 8.24.3 | [MIT](https://github.com/gitleaks/gitleaks/blob/v8.24.3/LICENSE) · CLI локально и в CI |
 | Python | [PSF](https://docs.python.org/3/license.html) |
 | Django | [BSD-3-Clause](https://github.com/django/django/blob/main/LICENSE) |
 | psycopg 3 | [LGPL-3.0](https://github.com/psycopg/psycopg/blob/master/LICENSE.txt) |

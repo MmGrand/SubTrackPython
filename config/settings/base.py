@@ -110,15 +110,16 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "SubTrack <noreply@localhos
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "filters": {"redact_account_links": {"()": "apps.core.logging.RedactAccountLinks"}},
+    "formatters": {"metadata": {"()": "apps.core.logging.RequestMetadata"}},
     "handlers": {
         "console": {
             "class": "logging.StreamHandler",
-            "filters": ["redact_account_links"],
+            "formatter": "metadata",
         },
     },
     "loggers": {
         "django.server": {"handlers": ["console"], "level": "INFO", "propagate": False},
         "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},
+        "django.security": {"handlers": ["console"], "level": "WARNING", "propagate": False},
     },
 }

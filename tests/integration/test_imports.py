@@ -1,6 +1,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from hashlib import sha256
+from threading import Barrier
 from time import perf_counter
 
 import pytest
@@ -171,7 +172,9 @@ def test_upload_guard(client: Client, owner: User) -> None:
     secure = Client(enforce_csrf_checks=True)
     secure.force_login(owner)
     assert secure.post("/imports/headers/", upload(HEADER + ROW)).status_code == 403
-    assert client.post("/imports/headers/", upload(b"x" * (MAX_BYTES + 65537))).status_code == 413
+    oversized = client.post("/imports/headers/", upload(b"x" * (MAX_BYTES + 65537)))
+    assert oversized.status_code == 413
+    assert "no-store" in oversized["Cache-Control"]
     for content in [b"x" * (MAX_BYTES + 1), b"a;a;c", b"PK\x03\x04", b"\x00", b"\xff"]:
         response = client.post("/imports/headers/", upload(content))
         assert response.context["form"].errors
@@ -223,12 +226,40 @@ def test_unmapped_fields_and_row_errors(client: Client, owner: User) -> None:
     assert not PreviewRow.objects.exists()
 
 
+def test_preview_is_bound_to_owner(client: Client, owner: User) -> None:
+    content = HEADER + ROW
+    step = client.post("/imports/headers/", upload(content))
+    other = User.objects.create_user("elsewhere@example.test", email_verified_at=timezone.now())
+    client.force_login(other)
+    response = client.post(
+        "/imports/preview/",
+        {
+            **upload(content),
+            "token": step.context["token"],
+            "date_column": "0",
+            "description": "1",
+            "amount": "2",
+            "external_id": "3",
+            "fixed": "USD",
+            "direction": "negative",
+            "date_format": "iso",
+            "decimal": ".",
+        },
+    )
+    assert response.context["form"].non_field_errors()
+    assert not ImportBatch.objects.exists()
+    assert not PreviewRow.objects.exists()
+
+
 @pytest.mark.django_db(transaction=True)
 def test_concurrent_confirmation(owner: User) -> None:
     batch = start(owner)
+    ready = Barrier(2, timeout=15)
 
     def run(_: int) -> int:
         try:
+            connection.ensure_connection()
+            ready.wait()
             result = services.confirm(owner, batch.pk, 0, 0)
             assert result
             return result.imported

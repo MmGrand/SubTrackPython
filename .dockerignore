@@ -9,6 +9,10 @@ uv-tool.zip
 .mypy_cache
 .pytest_cache
 .coverage
+unit.json
+full.json
+tests.xml
+coverage.xml
 htmlcov
 staticfiles
 test-results
