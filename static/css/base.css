@@ -7,7 +7,7 @@
     --text: #414557;
     --muted: #656a7d;
     --line: #e6e6ec;
-    --control: #d7d9e2;
+    --control: #828596;
     --soft: #f5f5f8;
     --accent: #6652ef;
     --accent-ink: #5942d6;
@@ -116,8 +116,8 @@ strong, b { font-weight: 650; }
     box-shadow: var(--shadow);
 }
 .button {
-    background-color: #614bec;
-    background-image: linear-gradient(165deg, #a59aff55, transparent);
+    background-color: var(--accent-ink);
+    background-image: linear-gradient(165deg, #a59aff33, transparent);
     border-color: #6752f0;
     color: white;
     box-shadow: inset 0 1px 1px #ffffff42, 0 2px 4px #4e38be21;
@@ -490,7 +490,7 @@ input[type=checkbox], input[type=radio] {
     cursor: pointer;
     width: 1.15rem;
     height: 1.15rem;
-    border: 1px solid #969ab0;
+    border: 1px solid var(--control);
     background: white;
     border-radius: 5px;
 }
@@ -499,7 +499,8 @@ input:is([type=checkbox], [type=radio]):checked { background: var(--accent); bor
 input[type=checkbox]:checked::after { content: ""; width: .35rem; height: .65rem; border: solid white; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
 input[type=radio]:checked::after { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: white; }
 .form-card :is(input, select, textarea):focus, .combo-trigger[aria-expanded=true]:focus {
-    outline: 2px solid transparent;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
 }
@@ -532,7 +533,7 @@ input[type=radio]:checked::after { content: ""; width: .5rem; height: .5rem; bor
     display: grid;
     place-items: center;
 }
-.form-card [aria-invalid=true] { border-color: var(--danger); }
+[aria-invalid=true]:is(input, select, textarea, .combo-trigger) { border-color: var(--danger); }
 .messages { padding: 14px 18px; border: 1px solid #b3e2cf; background: #effbf6; color: var(--success); border-radius: var(--radius-sm); margin-bottom: 20px; }
 .messages li::before { content: "✓"; }
 .auth-layout .messages { margin: 0; }
@@ -569,7 +570,7 @@ select, .combo-trigger {
     overflow: hidden;
     white-space: nowrap;
 }
-select:hover, .combo-trigger:hover { border-color: #aba3e2; }
+select:hover, .combo-trigger:hover { border-color: var(--accent-ink); }
 option { padding: 8px 12px; font: inherit; background: white; color: var(--text); }
 option:checked { background: var(--accent-soft); color: var(--accent-ink); }
 @supports (appearance: base-select) {
@@ -626,10 +627,13 @@ option:checked { background: var(--accent-soft); color: var(--accent-ink); }
     transform: rotate(45deg);
 }
 .combo-list .highlight, .combo-list [role=option]:hover { background: var(--accent-soft); }
+.combo-list .highlight { outline: 2px solid var(--accent); outline-offset: -2px; }
 .combo-popup input[type=search] { margin-bottom: 5px; font-size: 1rem; min-height: 40px; }
+.combo-trigger { white-space: normal; overflow-wrap: anywhere; }
 .combo-popup p { padding: 10px; font-weight: 400; }
 .quick-search:focus-within, .filters input[type=search]:focus, .combo-popup input[type=search]:focus {
-    outline: none;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px #6652ef15;
 }
@@ -687,6 +691,8 @@ option:checked { background: var(--accent-soft); color: var(--accent-ink); }
 .filters footer { align-self: end; }
 
 .csv-panel { display: grid; gap: 1rem; min-width: 0; }
+.csv-panel [role=status] { color: var(--text); font-weight: 500; }
+.csv-panel :is(h2, .errorlist):focus { scroll-margin-block: 1rem; }
 .csv-panel > p, .csv-grid > p { max-width: 78ch; color: var(--text); }
 .csv-grid > :is(p, footer, .nonfield) { grid-column: 1/-1; }
 .csv-panel input[type=file] { min-width: 0; max-width: 100%; padding: .5rem; }
@@ -801,7 +807,6 @@ option:checked { background: var(--accent-soft); color: var(--accent-ink); }
     .date-picker td[aria-selected=true] button { border: 2px solid Highlight; }
     .date-picker [aria-current=date] { text-decoration: underline; }
 }
-.workspace-panel .combo-trigger[aria-invalid=true] { border-color: var(--danger); }
 .workspace-list li, .subscription-row {
     display: flex;
     align-items: center;

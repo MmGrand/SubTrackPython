@@ -43,11 +43,12 @@ jobs:
       - run: uv sync --locked
       - run: uv run --locked ruff check .
       - run: uv run --locked ruff format --check .
-      - run: uv run --locked mypy
+      - run: uv run --locked --group browser mypy
       - run: uv run --locked python manage.py check
       - run: uv run --locked python manage.py makemigrations --check --dry-run
       - run: uv run --locked python manage.py migrate --noinput
-      - run: uv run --locked pytest --cov --cov-report=term-missing --cov-report=xml
+      - run: uv run --locked --group browser playwright install --with-deps --only-shell chromium
+      - run: uv run --locked --group browser pytest --cov --cov-report=term-missing --cov-report=xml
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage

@@ -34,7 +34,7 @@
         <form action="{% url 'accounts:export' %}#export" method="post" class="reminders" novalidate>
             {% csrf_token %}
             {{ export_form.non_field_errors }}
-            <fieldset>
+            <fieldset{% if export_form.format.errors %} aria-describedby="{{ export_form.format.auto_id }}_error"{% endif %}>
                 <legend>{{ export_form.format.label }}</legend>
                 {{ export_form.format.errors }}
                 {% for choice in export_form.format %}<label>{{ choice.tag }} {{ choice.choice_label }}</label>{% endfor %}

@@ -16,6 +16,9 @@
 | django-stubs | [MIT](https://github.com/typeddjango/django-stubs/blob/master/LICENSE.txt) |
 | pytest, pytest-django, pytest-cov | [pytest](https://github.com/pytest-dev/pytest), [pytest-django](https://github.com/pytest-dev/pytest-django), [pytest-cov](https://github.com/pytest-dev/pytest-cov) |
 | coverage.py | [Apache-2.0](https://github.com/nedbat/coveragepy/blob/master/LICENSE.txt) |
+| Playwright Python 1.66.1 | [Apache-2.0](https://github.com/microsoft/playwright-python/blob/main/LICENSE) · группа `browser` для тестов, Chromium устанавливается отдельно |
+| greenlet 3.5.6 | [MIT и PSF-2.0](https://github.com/python-greenlet/greenlet/blob/master/LICENSE) · зависимость Playwright |
+| axe-core 4.10.3 | [MPL-2.0](../tests/browser/vendor/axe-core-4.10.3/LICENSE) · [npm 4.10.3](https://registry.npmjs.org/axe-core/-/axe-core-4.10.3.tgz), файлы `axe.min.js` и `LICENSE` из архива, только в тестах |
 | Chart.js 4.5.1 | [MIT](../static/vendor/chart.js-4.5.1/LICENSE.md) · [npm 4.5.1](https://registry.npmjs.org/chart.js/-/chart.js-4.5.1.tgz), локальная сборка `dist/chart.umd.min.js` |
 
 Перед публичным релизом проверить полный список лицензий зависимостей и сохранить лицензионные уведомления поставляемых компонентов.

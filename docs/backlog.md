@@ -19,7 +19,7 @@
 | ST-10 | CSV preview/import | ST-02, ST-03 | P0 | DONE |
 | ST-11 | Выявление регулярности | ST-10, ST-04, ST-05 | P0 | DONE |
 | ST-12 | Экспорт, приватность и управление данными | ST-07, ST-09, ST-10, ST-11 | P0 | DONE |
-| ST-13 | UI polish и локализация | ST-02–ST-12 | P1 | TODO |
+| ST-13 | UI polish и локализация | ST-02–ST-12 | P1 | DONE |
 | ST-14 | Security, тесты и устойчивость | ST-01–ST-13 | P1 | TODO |
 | ST-15 | Production deployment и release v1.0 | ST-14 | P1 | TODO |
 | ST-16 | Пользовательская приёмка и пилот | ST-15 | P1 | TODO |
@@ -79,6 +79,8 @@ ST-07, ST-09, ST-10 и ST-11 DONE. Цель — дать владельцу до
 JSON versioned schema (metadata + all user-owned entities, no password hashes/session tokens); CSV subscriptions/payments UTF-8 BOM; formula injection protection; settings export/delete with reauth via password + clear irreversible warning; delete imported data separately; cascade, invalidate sessions; privacy data map, retention/backup instructions, operator fields placeholders must be filled before public launch. Тест: export only own data, CSV malicious prefix safe, account delete data/sessions/outbox, batch delete leaves subscription.
 
 ### ST-13 — UI polish и локализация (P1; ST-02–12)
+ST-02–ST-12 и ST-02-UI DONE. Цель — удобные пользовательские экраны на двух языках и трёх ширинах. План — аудит экранов, правки общих компонентов и переводов, T12 и T15 на PostgreSQL с Playwright и axe, визуальная проверка и полный прогон.
+
 Проверка всех экранов, responsive 360/768/1440, RU/EN перевод всех видимых строк, accessibility keyboard/labels/focus/loading/empty/errors, контраст, no dead buttons, design tokens, local assets, screenshot docs. Проверки: ручной сценарий с выключенным JS для основных форм, Playwright mobile/desktop, axe basic checks, visual checklist. Не менять доменные расчёты ради дизайна.
 
 ### ST-14 — Security, тесты и устойчивость (P1; ST-01–13)
@@ -468,3 +470,27 @@ Windows, Python 3.14.11, Django 5.2.20, PostgreSQL 17.12. Локальный uv 
 Песочница первоначально ограничила создание ветки (128), чтение кэша uv (2), доступ к Docker (1) и соединение с Chrome (1). Повторы с разрешённым доступом успешны. Исправлены замечания Ruff и mypy. Временный сценарий Chrome находится в игнорируемом каталоге .tools. При навигации тестовый сервер отметил закрытие отдельных соединений браузером.
 
 Проверка сессий при удалении требует чтения таблицы сессий. Письмо, уже переданное SMTP, может дойти. Оператор заполняет контактные поля и проверяет соблюдение 30-дневной политики резервных копий до публичного запуска. Удалённый CI — PENDING. Следующий ID ST-13, статус TODO. Требуется отдельное поручение владельца.
+
+## Отчёт ST-13
+
+ST-13 · DONE. Зависимости ST-02–ST-12 и ST-02-UI DONE. Ветка `feature/ST-13`. Этапы IN_PROGRESS → REVIEW → DONE. Цель — пройти T12 и T15 для интерфейса RU/EN.
+
+Исправлены доступное имя профиля в мобильной навигации, семантика промоблока, контраст элементов и фокус при ошибке. Поиск, сообщения пустого списка, маска даты и статус загрузки используют gettext. Суммы публичного примера учитывают язык. Исправлен выбор мышью в прокручиваемом списке. Во время чтения заголовков CSV виден статус, повторная отправка заблокирована, фокус переходит к ошибке или заголовку следующего шага. Вариант без скриптов поддерживает повторный выбор файла.
+
+Файлы — `apps/core/views.py`, шаблоны base, home, accounts/profile, errors, imports/index, notifications/preferences и ui/date_picker, `static/css/base.css`, `static/js/{ui,date-picker}.js`, каталоги RU/EN .po/.mo. Тесты в `tests/integration/test_ui.py`, `tests/browser/`. Инструменты в pyproject.toml, uv.lock, Makefile, .dockerignore и CI. Обновлены README, ADR, уведомления о лицензиях, [чек-лист и снимки интерфейса](ui/README.md). Группа browser и локальный axe-core согласованы владельцем. Файлы axe.min.js и LICENSE совпадают с архивом npm. Миграций и изменений схемы БД нет.
+
+Windows, Python 3.14.11, Django 5.2.20, PostgreSQL 17 и Chromium. Для uv использованы `.tools/uv.exe` и кэш `.tools/cache`. Команды выполнялись с группой browser, Django и pytest с `--env-file .env`. В таблице коды выхода последних прогонов.
+
+| Проверка | Код и результат |
+|---|---|
+| `uv sync --locked`, `uv sync --locked --group browser`, `playwright install --only-shell chromium` | 0 |
+| `ruff check .`, `ruff format --check .`, `mypy` | 0, строгая типизация, 84 файла |
+| `python manage.py check`, `makemigrations --check --dry-run`, `compilemessages` | 0, изменения схемы отсутствуют |
+| `node --check` для ui.js, date-picker.js и analytics.js, `git diff --check` | 0 |
+| `pytest tests/integration/test_ui.py -q --tb=short` | 0, 6 тестов |
+| `pytest --cov --cov-report=term-missing --tb=short --show-capture=no -q` | 0, 329 тестов, 96% покрытия, включая 8 браузерных сценариев |
+| `docker compose up --build --wait`, `docker compose exec -T web python manage.py migrate --check`, `docker compose exec -T worker python manage.py run_jobs` | 0, проверки /health/live и /health/ready вернули 200 |
+
+Chromium, RU/EN, 360/768/1440 px. Проверены открытые списки, клавиатура и возврат фокуса, календарь, пустые состояния, ошибки, длинные значения, отсутствие горизонтальной прокрутки, axe WCAG A/AA и best-practice. Все автоматические проверки на проверенных состояниях прошли. Вручную через Playwright в Chromium с отключёнными скриптами пройдены регистрация с подтверждением, создание категории и подписки, оплата, просмотр истории, смена языка, повторная загрузка синтетического CSV, подтверждение и удаление выписки, удаление тестового профиля. Использованы изолированная БД и почта в памяти. Проверки со скринридером и в других браузерах остаются за пределами этого прогона.
+
+Первые прогоны выявили ошибку клика по варианту при импорте, отсутствие имени компактной ссылки на профиль и ошибку вложенности aside. При проверке ожидания CSV выяснилось, что блокировался первый список вместо кнопки отправки, а статус попадал в скрытую подсказку. Селекторы уточнены, повторные проверки успешны. Песочница ограничила запись ветки, сеть и Docker. Повторы с разрешениями прошли. Удалённый CI — PENDING. Следующий ID ST-14, статус TODO. Требуется отдельное поручение владельца.

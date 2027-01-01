@@ -7,11 +7,11 @@
     <h1>{% trans "CSV imports" %}</h1>
     <a class="secondary-button" href="{% url 'imports:candidates' %}">{% trans "Recurring charges" %}</a>
 </header>
-<section class="card workspace-panel form-card csv-panel">
+<section class="card workspace-panel form-card csv-panel" id="csv-upload">
     <h2 tabindex="-1">{% if mapping %}{% trans "Match columns" %}{% else %}{% trans "Upload a statement" %}{% endif %}</h2>
     <p>{% trans "CSV only, up to 5 MiB and 20,000 transactions. Remove sensitive columns before uploading. The file stays in memory during parsing. Preview data expires after 24 hours. Confirmed transactions, including descriptions and IDs, stay until you delete them." %}</p>
     <form id="csv-form" class="filters csv-grid" method="post" enctype="multipart/form-data" novalidate
-          {% if mapping %}action="{% url 'imports:preview' %}"{% else %}data-csv-headers action="{% url 'imports:headers' %}"{% endif %}>
+          {% if mapping %}action="{% url 'imports:preview' %}"{% else %}data-csv-headers="{% trans 'Reading headers…' %}" action="{% url 'imports:headers' %}"{% endif %}>
         {% csrf_token %}
         {{ form.non_field_errors }}
         {% for field in form.visible_fields %}
@@ -29,7 +29,10 @@
                 <a href="{% url 'imports:index' %}">{% trans "Start over" %}</a>
             </footer>
         {% else %}
-            <footer><button class="button">{% trans "Read headers" %}</button></footer>
+            <footer>
+                <button type="submit" class="button">{% trans "Read headers" %}</button>
+                <span role="status" data-csv-status></span>
+            </footer>
         {% endif %}
     </form>
 </section>

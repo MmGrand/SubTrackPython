@@ -38,7 +38,7 @@ function setupDatePicker(dialog) {
     function maskDate(input) {
         const separator = russian ? "." : "/";
         input.inputMode = "numeric";
-        input.placeholder = russian ? "ДД.ММ.ГГГГ" : "MM/DD/YYYY";
+        input.placeholder = dialog.dataset.mask;
 
         // Backspace and Delete next to a separator should still remove a digit.
         input.addEventListener("beforeinput", event => {
