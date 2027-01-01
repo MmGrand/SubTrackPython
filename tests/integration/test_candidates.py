@@ -232,6 +232,7 @@ def test_racing_accepts(owner: User) -> None:
                 interval_unit="month",
                 anchor_date=timezone.localdate(),
             )
+            connections["default"].ensure_connection()
             barrier.wait(timeout=10)
             return services.resolve_candidate(owner, item.pk, 0, draft=draft)
         finally:
